@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Nova Bank</title>
+  <meta name="theme-color" content="#C2410C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Nova Bank" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+
+<body data-theme="light">
+  <div class="workspace-stage">
+    <!-- Installable Mobile Banking App Frame -->
+    <div class="phone-frame" id="phoneFrame" data-theme="light" data-reduce-transparency="false"
+      data-reduce-motion="false" style="--text-scale: 1;">
+      <!-- Warm blurred orange blobs behind the screen for selective glassmorphism -->
+      <div class="ambient-blobs" aria-hidden="true">
+        <span class="blob blob--tr"></span>
+        <span class="blob blob--ul"></span>
+        <span class="blob blob--br"></span>
+      </div>
+
+      <a class="skip-link" href="#screenMain">Skip to content</a>
+
+      <!-- Screen Reader Live Announcements -->
+      <div id="srAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- Status Bar (tap Demo to open presentation simulator inside installed app) -->
+      <div class="status-bar" id="statusBar">
+        <span class="status-time tabular">9:42</span>
+        <button type="button" class="status-demo-btn" id="statusDemoBtn" aria-label="Open demo simulator controls"
+          title="Tap for presentation simulator controls">
+          <span id="statusDemoLabel">Demo</span>
+          <svg class="wifi-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+            <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+            <path d="M12 19.5v.5" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sub-screen Header Bar (hidden on Welcome, Home, Processing) -->
+      <header class="top-header" id="topHeader" hidden>
+        <button type="button" class="header-icon-btn" id="headerBackBtn" aria-label="Go back">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <div class="header-text" id="headerTextWrap">
+          <h1 class="header-title" id="headerTitle">Nova Bank</h1>
+          <p class="header-subtitle" id="headerSubtitle" hidden></p>
+        </div>
+        <div class="header-right" id="headerRight"></div>
+      </header>
+
+      <!-- Main Screen Viewport -->
+      <main class="screen-main" id="screenMain" tabindex="-1"></main>
+
+      <!-- Toast Pill above Bottom Navigation -->
+      <div class="toast-host" id="toastHost" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- 4-Tab Bottom Navigation Bar -->
+      <nav class="bottom-nav" id="bottomNav" aria-label="Main navigation" hidden>
+        <button type="button" class="tab-btn" data-tab="home">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" />
+          </svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="transfers">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 7h11l-3-3M17 17H6l3 3" />
+          </svg>
+          <span>Transfers</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="history">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3.5 2" />
+          </svg>
+          <span>History</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="profile">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8.5" r="3.5" />
+            <path d="M5 19.5c1.5-3.2 4.2-4.5 7-4.5s5.5 1.3 7 4.5" />
+          </svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <!-- Glass Dialog Overlay -->
+      <div class="overlay-backdrop overlay-backdrop--center" id="dialogBackdrop" hidden>
+        <div class="glass-dialog" id="dialogBox" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"
+          aria-describedby="dialogDesc">
+          <h2 class="dialog-title" id="dialogTitle"></h2>
+          <p class="dialog-desc" id="dialogDesc"></p>
+          <div class="dialog-actions" id="dialogActions"></div>
+        </div>
+      </div>
+
+      <!-- Shared Glass Bottom Sheet Overlay (Filters, Card, Offers, Loans, Savings, Demo Controls) -->
+      <div class="overlay-backdrop overlay-backdrop--sheet" id="sheetBackdrop" hidden>
+        <div class="glass-sheet" id="sheetBox" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-header">
+            <h2 class="sheet-title" id="sheetTitle">Options</h2>
+            <button type="button" class="header-icon-btn" id="sheetCloseBtn" aria-label="Close panel">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6l-12 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="sheet-body" id="sheetBody"></div>
+          <div class="sheet-footer" id="sheetFooter"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Presentation Companion Panel (hidden automatically when opened as an installed app) -->
+    <aside class="demo-panel" id="demoPanel" aria-label="Presentation helper and demo values">
+      <div class="demo-panel-head">
+        <div>
+          <h2 class="demo-panel-title">Nova Bank · Presenter guide</h2>
+          <p class="demo-panel-sub">Group 8, GCTU · Installable demo app</p>
+        </div>
+        <button type="button" class="demo-pill-btn" id="demoThemeToggle" aria-pressed="false">
+          Dark mode
+        </button>
+      </div>
+
+      <section class="demo-card">
+        <h3>Install for class presentation</h3>
+        <p class="demo-note" style="margin-top:0; margin-bottom:8px;">
+          Install as a temporary standalone app on your laptop or phone (works offline too). When installed, tap
+          <strong>Demo</strong> at the top-right to open simulator controls.
+        </p>
+        <button type="button" class="btn btn--primary" id="installAppBtn" style="min-height:42px; font-size:13px;">
+          Install Nova Bank App
+        </button>
+      </section>
+
+      <section class="demo-card">
+        <h3>Demo account credentials</h3>
+        <dl class="demo-dl">
+          <div>
+            <dt>Customer</dt>
+            <dd id="demoUserName">Alex Mensah</dd>
+          </div>
+          <div>
+            <dt>Account</dt>
+            <dd class="tabular">1029384756 (•••• 4756)</dd>
+          </div>
+          <div>
+            <dt>PIN</dt>
+            <dd class="tabular" id="demoPinValue">1234</dd>
+          </div>
+          <div>
+            <dt>Recovery code</dt>
+            <dd class="tabular">482913</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="demo-card">
+        <h3>Lookup accounts & meters</h3>
+        <dl class="demo-dl">
+          <div>
+            <dt class="tabular">1000200030</dt>
+            <dd>Kofi Boateng</dd>
+          </div>
+          <div>
+            <dt class="tabular">2000300040</dt>
+            <dd>Ama Serwaa</dd>
+          </div>
+          <div>
+            <dt class="tabular">3000400050</dt>
+            <dd>Kwame Mensah</dd>
+          </div>
+          <div>
+            <dt class="tabular">0542871934</dt>
+            <dd>Ama Boateng (Meter)</dd>
+          </div>
+          <div>
+            <dt class="tabular">0245550101</dt>
+            <dd id="demoSelfLookupName">Alex Mensah</dd>
+          </div>
+        </dl>
+        <p class="demo-note">
+          Auto safety demos: <strong>City Water Services</strong> → Pending; <strong>FibreNet Services</strong> →
+          Failed.
+        </p>
+      </section>
+
+      <section class="demo-card">
+        <h3>Connection & outcome simulator</h3>
+        <label class="demo-select-label" for="demoOutcomeSelect">Next payment outcome</label>
+        <select class="demo-select" id="demoOutcomeSelect">
+          <option value="auto">Normal connection (automatic)</option>
+          <option value="drop_before_pin">Drop network before PIN</option>
+          <option value="drop_after_pin">Drop network after PIN (Pending)</option>
+          <option value="failed_not_deducted">Force Failed (not deducted)</option>
+          <option value="failed_deducted">Force Failed (deducted)</option>
+        </select>
+        <div class="demo-btn-row">
+          <button type="button" class="demo-pill-btn" id="demoBgBtn">Simulate background</button>
+          <button type="button" class="demo-pill-btn" id="demoMotionToggle" aria-pressed="false">Reduce motion</button>
+          <button type="button" class="demo-pill-btn" id="demoResetBtn">Reset demo</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script src="app.js?v=5"></script>
+</body>
+
+</html>
