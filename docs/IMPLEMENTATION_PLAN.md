@@ -15,6 +15,7 @@ This plan covers building **the Nova Bank backend only** as a production-grade m
 ├── .github/workflows/ci.yml         # Ruff, strict mypy, import-boundary check, migrations, pytest+cov, pip-audit
 ├── openapi.json                     # Generated OpenAPI 3.1 contract deliverable
 ├── reference/                       # Read-only reference prototype (and proposal/docs if supplied)
+├── app/                             # Paused Flutter scaffold (left untouched; excluded from backend work & CI)
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── DATA_MODEL.md
@@ -72,7 +73,7 @@ This plan covers building **the Nova Bank backend only** as a production-grade m
 - Stop for user approval and clarification of open questions.
 
 ### Phase 1 — Skeleton, Docker, Migrations & CI
-- Cleanly transition the repo to backend-only (per user confirmation on handling the earlier `app/` scaffold).
+- Leave `app/` untouched and paused (excluded from all backend work, backend CI, and phase reviews), keep `reference/prototype/` read-only, and restructure `backend/` into the 13 modules plus `simulator/`, reusing valid existing components and configuration where correct.
 - Check & pin exact latest stable versions into a lockfile (`fastapi`, `uvicorn`, `pydantic`, `pydantic-settings`, `sqlalchemy`, `alembic`, `psycopg`, `argon2-cffi`, `PyJWT`, `httpx`, `pytest`, `pytest-asyncio`, `pytest-cov`, `hypothesis`, `locust`, `ruff`, `mypy`, `pip-audit`).
 - Scaffold all 13 backend modules (`router.py`, `service.py`, `repository.py`, `models.py`, `schemas.py`) + standalone `simulator/` service.
 - Implement `scripts/check_boundaries.py` AST import checker verifying:
@@ -102,7 +103,7 @@ This plan covers building **the Nova Bank backend only** as a production-grade m
 
 ### Phase 3 — Identity, Sessions & Security
 - Implement `identity`, `customers`, `accounts`, and `audit` modules:
-  - Registration with OTP verification (`register -> verify -> create Everyday Account with GH₵ 1,000.00 via LedgerService`), rejecting obvious/weak PINs.
+  - Registration with OTP verification (`register -> verify -> create Everyday Account with GH₵ 1,000.00 via LedgerService`), rejecting obvious/weak PINs, storing only the peppered Argon2id hash in `pending_registrations` (never plaintext PIN), recording `consent_accepted_at` in UTC, enforcing OTP expiry, max attempts, and rate limiting, returning uniform `202` anti-enumeration responses for already-registered numbers, and ensuring retrying `verify` never creates a second account or a second `GH₵ 1,000.00` credit.
   - Argon2id + server-side `PIN_PEPPER` (env var).
   - Race-safe 3-try lockout using `SELECT ... FOR UPDATE` on `credentials` committed in an independent transaction so failed requests & parallel guesses never bypass lockout.
   - Device binding, OTP on new devices & PIN reset (dev-only inbox), short-lived JWT access tokens, rotating refresh tokens with reuse detection (revoke token family), server-side revocation on sign-out / PIN change / PIN reset, inactivity expiry, device listing/revocation.

@@ -8,7 +8,7 @@ All monetary amounts are stored as **`BIGINT`** integer **pesewas** (`1 GH₵ = 
 
 | Module | Owned Tables |
 | --- | --- |
-| `identity` | `credentials`, `devices`, `sessions`, `otp_challenges`, `rate_limit_events` |
+| `identity` | `credentials`, `devices`, `sessions`, `otp_challenges`, `pending_registrations`, `rate_limit_events` |
 | `customers` | `users` |
 | `accounts` | `accounts` (read/status/freeze; balance columns synced only via `ledger` service) |
 | `ledger` | `ledger_journals`, `ledger_entries`, `holds` (**sole writer** of money movements) |
@@ -93,6 +93,8 @@ erDiagram
   users ||--o{ devices : registers
   users ||--o{ sessions : owns
   users ||--o{ otp_challenges : verifies
+  otp_challenges ||--o| pending_registrations : initiates
+  pending_registrations }o--o| users : creates
   users ||--o{ accounts : owns
   users ||--o{ recipients : saves
   users ||--o{ alerts : receives
@@ -130,6 +132,7 @@ erDiagram
     text email
     text region
     boolean consent_accepted
+    timestamptz consent_accepted_at
     jsonb preferences
     timestamptz created_at
   }
@@ -167,8 +170,27 @@ erDiagram
     text code_hash
     text dev_code_plaintext
     int attempts
+    int max_attempts
     timestamptz expires_at
     timestamptz consumed_at
+  }
+  pending_registrations {
+    uuid id PK
+    uuid otp_challenge_id FK
+    text full_name
+    text mobile_number
+    text region
+    boolean consent_accepted
+    timestamptz consent_accepted_at
+    text pin_hash
+    text device_fingerprint
+    text device_name
+    boolean is_existing_user_shadow
+    text status
+    uuid created_user_id FK
+    timestamptz expires_at
+    timestamptz completed_at
+    timestamptz created_at
   }
   accounts {
     uuid id PK
@@ -187,6 +209,7 @@ erDiagram
     uuid id PK
     uuid transaction_id FK
     uuid reverses_journal_id FK
+    text idempotency_ref UK
     text journal_type
     text description
     timestamptz created_at
@@ -402,3 +425,11 @@ erDiagram
 
 ### Maker-Checker Request States
 - `PENDING_APPROVAL` -> `APPROVED` (only if `checker_staff_id != maker_staff_id` and role in `{operations, supervisor}`, enforced both in service AND DB check constraint `CHECK (checker_staff_id IS NULL OR checker_staff_id <> maker_staff_id)`) | `REJECTED` | `EXECUTED`.
+
+### Atomic Registration Verification & Anti-Enumeration Shadow Flow
+1. `POST /v1/auth/register` validates inputs, rejects weak PINs, records `consent_accepted_at = now()`, hashes the PIN immediately with `Argon2id(pin + PIN_PEPPER)` (never storing plaintext PIN), and creates an `otp_challenges` row (`max_attempts = 5`, `expires_at = now() + 5m`) plus a `pending_registrations` row (`status = 'PENDING'`).
+2. If `mobile_number` already exists in `users`, `is_existing_user_shadow` is set to `true` and the exact same `202` response shape (`registration_challenge_id`, `otp_required: true`) is returned without leaking registration status.
+3. `POST /v1/auth/register/verify` locks the `pending_registrations` row (`FOR UPDATE`):
+   - If `status == 'COMPLETED'`, it returns the already-created user/session outcome idempotently (or rejects replay if a different challenge/state applies) without creating a second account or a second `GH₵ 1,000.00` credit.
+   - If `is_existing_user_shadow` is `true` (or `UNIQUE(users.mobile_number)` would conflict), verification rejects without creating a duplicate account or opening credit.
+   - Otherwise, it verifies the OTP (checking `expires_at` and incrementing `attempts` atomically against `max_attempts`), inserts the user with `consent_accepted_at`, creates the `Everyday Account`, calls `LedgerService` with `idempotency_ref = "opening-credit:<user_id>"` (DB-unique constraint prevents a second `GH₵ 1,000.00` credit even under concurrent/retried requests), marks `status = 'COMPLETED'`, trusts the device, and issues tokens.
