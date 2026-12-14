@@ -1,105 +1,79 @@
-# AGENTS.md — Standing Engineering Rules for Nova Bank
+# AGENTS.md — Standing Engineering Rules for Nova Bank Backend
 
-These standing rules govern all work on **Nova Bank** (Group 8, GCTU HCI mobile banking product). They incorporate Sections 2, 7, 8, and 9 of the project specification plus phase-gating discipline.
-
----
-
-## 1. Order of Authority (Section 2)
-
-When sources disagree, follow this strict precedence and record every conflict and resolution in `docs/DECISIONS.md`:
-
-1. **Security and money-safety rules** in the build specification (and this file)
-2. **Group 8's proposal** in `reference/` (scope and journeys)
-3. **The prototype source code and screenshots** in `reference/` (look, wording, behaviour)
-4. **The two reference documents** (`nova-bank-ui-recreation-prompt.md` and `nova-bank-refinement-completion-report.md`)
-5. **Engineering judgement**
-
-If the proposal asks for something not covered here or contradicts these rules, **stop and ask**.
-
-**Brand boundary:** Nova Bank is fictional. Fidelity Bank Ghana is only a domain reference for typical Ghanaian retail banking tasks. Never use its name, logo, colours, wording, or screen designs.
+These standing rules govern all backend engineering work on **Nova Bank** (Group 8, GCTU HCI). They codify Sections 2, 5, 6, 7, and 13 of the backend build specification.
 
 ---
 
-## 2. Transaction & Money-Safety Rules (Section 7)
+## 1. Sources of Truth & Authority (Section 2)
 
-1. **Integer minor units only:** Store and calculate all money in integer **pesewas** (`1 GH₵ = 100 pesewas`). Never use floating-point arithmetic for balances, fees, totals, or ledger entries.
-2. **Double-entry immutable ledger:** Every money movement writes balanced debit and credit entries (including fees) in a single atomic database transaction. Ledger entries are **never edited or deleted**; reversals are new balancing entries. Only the `ledger` backend module writes money movements.
-3. **Concurrency lock:** Lock the customer account row (`SELECT ... FOR UPDATE`) before checking available funds, placing holds, or posting debits so concurrent requests cannot double-spend.
-4. **Server-calculated fees and totals:** The server computes fees and totals. It never trusts amounts or fees calculated by the client app.
-5. **Quote -> Review -> PIN Confirm flow:**
-   - Create a server-side quote.
-   - User reviews the quote (fees never hidden).
-   - User confirms with their 4-digit PIN; the confirmation request carries a client-generated `Idempotency-Key` created before sending.
-6. **Idempotency:** Repeating a confirmation request with the same `Idempotency-Key` returns the original result and never moves money twice.
-7. **Explicit statuses and money-state clarity:**
-   - Statuses: `PENDING`, `SUCCESSFUL`, `FAILED`.
-   - Every result explicitly reports whether money was deducted (`money_deducted`) and reversal state (`NONE`, `IN_PROGRESS`, `COMPLETED`).
-8. **Pending holds:** A `PENDING` transaction places an active hold for the full total so `available_balance = posted_balance - active_holds` drops immediately until settled or released.
-9. **Weak connection / network drop handling:**
-   - If the connection drops **after** the PIN is sent, the app shows **Pending** (never Failed or Successful) and queries the server by the same `Idempotency-Key` / reference. Only if the server explicitly confirms it never received the request may the app show "no money has been deducted".
-   - If the connection is down **before** sending, show clearly that nothing was sent and no money left the account.
-10. **Failed, deducted reversal:** Posts the debit, enqueues a reversal job, and the background worker posts the reversal entries. **Never show a "Try again" button** in the `FAILED (deducted)` state.
-11. **Consistent terminology:**
-    - **Transfer** — sending money to a person
-    - **Payment** — paying bills and services
-    - **Purchase** — buying airtime
-12. **Timestamps:** Store all timestamps in UTC.
+When sources disagree, follow this strict order and record every conflict and assumption in `docs/DECISIONS.md`:
+
+1. **Money-safety and security rules** in the backend build specification (and this file)
+2. **Group 8's proposal** in `reference/`
+3. **The prototype's behaviour and data** in `reference/prototype/`
+4. **The two reference documents** (`nova-bank-ui-recreation-prompt.md`, `nova-bank-refinement-completion-report.md`)
+
+If the proposal contradicts this brief, **stop and ask**.
+Nova Bank is fictional. Use demo money and made-up data only; never connect to real banks, mobile money networks, billers, or SMS providers.
 
 ---
 
-## 3. Authentication, Authorization & Security Rules (Section 8)
+## 2. Money Rules (Section 5)
 
-1. **Registration:** Collect only name, mobile number, region, consent, and a 4-digit PIN entered twice (data minimisation in the spirit of Ghana's Data Protection Act, 2012, Act 843). Never collect national ID numbers. Use fictional demo data only.
-2. **PIN security:** Hash PINs with **Argon2id**. Never log, cache in plain storage, or return PINs in API responses.
-3. **Compensating controls for 4-digit PIN:**
-   - Bind sessions to a registered device (`devices` table).
-   - Require a simulated one-time code (OTP) on new devices and for PIN reset.
-   - Expose simulated OTPs **only** via a development-only inbox endpoint/UI when the dev flag is enabled.
-   - Enforce rate limiting on auth/OTP/PIN endpoints.
-   - Lock sign-in after **3 consecutive wrong PIN attempts** (requiring PIN reset or lockout clearance).
-4. **Tokens & sessions:**
-   - Short-lived access tokens + rotating refresh tokens (single-use rotation with reuse detection).
-   - Server-side revocation on sign out, PIN change, and PIN reset.
-   - Store tokens in `flutter_secure_storage` only; never cache balances or PINs in plain storage.
-   - Biometrics (`local_auth`) unlock the stored token on device; **every money movement still requires the 4-digit PIN verified by the server**.
-   - Session inactivity timeout with a warning dialog and an explicit action to stay signed in.
-5. **Sensitive data masking:**
-   - Mask account numbers by default (`•••• 4756`).
-   - Revealing a full account number requires a separate authorised API request, is audit-logged, and auto re-masks after **8 seconds**.
-   - Hide the balance automatically when the app enters the background / app switcher.
-6. **Strict object-level authorization (IDOR prevention):**
-   - Users can read and mutate **only** their own accounts, transactions, alerts, recipients, and dispute reports.
-   - Maintain automated negative tests proving cross-user access attempts always fail (`403`/`404`).
-7. **Secrets & validation:**
-   - Validate all inputs server-side (Pydantic) with strict schemas.
-   - Keep secrets in environment variables; never commit `.env` files.
-   - Never claim the system is "secure" or "compliant"; report only what was implemented and what was verified by tests.
+1. **Integer minor units only:** Store and compute all money as integer **pesewas** (`BIGINT`) with an explicit currency code (`GHS`). Never use floating-point arithmetic anywhere.
+2. **Double-entry ledger:** Every journal's signed entries (`CREDIT` positive, `DEBIT` negative, or matched debit/credit totals) MUST sum to zero. Include system accounts for **fees**, **billers**, **external settlement**, and **suspense**.
+3. **Database-enforced append-only ledger:** `ledger_entries` (and `audit_log`) are strictly append-only, enforced in PostgreSQL via triggers/permissions rejecting `UPDATE` and `DELETE` — not only in Python code. Corrections are new reversing entries referencing the original entry/journal.
+4. **Database-level balanced-journal check:** A PostgreSQL `DEFERRABLE INITIALLY DEFERRED` constraint trigger rejects any transaction commit where any modified `journal_id` has a non-zero net sum.
+5. **Available balance formula:** `available_balance = ledger_posted_balance - sum(active_holds)`.
+6. **Deadlock-free account locking:** Lock account rows (`SELECT ... FOR UPDATE`) before checking balances, placing holds, or posting entries — **always ordered by `account.id ASC`** to prevent deadlocks.
+7. **Server-calculated versioned fees and limits:**
+   - Transfers: `100` pesewas (`GH₵ 1.00`) up to `50_000` pesewas (`GH₵ 500.00`), `250` pesewas (`GH₵ 2.50`) above.
+   - Bills: `200` pesewas (`GH₵ 2.00`).
+   - Airtime: `0` pesewas (free).
+   - Default limits: `500_000` pesewas (`GH₵ 5,000.00`) per transaction and `1_000_000` pesewas (`GH₵ 10,000.00`) per UTC day, stored in versioned configuration with stable error codes.
+8. **Timestamps:** Store all timestamps in UTC (`TIMESTAMPTZ`).
+9. **Module boundary:** Only the `ledger` service writes money movements. Modules communicate exclusively via services, never querying each other's tables; enforce this with an import check in CI.
 
 ---
 
-## 4. User Interface & Accessibility Rules (Section 9)
+## 3. Transaction Lifecycle Rules (Section 6)
 
-1. **Reproduce the prototype — do not redesign it:**
-   - Derive Flutter theme tokens directly from the prototype's CSS (`styles.css`): orange (`#C2410C` light / `#FB923C` dark) and white, warm stone neutrals, light and dark themes, supplied Nova Bank logo with 1s slide-in animation.
-   - Bundle `IBM Plex Sans` (400, 500, 600) with tabular numerals (`FontFeature.tabularFigures()`).
-   - Preserve the prototype's screen copy and tone.
-2. **Selective glassmorphism only:**
-   - Apply glass blur/translucent styling **only** to: the balance hero card (and PIN paying summary box), quick-action tiles, alert panel, info panels, dialogs, and bottom sheets.
-   - Keep forms, lists, receipts, inputs, keypads, and primary buttons solid for legibility.
-3. **Accessibility (WCAG 2.2 AA baseline):**
-   - Status is **always** icon + word + colour together (never colour alone).
-   - Touch targets at least **44 logical pixels** (primary buttons 48px).
-   - Text contrast at least **4.5:1**.
-   - Support 3 text sizes (`100%`, `115%`, `130%`), **Reduce Transparency** (replaces glass with solid surfaces and hides ambient blobs), **Reduce Motion** (disables logo slide-in and transitions), and semantic labels for screen readers.
-4. **Resilient UI states:** Every screen that loads server data must implement **loading**, **empty**, **error**, and **offline** states in the same visual design system.
+1. **Quote -> Confirm flow:** Quotes expire after a few minutes (`expires_at`). Confirmation requires a valid quote, server-verified PIN, and an `Idempotency-Key` header.
+2. **Strict per-customer idempotency:** `(user_id, scope, key)` is unique. Same key + same request hash returns the original result. Same key + different request body is rejected (`409 Conflict`).
+3. **Canonical state machine:**
+   - Internal states: `CREATED -> PROCESSING -> SUCCESSFUL | FAILED`.
+   - Reversal state: `NONE -> IN_PROGRESS -> COMPLETED`.
+   - External API status: `PENDING` (for `CREATED`/`PROCESSING`), `SUCCESSFUL`, or `FAILED`, always paired with `money_deducted` (`bool`) and `reversal_status`.
+   - Define allowed state transitions in one central module and reject all illegal transitions.
+4. **No DB transaction across provider HTTP calls:** Place the hold and commit (`PROCESSING` + transactional outbox event) **before** calling the external provider simulator. Never hold a database transaction or row lock open during network I/O.
+5. **A timeout is not a failure:** Keep the transaction `PENDING` (internal `PROCESSING`), retain the hold, and poll/query the provider until the outcome is definitively known. Escalate transactions stuck beyond a configured age to the operations review queue.
+6. **Void-on-missing idempotency lookup:** When the client queries status by `Idempotency-Key` and the server has never seen that key, atomically persist a `VOID` idempotency record in the same step before replying "not received" so a delayed original request with that key can never execute later.
+7. **Failed after debit:** Keep the original debit entry, enqueue a reversal job, post balancing reversal entries referencing the original journal, and expose `reversal_status` (`IN_PROGRESS` -> `COMPLETED`).
+8. **Idempotent async handlers:** Every worker job handler and webhook handler must be safe to execute multiple times (duplicates and out-of-order deliveries).
+9. **Terminology:** Use **Transfer** (to a person), **Payment** (bills and services), and **Purchase** (airtime) consistently in types, enums, and messages.
 
 ---
 
-## 5. Engineering & Verification Discipline
+## 4. Identity & Security Rules (Section 7)
 
-- Work in phases (`Phase 0` through `Phase 7`) and **stop after each phase for approval**.
-- Never claim something works without running it and pasting real output into `docs/reviews/phase-N.md`.
-- Never fake server-owned data or rules with hardcoded client values.
-- Never delete or weaken a test to make it pass.
-- Leave no placeholders or TODOs presented as finished work.
-- Architecture boundaries: backend routers handle HTTP only, services hold business rules, repositories handle DB access; Flutter widgets hold no business rules.
+1. **Registration:** Collect only name, mobile number, region, consent, OTP verification, and 4-digit PIN (Ghana Data Protection Act, 2012, Act 843 data minimisation; no national ID numbers).
+2. **PIN hashing & validation:** Hash PINs with **Argon2id + server-side pepper** (environment variable outside DB). Never log or return PINs. Reject weak/obvious PINs (`0000`, `1111`..`9999`, `1234`, `4321`, etc.) for newly registered accounts (demo seed PIN `1234` for Alex Mensah is permitted in demo mode only).
+3. **Atomic, race-safe 3-try lockout:** Lock after 3 consecutive wrong PIN attempts. Lock the `credentials` row (`FOR UPDATE`) and commit failed-attempt increments independently so failed requests and concurrent guesses cannot bypass the counter.
+4. **Device binding & sessions:** Require OTP on new devices and PIN reset; short-lived access tokens + rotating refresh tokens with reuse detection (revoke token family on reuse); server-side session revocation on sign-out/PIN change/PIN reset; inactivity expiry.
+5. **Per-transaction PIN verification:** Every money movement verifies the customer's PIN on the server.
+6. **Rate limiting & anti-enumeration:** Rate-limit sign-in, OTP requests/verifications, PIN checks, and recipient name lookups. Do not reveal whether a mobile number is registered on auth/reset endpoints.
+7. **Masked account numbers & audited reveal:** Mask account numbers by default (`•••• 4756`); revealing the full number is a separate authorised endpoint recorded in the append-only `audit_log`.
+8. **Object-level authorisation:** Enforce user ownership on every resource; maintain automated cross-user negative tests.
+9. **Signed webhooks with replay protection:** Verify provider webhook HMAC-SHA256 signatures, reject stale timestamps, and deduplicate webhook event IDs.
+10. **Production safety & log redaction:** Secrets come strictly from environment variables; never commit `.env`. Redact PINs, OTPs, tokens, and full account numbers from structured logs. Refuse to start when `APP_ENV=production` and `DEV_TOOLS_ENABLED=true` or scenario switch is enabled.
+
+---
+
+## 5. Working Discipline (Section 13)
+
+- Work strictly phase-by-phase (`Phase 0` through `Phase 6`) and **stop after each phase for approval**.
+- End every phase with `docs/reviews/phase-N.md`: what was built, commands run with real output, test results, what is missing, and known risks. Commit and push (once remote is configured).
+- Never claim something works without running it and pasting real output.
+- Never weaken or delete a test to make it pass.
+- Do not present placeholders as finished work.
+- Do not call the system "secure" or "compliant"; report only what was built and what was verified by tests.

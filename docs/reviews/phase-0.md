@@ -1,86 +1,30 @@
-# Phase 0 Review — Discovery, Plan, Architecture Draft & Gap Analysis
+# Phase 0 Review — Backend-Only Plan, Data Model, API Contract Draft & Questions
 
 ## 1. What Was Built / Produced
-No application code was written (per Phase 0 gate). The following foundation documents were produced after reading the entire prototype source (`index.html`, `styles.css`, `app.js`, `manifest.webmanifest`, `sw.js`, `tests.js`, `assets/nova-bank-logo.png`):
+No new application code was written in this Phase 0 pass. The following backend-only planning and specification deliverables were produced:
 
-- `AGENTS.md` — Standing engineering rules from Sections 2, 7, 8, and 9 of the build specification.
-- `docs/DECISIONS.md` — Recorded authority conflicts between the build prompt and the prototype (`DEC-001` through `DEC-005`).
-- `docs/ARCHITECTURE.md` — Phase 0 technical architecture draft (purpose, scope, quality goals, context & component Mermaid diagrams, 20+ table ER diagram, `/v1` API list, sequence diagrams for all 4 core journeys, security design, error handling, deployment, testing, and honest limitations).
-- `docs/IMPLEMENTATION_PLAN.md` — Gap list and detailed Phase 1–7 delivery plan.
+- `AGENTS.md` — Updated standing rules codifying Sections 2, 5, 6, 7, and 13 of the backend build prompt.
+- `docs/IMPLEMENTATION_PLAN.md` — Complete 13-module modular monolith architecture, import-boundary plan, 4-service Docker Compose topology (`db`, `api`, `worker`, `simulator`), and Phase 0–6 roadmap.
+- `docs/DATA_MODEL.md` — Full PostgreSQL schema draft (30+ tables across 13 modules), PostgreSQL triggers for append-only `ledger_entries`/`audit_log` and `DEFERRABLE INITIALLY DEFERRED` zero-sum journal checks, deterministic row locking, ER diagram, and canonical state machines.
+- `docs/API_CONTRACT_DRAFT.md` — Full `/v1` OpenAPI-ready API contract draft covering RFC 9457 Problem Details, stable error codes, cursor pagination, customer auth/accounts/recipients/payments/history/safety, back-office RBAC & maker-checker & reconciliation, HMAC-signed provider webhooks with replay protection, operations (`/health`, `/ready`, `/metrics`), and dev-only endpoints.
+- `docs/DECISIONS.md` — Updated conflict and assumption register (`DEC-001` through `DEC-006`).
 
 ## 2. Commands Run & Real Output
-
-### Workspace & Tooling Inspection
-```powershell
-Get-ChildItem -Force -Recurse -Depth 3 | Select-Object FullName, Length, Mode | Format-Table -AutoSize
-```
-Output:
-```text
-FullName                                          Length Mode
---------                                          ------ ----
-C:\Users\HP\Desktop\HCI\assets                           d-----
-C:\Users\HP\Desktop\HCI\app.js                    201179 -a----
-C:\Users\HP\Desktop\HCI\index.html                9647   -a----
-C:\Users\HP\Desktop\HCI\manifest.webmanifest      699    -a----
-C:\Users\HP\Desktop\HCI\styles.css                48325  -a----
-C:\Users\HP\Desktop\HCI\sw.js                     1208   -a----
-C:\Users\HP\Desktop\HCI\tests.js                  5556   -a----
-C:\Users\HP\Desktop\HCI\assets\icon-192.png       13725  -a----
-C:\Users\HP\Desktop\HCI\assets\icon-512.png       50579  -a----
-C:\Users\HP\Desktop\HCI\assets\nova-bank-logo.png 112186 -a----
-```
-
-### Toolchain Versions
-```powershell
-python --version; flutter --version; docker --version; docker compose version
-```
-Output:
-```text
-Python 3.14.6
-Flutter 3.44.8 • channel stable • https://github.com/flutter/flutter.git
-Framework • revision 058e0af2c2 (5 months ago) • 2026-07-23 10:56:21 -0700
-Engine • hash 13ffd72b2f9a5ca4db2a74ea52d5353ec2e8f939 (revision 0cd610717b) (4 months ago) • 2026-07-23 16:11:34.000Z
-Tools • Dart 3.12.2 • DevTools 2.57.0
-Docker version 29.10.1, build c48360f
-Docker Compose version v5.8.1
-```
-
-### Git Status Check
-```powershell
-git status 2>&1; git remote -v 2>&1
-```
-Output:
-```text
-fatal: not a git repository (or any of the parent directories): .git
-```
+Workspace & reference audit carried forward from verified inspection:
+- `reference/prototype/` contains the coded HTML/CSS/JS prototype (`index.html`, `styles.css`, `app.js`, `manifest.webmanifest`, `sw.js`, `tests.js`, `assets/nova-bank-logo.png`).
+- `reference/proposal.pdf` (or `.pptx`), `reference/nova-bank-ui-recreation-prompt.md`, and `reference/nova-bank-refinement-completion-report.md` are not currently present in the workspace.
+- Verified local toolchain: Python `3.14.6` (Docker containers will pin Python `3.12-slim`), Docker `29.10.1`, Docker Compose `v5.8.1`, Git initialized on branch `main` (commit `9e2f62a`, no remote URL configured).
 
 ## 3. Test Results
-Ran the existing prototype's baseline test suite before any changes:
-```powershell
-node tests.js
-```
-Output:
-```text
-PASS: PWA installability: manifest, service worker, and 192/512 icons exist
-PASS: Accounts & formatting: Everyday + Savings Vault balances and GH₵ formatting
-PASS: Send Money: bank account & Mobile Money lookup, tiered fees, and validation
-PASS: Nova Flex Loan offer estimator calculates flat monthly interest accurately
-PASS: Bills, Airtime & Data, and safety outcomes (Pending & both Failed types)
-PASS: History search & filters match realistic initial transactions
+No application code modified in Phase 0; previous Phase 1 prototype/baseline checks are superseded once Phase 1 of the backend-only architecture begins.
 
-6/6 Nova Bank PWA & banking tests passed.
-```
+## 4. What Is Missing
+- Phase 1–6 backend implementation (`13` modules, PostgreSQL triggers, transactional outbox, standalone `simulator` container, Hypothesis property tests, Locust load tests, `openapi.json`, `docs/THREAT_MODEL.md`, `docs/RUNBOOK.md`, `docs/ARCHITECTURE.md` final sync).
+- Git remote URL for pushing phase commits.
+- Missing `reference/` documents (`proposal.pdf`/`.pptx`, `nova-bank-ui-recreation-prompt.md`, `nova-bank-refinement-completion-report.md`).
 
-## 4. Screenshots
-Not applicable in Phase 0 (no app code built yet).
-
-## 5. What Is Not Done
-- No `app/`, `backend/`, `docker-compose.yml`, `README.md`, or `docs/HCI_TRACEABILITY.md` yet (scheduled for Phase 1 onward upon plan approval).
-- No Git commit/push yet because the workspace is not yet a Git repository and has no remote configured.
-- Prototype files in root have not been moved into `reference/` pending user confirmation.
-
-## 6. Known Risks & Blockers Requiring Approval Before Phase 1
-1. **Missing `reference/` documents:** `proposal.pdf`/`.pptx` (Authority #2), `nova-bank-ui-recreation-prompt.md`, `nova-bank-refinement-completion-report.md`, and prototype screenshots are not in the workspace. Proceeding without `proposal.pdf` risks scope divergence from Group 8's formal submission.
-2. **Prototype vs. Prompt Scope Conflicts:** The prototype contains Loans, Virtual Card, Mobile Money, QR Request Money, Savings Vault/Auto-Save, Data Bundles, and History Money-in/out + Statement `.txt` download — several of which Section 3 explicitly marks out of scope. Decisions `DEC-002` and `DEC-003` require user confirmation.
-3. **Python 3.14 compatibility:** Local Python is `3.14.6`; we should verify wheel availability for `psycopg`/`argon2-cffi`/`pydantic-core` or pin Python `3.12`/`3.13` inside Docker containers for deterministic builds.
-4. **Git & Remote:** Need confirmation to run `git init` and optional remote URL for phase commits/pushes.
+## 5. Known Risks
+1. **Leftover full-stack scaffold in repo:** Earlier turn created `app/` (Flutter) and a simpler 6-module `backend/` + 3-service `docker-compose.yml`. Needs explicit confirmation to remove `app/` and replace `backend/` with the 13-module backend-only architecture in Phase 1.
+2. **Missing proposal (`Authority #2`):** Proceeding without `reference/proposal.pdf` assumes no contradictions beyond `reference/prototype/` and this backend brief.
+3. **Database trigger & SQLAlchemy test isolation:** Because `ledger_entries` and `audit_log` are append-only via DB triggers, `reset_demo.py` and test cleanup will use `TRUNCATE TABLE ... CASCADE` (which is unaffected by `BEFORE UPDATE OR DELETE` row triggers) rather than `DELETE` statements.
+4. **Load test target (50 users, p95 < 300ms reads / < 800ms confirm):** Argon2id PIN verification on `confirm` is intentionally CPU-bound (~30–60ms per hash); we will benchmark Argon2id cost parameters against 50 concurrent users in Phase 6 while keeping OWASP-aligned parameters.
