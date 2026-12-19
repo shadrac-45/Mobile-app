@@ -1,1 +1,1 @@
-"""Domain modules for the Nova Bank modular monolith."""
+"""The 13 domain modules of the Nova Bank modular monolith."""

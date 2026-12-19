@@ -1,64 +1,56 @@
-# Nova Bank (Group 8, GCTU HCI)
+# Nova Bank Backend (Group 8, GCTU HCI)
 
-Nova Bank is a fictional mobile banking product built by Group 8 for the GCTU Human-Computer Interaction course. It pairs a Flutter app (Android + Web) with a Python/FastAPI modular monolith, a PostgreSQL double-entry ledger, and a PostgreSQL-backed background worker.
+Backend-only modular monolith for **Nova Bank** (fictional retail mobile banking app for Group 8, GCTU HCI). Built with Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, PostgreSQL 16, a separate background worker, and a standalone provider simulator.
 
-> All balances, accounts, banks, billers, telecom networks, and OTP codes are **simulated demo data**. No real funds or external banking rails are connected.
+> `app/` (earlier Flutter scaffold) is **paused and untouched** per `docs/DECISIONS.md` (`DEC-002`). `reference/` is read-only. All money/data is simulated; no real banks, networks, billers, or SMS providers are connected.
 
 ---
 
 ## Repository Layout
 
-- `app/` — Flutter client (Android + Web), feature-first architecture with Riverpod, `go_router`, `dio`, `flutter_secure_storage`, and `local_auth`
-- `backend/` — FastAPI modular monolith (`app/modules/*`), SQLAlchemy 2 models, Alembic migrations, seed/reset scripts, and worker (`app/worker/main.py`)
-- `docs/` — Architecture ([ARCHITECTURE.md](docs/ARCHITECTURE.md)), decision log ([DECISIONS.md](docs/DECISIONS.md)), implementation plan ([IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)), and phase reviews (`docs/reviews/`)
-- `reference/` — Read-only original HTML/CSS/JS prototype
-- `docker-compose.yml` — One-command local stack (`db`, `api`, `worker`)
-- `AGENTS.md` — Standing security, money-safety, UI, and engineering rules
+- `backend/` — 13-module FastAPI modular monolith (`identity`, `customers`, `accounts`, `ledger`, `payments`, `recipients`, `billing`, `disputes`, `notifications`, `limits`, `backoffice`, `audit`, `providers`), Alembic migrations with DB-enforced immutability & balance triggers, worker, lock files, boundary checker, and pytest suite
+- `simulator/` — Standalone provider simulator FastAPI service (port `8010`)
+- `docs/` — [DATA_MODEL.md](docs/DATA_MODEL.md), [API_CONTRACT_DRAFT.md](docs/API_CONTRACT_DRAFT.md), [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md), [DECISIONS.md](docs/DECISIONS.md), and `docs/reviews/`
+- `reference/` — Read-only prototype reference
+- `app/` — Paused Flutter scaffold (excluded from backend work and CI)
+- `docker-compose.yml` — 4-service local stack (`db`, `simulator`, `api`, `worker`), each with health checks
+- `AGENTS.md` — Standing engineering rules
 
 ---
 
-## Quick Start (One Command)
+## Quick Start (Clean Clone)
 
-Prerequisites: Docker Desktop (with Docker Compose) and Flutter (stable).
-
-```bash
-docker compose up --build
-```
-
-This starts:
-1. **`db`** — PostgreSQL 16 on `localhost:5432`
-2. **`api`** — Automatically runs `alembic upgrade head`, runs the idempotent demo seed (`Alex Mensah`), and serves FastAPI at `http://localhost:8000` (health check: `http://localhost:8000/health`)
-3. **`worker`** — Background job runner polling the `jobs` table in PostgreSQL
-
-### Demo Account Baseline
-- **Customer:** Alex Mensah (`0245550101`)
-- **Account:** Everyday Account (`•••• 4756`)
-- **Available Balance:** `GH₵ 4,827.50` (`GH₵ 4,979.50` posted minus `GH₵ 152.00` active hold for pending Volta Power Co. bill)
-- **Demo PIN:** `1234` (Argon2id-hashed in PostgreSQL)
-
-### Reset Demo Data (One Command)
+Prerequisites: Docker Desktop (with Docker Compose v2+).
 
 ```bash
-docker compose exec api python -m scripts.reset_demo
+git clone https://github.com/shadrac-45/Mobile-app.git
+cd Mobile-app
+docker compose up -d --build --wait
+docker compose ps
 ```
+
+All 4 services report `(healthy)`:
+- **`db`** — PostgreSQL 16 on `localhost:5432` (tables owned by `novabank_owner`; runtime connects as non-owner `novabank_app`)
+- **`simulator`** — Provider simulator on `http://localhost:8010/health`
+- **`api`** — Runs `alembic upgrade head` as `novabank_owner`, then serves FastAPI as `novabank_app` on `http://localhost:8000` (`/health`, `/ready`, `/metrics`)
+- **`worker`** — Background worker connecting as `novabank_app` with live DB + heartbeat health check
 
 ---
 
-## Running Verification Suites
+## Running Verification Checks Locally
 
-### Backend (inside Docker against live PostgreSQL)
 ```bash
-docker compose exec api ruff check .
-docker compose exec api mypy app scripts tests
-docker compose exec api pytest -v
+docker compose exec -T api ruff check .
+docker compose exec -T api mypy app scripts tests
+docker compose exec -T api python scripts/check_boundaries.py
+docker compose exec -T api alembic downgrade base
+docker compose exec -T api alembic upgrade head
+docker compose exec -T api pytest -v
+docker compose exec -T api pip-audit -r requirements.lock
 ```
 
-### Flutter App
+### Regenerate Hash-Pinned Lock Files
+
 ```bash
-cd app
-flutter pub get
-flutter analyze
-flutter test
-# Run on Android emulator/device or Chrome web for classroom projection:
-flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+docker run --rm -v "$PWD:/repo" -w /repo python:3.12-slim sh backend/scripts/lock.sh
 ```

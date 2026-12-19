@@ -1,1 +1,1 @@
-"""Accounts, balance reads, and authorised account-number reveal (Phase 2/3)."""
+"""Accounts module: account records, freeze state, and masked/revealed views."""

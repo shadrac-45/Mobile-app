@@ -1,1 +1,1 @@
-"""Core configuration, database, security, errors, and middleware."""
+"""Core platform: config, database, errors, logging, metrics, and middleware."""

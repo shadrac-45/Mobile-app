@@ -1,1 +1,1 @@
-"""Double-entry immutable ledger and holds — sole writer of money movements (Phase 3)."""
+"""Ledger module: sole writer of money movements (journals, entries, holds)."""

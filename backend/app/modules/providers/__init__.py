@@ -1,1 +1,1 @@
-"""Simulated external bank, biller, and telecom provider adapters (Phase 3)."""
+"""Providers module: external simulator client, webhook verification, and dev scenario state."""

@@ -10,8 +10,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt requirements-dev.txt ./
-RUN pip install --upgrade pip && pip install -r requirements-dev.txt
+COPY requirements.lock requirements-dev.lock ./
+RUN pip install --require-hashes --no-deps -r requirements-dev.lock
 
 COPY . .
 RUN sed -i 's/\r$//' /app/scripts/entrypoint.sh && chmod +x /app/scripts/entrypoint.sh

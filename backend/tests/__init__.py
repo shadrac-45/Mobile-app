@@ -1,1 +1,1 @@
-"""Backend pytest suite."""
+"""Nova Bank backend Phase 1 test suite."""

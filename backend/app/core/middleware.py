@@ -1,11 +1,18 @@
+import logging
+import time
 import uuid
 from collections.abc import Awaitable, Callable
 
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from app.core.logging import request_id_var
+from app.core.metrics import HTTP_REQUEST_DURATION_SECONDS, HTTP_REQUESTS_TOTAL
 
-class RequestIdMiddleware(BaseHTTPMiddleware):
+logger = logging.getLogger("novabank.http")
+
+
+class RequestIdAndMetricsMiddleware(BaseHTTPMiddleware):
     async def dispatch(
         self,
         request: Request,
@@ -13,7 +20,36 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
     ) -> Response:
         req_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
         request.state.request_id = req_id
-        response = await call_next(request)
+        token = request_id_var.set(req_id)
+        start = time.perf_counter()
+        status_code = 500
+        try:
+            response = await call_next(request)
+            status_code = response.status_code
+        finally:
+            duration = time.perf_counter() - start
+            route = request.scope.get("route")
+            path_label = getattr(route, "path", request.url.path)
+            HTTP_REQUESTS_TOTAL.labels(
+                method=request.method,
+                path=path_label,
+                status=str(status_code),
+            ).inc()
+            HTTP_REQUEST_DURATION_SECONDS.labels(
+                method=request.method,
+                path=path_label,
+            ).observe(duration)
+            logger.info(
+                "request completed",
+                extra={
+                    "method": request.method,
+                    "path": request.url.path,
+                    "status_code": status_code,
+                    "duration_ms": round(duration * 1000, 2),
+                },
+            )
+            request_id_var.reset(token)
+
         response.headers["X-Request-ID"] = req_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"

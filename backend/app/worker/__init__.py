@@ -1,1 +1,1 @@
-"""PostgreSQL-backed background worker for Nova Bank."""
+"""Background worker package (outbox, pending checks, reversals, reconciliation)."""

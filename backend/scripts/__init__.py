@@ -1,1 +1,1 @@
-"""Database seeding and demo-reset utility scripts."""
+"""Backend utility scripts package."""

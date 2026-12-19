@@ -1,11 +1,8 @@
 #!/bin/sh
-set -e
+set -eu
 
-echo "[nova-api] Running Alembic migrations..."
+echo "[nova-api] Applying Alembic migrations as owner role..."
 alembic upgrade head
 
-echo "[nova-api] Running idempotent demo seed..."
-python -m scripts.seed
-
-echo "[nova-api] Starting Uvicorn..."
+echo "[nova-api] Starting Uvicorn as app role..."
 exec uvicorn app.main:app --host "${API_HOST:-0.0.0.0}" --port "${API_PORT:-8000}"

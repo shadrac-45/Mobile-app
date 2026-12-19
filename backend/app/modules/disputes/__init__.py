@@ -1,1 +1,1 @@
-"""Account alerts and unfamiliar-debit dispute reports (Phase 3)."""
+"""Disputes module: dispute reports and ordered timeline events."""

@@ -3,16 +3,29 @@ services:
     image: postgres:16-alpine
     container_name: novabank-db
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-novabank}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-novabank_dev_password}
+      POSTGRES_USER: ${POSTGRES_USER:-novabank_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-novabank_owner_dev_password}
       POSTGRES_DB: ${POSTGRES_DB:-novabank}
     ports:
       - "5432:5432"
     volumes:
       - novabank_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-novabank} -d ${POSTGRES_DB:-novabank}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-novabank_owner} -d ${POSTGRES_DB:-novabank}"]
       interval: 3s
+      timeout: 3s
+      retries: 20
+
+  simulator:
+    build:
+      context: ./simulator
+      dockerfile: Dockerfile
+    container_name: novabank-simulator
+    ports:
+      - "8010:8010"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/health', timeout=2)\""]
+      interval: 5s
       timeout: 3s
       retries: 20
 
@@ -23,23 +36,29 @@ services:
     container_name: novabank-api
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DEV_TOOLS_ENABLED: ${DEV_TOOLS_ENABLED:-true}
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://novabank:novabank_dev_password@db:5432/novabank}
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-change-me-32-bytes-minimum-secret-key-nova-bank}
-      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
-      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-15}
-      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
-      SESSION_INACTIVITY_TIMEOUT_SECONDS: ${SESSION_INACTIVITY_TIMEOUT_SECONDS:-600}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:8080,http://127.0.0.1:8080}
+      DEV_TOOLS_ENABLED: ${DEV_TOOLS_ENABLED:-false}
+      SCENARIO_SWITCH_ENABLED: ${SCENARIO_SWITCH_ENABLED:-false}
+      DEFAULT_SCENARIO: ${DEFAULT_SCENARIO:-auto}
+      APP_DB_USER: ${APP_DB_USER:-novabank_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-novabank_app_dev_password}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://novabank_app:novabank_app_dev_password@db:5432/novabank}
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:-postgresql+psycopg://novabank_owner:novabank_owner_dev_password@db:5432/novabank}
+      SIMULATOR_BASE_URL: ${SIMULATOR_BASE_URL:-http://simulator:8010}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-change-me-32-bytes-minimum-jwt-secret-key}
+      PIN_PEPPER: ${PIN_PEPPER:-dev-only-change-me-32-bytes-minimum-pin-pepper-key}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-only-change-me-32-bytes-minimum-webhook-secret}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:8080}
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
+      simulator:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)\""]
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)\""]
       interval: 5s
-      timeout: 3s
+      timeout: 4s
       retries: 20
 
   worker:
@@ -50,12 +69,27 @@ services:
     command: ["python", "-m", "app.worker.main"]
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DEV_TOOLS_ENABLED: ${DEV_TOOLS_ENABLED:-true}
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://novabank:novabank_dev_password@db:5432/novabank}
+      DEV_TOOLS_ENABLED: ${DEV_TOOLS_ENABLED:-false}
+      SCENARIO_SWITCH_ENABLED: ${SCENARIO_SWITCH_ENABLED:-false}
+      DEFAULT_SCENARIO: ${DEFAULT_SCENARIO:-auto}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://novabank_app:novabank_app_dev_password@db:5432/novabank}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-change-me-32-bytes-minimum-jwt-secret-key}
+      PIN_PEPPER: ${PIN_PEPPER:-dev-only-change-me-32-bytes-minimum-pin-pepper-key}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-only-change-me-32-bytes-minimum-webhook-secret}
       WORKER_POLL_INTERVAL_SECONDS: ${WORKER_POLL_INTERVAL_SECONDS:-2}
+      WORKER_HEARTBEAT_PATH: /tmp/worker_heartbeat
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import os, time; from pathlib import Path; from sqlalchemy import create_engine, text; p = Path('/tmp/worker_heartbeat'); assert p.exists() and (time.time() - float(p.read_text().strip())) < 15; e = create_engine(os.environ['DATABASE_URL']); c = e.connect(); c.execute(text('SELECT 1')); c.close()\""
+        ]
+      interval: 5s
+      timeout: 4s
+      retries: 20
 
 volumes:
   novabank_pgdata:

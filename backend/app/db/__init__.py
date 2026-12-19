@@ -1,1 +1,1 @@
-"""SQLAlchemy ORM models and metadata base."""
+"""SQLAlchemy declarative base and metadata registry."""

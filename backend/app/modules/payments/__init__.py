@@ -1,1 +1,1 @@
-"""Transfers, bill payments, airtime purchases, quotes, and idempotency (Phase 3)."""
+"""Payments module: quotes, transactions, idempotency, outbox, jobs, webhook receipts."""
