@@ -92,16 +92,29 @@ SIM /health: {"status":"ok","service":"simulator"}
 
 ---
 
-## 4. What Is Not Done (Intentionally Deferred per Phase 1 Scope)
+## 4. GitHub Actions CI Status
+- Push of `37a67e6` triggered workflow run [`50554182457`](https://github.com/shadrac-45/Mobile-app/actions/runs/50554182457) (`Nova Bank Backend CI`).
+- **Blocked externally (not a code/workflow failure):** GitHub returned:
+  ```text
+  X Backend (Ruff, mypy, Boundaries, Migrations, Tests, Audit) in 6s (ID 155989759106)
+  ANNOTATIONS
+  X The job was not started because your account is locked due to a billing issue.
+  ```
+- Earlier runs (`49188663772`, `49188844527`) also failed for the same account-level billing lock. All CI steps were executed and passed locally inside Docker (`ruff`, `mypy` strict, `check_boundaries.py`, `alembic downgrade/upgrade`, `pytest` 27/27, `pip-audit`).
+
+---
+
+## 5. What Is Not Done (Intentionally Deferred per Phase 1 Scope)
 - Ledger service, holds, limits, property & concurrency tests, and demo seeding through the ledger service (Phase 2).
 - Identity, Argon2id+pepper PIN hashing, registration OTP flow, sessions, JWTs, rate limiting, and security tests (Phase 3).
 - Payments, state machine, transactional outbox, worker handlers, webhooks, and provider simulator scenarios (Phase 4).
 - History, alerts, disputes, back office, maker-checker, and daily reconciliation (Phase 5).
 - Load testing (Locust), backup/restore drill, `docs/THREAT_MODEL.md`, `docs/RUNBOOK.md`, final `docs/ARCHITECTURE.md`, and exported `openapi.json` (Phase 6).
+- **External blocker:** GitHub Actions CI passing on GitHub is blocked until the GitHub account billing lock is resolved by the repository owner.
 
 ---
 
-## 5. Known Risks
+## 6. Known Risks
 1. **Missing `reference/` docs & proposal (`DEC-006`):** Only `reference/prototype/` is present on disk; `proposal.pdf`/`.pptx` and the two markdown reference docs remain missing.
 2. **Starlette/httpx deprecation warning:** `TestClient` emits a non-blocking `StarletteDeprecationWarning` suggesting `httpx2`. All 27 tests pass.
 3. **Production container secrets & DB init:** `docker-compose.yml` uses dev-only default passwords/secrets suitable only for local development. In production, real env vars must be supplied and `backend/Dockerfile` should use a non-dev target installing only `requirements.lock`.
