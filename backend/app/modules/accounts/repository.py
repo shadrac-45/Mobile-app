@@ -1,5 +1,6 @@
 import uuid
 from collections.abc import Sequence
+from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -83,3 +84,18 @@ class AccountRepository:
         account.cached_posted_pesewas = posted_pesewas
         account.cached_available_pesewas = available_pesewas
         db.flush()
+
+    def set_status(
+        self,
+        db: Session,
+        account: Account,
+        *,
+        status: str,
+        frozen_at: datetime | None,
+        freeze_reason: str | None,
+    ) -> Account:
+        account.status = status
+        account.frozen_at = frozen_at
+        account.freeze_reason = freeze_reason
+        db.flush()
+        return account

@@ -9,6 +9,47 @@ from app.modules.payments.state_machine import ExternalStatus, ReversalStatus
 PaymentKind = Literal["transfer", "payment", "purchase"]
 
 
+class TransactionReceiptResponse(BaseModel):
+    transaction_id: uuid.UUID
+    reference: str
+    kind: str
+    type_label: str
+    direction: str
+    status: ExternalStatus
+    money_deducted: bool
+    reversal_status: ReversalStatus
+    source_account_masked: str
+    counterparty_name: str
+    counterparty_details: dict[str, Any]
+    amount_pesewas: int
+    fee_pesewas: int
+    total_pesewas: int
+    currency: str
+    authorisation_note: str
+    failure_reason: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class TransactionSnapshotDTO(BaseModel):
+    id: uuid.UUID
+    reference: str
+    user_id: uuid.UUID
+    account_id: uuid.UUID
+    kind: str
+    type_label: str
+    counterparty_name: str
+    internal_status: str
+    reversal_status: str
+    money_deducted: bool
+    amount_pesewas: int
+    fee_pesewas: int
+    total_pesewas: int
+    currency: str
+    provider_ref: str | None = None
+    settlement_account: str = "SYS-EXTERNAL-SETTLEMENT"
+
+
 class CreateQuoteRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

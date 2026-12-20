@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -192,6 +192,59 @@ class PaymentsRepository:
                 Transaction.created_at <= older_than,
             )
             .order_by(Transaction.created_at.asc())
+            .limit(limit)
+        )
+        return list(db.execute(stmt).scalars().all())
+
+    def list_transactions_paginated(
+        self,
+        db: Session,
+        *,
+        user_id: uuid.UUID,
+        query: str | None = None,
+        tx_type: str | None = None,
+        status_filter: str | None = None,
+        cursor: tuple[datetime, uuid.UUID] | None = None,
+        limit: int = 20,
+    ) -> list[Transaction]:
+        stmt = select(Transaction).where(Transaction.user_id == user_id)
+        if query:
+            pattern = f"%{query.strip()}%"
+            stmt = stmt.where(
+                or_(
+                    Transaction.reference.ilike(pattern),
+                    Transaction.counterparty_name.ilike(pattern),
+                    Transaction.type_label.ilike(pattern),
+                )
+            )
+        if tx_type:
+            stmt = stmt.where(Transaction.kind == tx_type.strip().lower())
+        if status_filter:
+            sf = status_filter.strip().upper()
+            if sf == "PENDING":
+                stmt = stmt.where(Transaction.internal_status.in_(("CREATED", "PROCESSING")))
+            else:
+                stmt = stmt.where(Transaction.internal_status == sf)
+        if cursor is not None:
+            cursor_dt, cursor_id = cursor
+            stmt = stmt.where(
+                or_(
+                    Transaction.created_at < cursor_dt,
+                    and_(Transaction.created_at == cursor_dt, Transaction.id < cursor_id),
+                )
+            )
+        stmt = stmt.order_by(Transaction.created_at.desc(), Transaction.id.desc()).limit(
+            limit + 1
+        )
+        return list(db.execute(stmt).scalars().all())
+
+    def list_outgoing_for_reconciliation(
+        self, db: Session, *, limit: int = 500
+    ) -> list[Transaction]:
+        stmt = (
+            select(Transaction)
+            .where(Transaction.direction == "out")
+            .order_by(Transaction.created_at.desc())
             .limit(limit)
         )
         return list(db.execute(stmt).scalars().all())

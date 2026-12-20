@@ -1,14 +1,16 @@
 import uuid
 
-from fastapi import APIRouter, Header, status
+from fastapi import APIRouter, Header, Query, status
 
 from app.core.dependencies import AppSettings, DbSession
+from app.core.pagination import CursorPage
 from app.modules.identity.dependencies import CurrentPrincipal
 from app.modules.payments.schemas import (
     ConfirmPaymentRequest,
     CreateQuoteRequest,
     IdempotencyLookupResponse,
     QuoteResponse,
+    TransactionReceiptResponse,
     TransactionStatusResponse,
 )
 from app.modules.payments.service import PaymentService
@@ -64,6 +66,31 @@ def lookup_by_idempotency_key(
 
 
 @router.get(
+    "/transactions",
+    response_model=CursorPage[TransactionStatusResponse],
+)
+def list_transactions(
+    principal: CurrentPrincipal,
+    db: DbSession,
+    settings: AppSettings,
+    q: str | None = Query(default=None),
+    tx_type: str | None = Query(default=None, alias="type"),
+    status_filter: str | None = Query(default=None, alias="status"),
+    limit: int = Query(default=20, ge=1, le=100),
+    cursor: str | None = Query(default=None),
+) -> CursorPage[TransactionStatusResponse]:
+    return PaymentService(settings=settings).list_transactions(
+        db,
+        user_id=principal.user_id,
+        query=q,
+        tx_type=tx_type,
+        status_filter=status_filter,
+        limit=limit,
+        cursor=cursor,
+    )
+
+
+@router.get(
     "/transactions/{transaction_id}",
     response_model=TransactionStatusResponse,
 )
@@ -74,6 +101,21 @@ def get_transaction(
     settings: AppSettings,
 ) -> TransactionStatusResponse:
     return PaymentService(settings=settings).get_transaction(
+        db, user_id=principal.user_id, transaction_id=transaction_id
+    )
+
+
+@router.get(
+    "/transactions/{transaction_id}/receipt",
+    response_model=TransactionReceiptResponse,
+)
+def get_transaction_receipt(
+    transaction_id: uuid.UUID,
+    principal: CurrentPrincipal,
+    db: DbSession,
+    settings: AppSettings,
+) -> TransactionReceiptResponse:
+    return PaymentService(settings=settings).get_transaction_receipt(
         db, user_id=principal.user_id, transaction_id=transaction_id
     )
 

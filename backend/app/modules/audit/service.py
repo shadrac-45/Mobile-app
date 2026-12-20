@@ -4,6 +4,7 @@ from typing import Any, cast
 from sqlalchemy.orm import Session
 
 from app.core.logging import redact_value, request_id_var
+from app.core.pagination import CursorPage, decode_cursor, encode_cursor
 from app.modules.audit.models import AuditLog
 from app.modules.audit.repository import AuditRepository
 from app.modules.audit.schemas import ActorType, AuditEntryDTO
@@ -59,3 +60,30 @@ class AuditService:
             request_id=req_id,
         )
         return _to_dto(row)
+
+    def list_audit_logs(
+        self,
+        db: Session,
+        *,
+        action: str | None = None,
+        actor_id: uuid.UUID | None = None,
+        limit: int = 20,
+        cursor: str | None = None,
+    ) -> CursorPage[AuditEntryDTO]:
+        decoded = decode_cursor(cursor) if cursor else None
+        rows = self._repo.list_paginated(
+            db,
+            action=action,
+            actor_id=actor_id,
+            cursor=decoded,
+            limit=limit,
+        )
+        has_more = len(rows) > limit
+        page_rows = rows[:limit]
+        items = [_to_dto(row) for row in page_rows]
+        next_cursor = (
+            encode_cursor(page_rows[-1].created_at, page_rows[-1].id)
+            if has_more and page_rows
+            else None
+        )
+        return CursorPage(items=items, next_cursor=next_cursor, has_more=has_more)

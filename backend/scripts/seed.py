@@ -16,6 +16,7 @@ import app.db.registry  # noqa: F401 — ensure SQLAlchemy metadata is registere
 from app.core.config import Settings, get_settings
 from app.core.database import SessionLocal
 from app.modules.accounts.service import AccountService
+from app.modules.backoffice.models import StaffUser
 from app.modules.billing.models import BillCustomer, Biller, Network
 from app.modules.customers.models import User
 from app.modules.identity.models import Credential
@@ -28,6 +29,12 @@ from app.modules.providers.models import DevState
 from app.modules.recipients.models import Bank, ExternalDirectoryAccount, Recipient
 
 DEMO_PIN = "1234"
+DEMO_STAFF_PASSWORD = "StaffDemo!2026"  # noqa: S105
+STAFF_USERS_DATA = [
+    ("support@novabank.demo", "Ama Support", "support"),
+    ("ops@novabank.demo", "Kojo Operations", "operations"),
+    ("supervisor@novabank.demo", "Esi Supervisor", "supervisor"),
+]
 ALEX_MOBILE = "0245550101"
 ALEX_ACCOUNT_NUMBER = "1029384756"
 ALEX_TARGET_AVAILABLE_PESEWAS = 482_750  # GH₵ 4,827.50
@@ -239,6 +246,22 @@ def seed_database(db: Session, settings: Settings | None = None) -> dict[str, ob
 
     if db.get(DevState, "simulator_scenario") is None:
         db.add(DevState(key="simulator_scenario", value="auto"))
+
+    # 4b. Demo staff users for back office RBAC (support, operations, supervisor)
+    for email, full_name, role in STAFF_USERS_DATA:
+        existing_staff = db.execute(
+            select(StaffUser).where(StaffUser.email == email)
+        ).scalar_one_or_none()
+        if existing_staff is None:
+            db.add(
+                StaffUser(
+                    email=email,
+                    full_name=full_name,
+                    role=role,
+                    password_hash=_hash_pin_with_pepper(DEMO_STAFF_PASSWORD, cfg.pin_pepper),
+                    is_active=True,
+                )
+            )
 
     # 5. Demo customer Alex Mensah (seeded strictly via LedgerService)
     alex = db.execute(select(User).where(User.mobile_number == ALEX_MOBILE)).scalar_one_or_none()

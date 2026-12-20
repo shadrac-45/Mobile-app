@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from app.modules.customers.models import User
@@ -15,6 +15,35 @@ class CustomerRepository:
     def get_by_mobile(self, db: Session, mobile_number: str) -> User | None:
         stmt = select(User).where(User.mobile_number == mobile_number)
         return db.execute(stmt).scalar_one_or_none()
+
+    def search_paginated(
+        self,
+        db: Session,
+        *,
+        query: str | None = None,
+        cursor: tuple[datetime, uuid.UUID] | None = None,
+        limit: int = 20,
+    ) -> list[User]:
+        stmt = select(User)
+        if query:
+            pattern = f"%{query.strip()}%"
+            stmt = stmt.where(
+                or_(
+                    User.full_name.ilike(pattern),
+                    User.mobile_number.ilike(pattern),
+                    User.email.ilike(pattern),
+                )
+            )
+        if cursor is not None:
+            cursor_dt, cursor_id = cursor
+            stmt = stmt.where(
+                or_(
+                    User.created_at < cursor_dt,
+                    and_(User.created_at == cursor_dt, User.id < cursor_id),
+                )
+            )
+        stmt = stmt.order_by(User.created_at.desc(), User.id.desc()).limit(limit + 1)
+        return list(db.execute(stmt).scalars().all())
 
     def create(
         self,

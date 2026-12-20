@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.core.pagination import CursorPage, decode_cursor, encode_cursor
 from app.modules.audit.service import AuditService
 from app.modules.customers.models import User
 from app.modules.customers.repository import CustomerRepository
@@ -68,6 +69,26 @@ class CustomerService:
     def get_by_mobile(self, db: Session, mobile_number: str) -> CustomerDTO | None:
         user = self._repo.get_by_mobile(db, mobile_number)
         return _to_dto(user) if user is not None else None
+
+    def search_customers(
+        self,
+        db: Session,
+        *,
+        query: str | None = None,
+        limit: int = 20,
+        cursor: str | None = None,
+    ) -> CursorPage[CustomerDTO]:
+        decoded = decode_cursor(cursor) if cursor else None
+        rows = self._repo.search_paginated(db, query=query, cursor=decoded, limit=limit)
+        has_more = len(rows) > limit
+        page_rows = rows[:limit]
+        items = [_to_dto(u) for u in page_rows]
+        next_cursor = (
+            encode_cursor(page_rows[-1].created_at, page_rows[-1].id)
+            if has_more and page_rows
+            else None
+        )
+        return CursorPage(items=items, next_cursor=next_cursor, has_more=has_more)
 
     def create_customer(
         self,

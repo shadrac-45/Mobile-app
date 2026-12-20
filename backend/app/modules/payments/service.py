@@ -9,10 +9,10 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.errors import AppError
-from app.core.logging import mask_account_number
+from app.core.logging import mask_account_number, redact_value
+from app.core.pagination import CursorPage, decode_cursor, encode_cursor
 from app.modules.accounts.service import AccountService
 from app.modules.audit.service import AuditService
-from app.modules.backoffice.service import BackofficeService
 from app.modules.billing.service import BillingService
 from app.modules.identity.crypto import normalize_mobile_number
 from app.modules.identity.service import IdentityService
@@ -26,6 +26,8 @@ from app.modules.payments.schemas import (
     CreateQuoteRequest,
     IdempotencyLookupResponse,
     QuoteResponse,
+    TransactionReceiptResponse,
+    TransactionSnapshotDTO,
     TransactionStatusResponse,
 )
 from app.modules.payments.state_machine import (
@@ -51,6 +53,30 @@ def _hash_request(payload: dict[str, Any]) -> str:
 
 def _generate_reference() -> str:
     return f"NB-TXN-{secrets.randbelow(900_000) + 100_000}"
+
+
+def _to_snapshot_dto(tx: Transaction) -> TransactionSnapshotDTO:
+    extra = dict(tx.extra_data or {})
+    return TransactionSnapshotDTO(
+        id=tx.id,
+        reference=tx.reference,
+        user_id=tx.user_id,
+        account_id=tx.account_id,
+        kind=tx.kind,
+        type_label=tx.type_label,
+        counterparty_name=tx.counterparty_name,
+        internal_status=tx.internal_status,
+        reversal_status=tx.reversal_status,
+        money_deducted=tx.money_deducted,
+        amount_pesewas=tx.amount_pesewas,
+        fee_pesewas=tx.fee_pesewas,
+        total_pesewas=tx.total_pesewas,
+        currency=tx.currency,
+        provider_ref=tx.provider_ref,
+        settlement_account=str(
+            extra.get("settlement_account", "SYS-EXTERNAL-SETTLEMENT")
+        ),
+    )
 
 
 def _to_status_response(tx: Transaction) -> TransactionStatusResponse:
@@ -90,7 +116,6 @@ class PaymentService:
         providers: ProvidersService | None = None,
         provider_client: ProviderClient | None = None,
         audit: AuditService | None = None,
-        backoffice: BackofficeService | None = None,
     ) -> None:
         self._settings = settings or get_settings()
         self._repo = repo or PaymentsRepository()
@@ -105,7 +130,6 @@ class PaymentService:
             settings=self._settings, client=self._provider_client
         )
         self._audit = audit or AuditService()
-        self._backoffice = backoffice or BackofficeService()
 
     def _now(self) -> datetime:
         return datetime.now(UTC)
@@ -681,7 +705,106 @@ class PaymentService:
             message="Request is currently being processed.",
         )
 
-    # --- 4. Get & Refresh Transaction ---
+    # --- 4. Get, List, Receipt & Refresh Transaction ---
+    def list_transactions(
+        self,
+        db: Session,
+        *,
+        user_id: uuid.UUID,
+        query: str | None = None,
+        tx_type: str | None = None,
+        status_filter: str | None = None,
+        limit: int = 20,
+        cursor: str | None = None,
+    ) -> CursorPage[TransactionStatusResponse]:
+        decoded = decode_cursor(cursor) if cursor else None
+        rows = self._repo.list_transactions_paginated(
+            db,
+            user_id=user_id,
+            query=query,
+            tx_type=tx_type,
+            status_filter=status_filter,
+            cursor=decoded,
+            limit=limit,
+        )
+        has_more = len(rows) > limit
+        page_rows = rows[:limit]
+        items = [_to_status_response(tx) for tx in page_rows]
+        next_cursor = (
+            encode_cursor(page_rows[-1].created_at, page_rows[-1].id)
+            if has_more and page_rows
+            else None
+        )
+        return CursorPage(items=items, next_cursor=next_cursor, has_more=has_more)
+
+    def get_transaction_receipt(
+        self, db: Session, *, user_id: uuid.UUID, transaction_id: uuid.UUID
+    ) -> TransactionReceiptResponse:
+        tx = self._repo.get_transaction_for_user(db, transaction_id, user_id)
+        if tx is None:
+            raise AppError(
+                code="NOT_FOUND",
+                title="Transaction not found",
+                detail="Transaction was not found.",
+                status_code=404,
+            )
+        acct = self._accounts.get_account(db, tx.account_id)
+        source_masked = (
+            mask_account_number(acct.account_number) if acct is not None else "••••"
+        )
+        sanitized_extra = {
+            str(k): redact_value(str(k), v)
+            for k, v in dict(tx.extra_data or {}).items()
+            if k not in {"settlement_account", "auto_outcome", "scenario"}
+        }
+        internal = cast(InternalStatus, tx.internal_status)
+        rev = cast(ReversalStatus, tx.reversal_status)
+        return TransactionReceiptResponse(
+            transaction_id=tx.id,
+            reference=tx.reference,
+            kind=tx.kind,
+            type_label=tx.type_label,
+            direction=tx.direction,
+            status=to_external_status(internal),
+            money_deducted=tx.money_deducted,
+            reversal_status=rev,
+            source_account_masked=source_masked,
+            counterparty_name=tx.counterparty_name,
+            counterparty_details=sanitized_extra,
+            amount_pesewas=tx.amount_pesewas,
+            fee_pesewas=tx.fee_pesewas,
+            total_pesewas=tx.total_pesewas,
+            currency=tx.currency,
+            authorisation_note="Authorised with customer PIN",
+            failure_reason=tx.failure_reason,
+            created_at=tx.created_at,
+            updated_at=tx.updated_at,
+        )
+
+    def get_transaction_for_user_snapshot(
+        self, db: Session, user_id: uuid.UUID, transaction_id: uuid.UUID
+    ) -> TransactionSnapshotDTO | None:
+        tx = self._repo.get_transaction_for_user(db, transaction_id, user_id)
+        if tx is None:
+            return None
+        return _to_snapshot_dto(tx)
+
+    def get_transaction_snapshot_by_id(
+        self, db: Session, transaction_id: uuid.UUID
+    ) -> TransactionSnapshotDTO | None:
+        tx = self._repo.get_transaction_by_id(db, transaction_id)
+        if tx is None:
+            return None
+        return _to_snapshot_dto(tx)
+
+    def list_transactions_for_reconciliation(
+        self, db: Session
+    ) -> list[TransactionSnapshotDTO]:
+        return [
+            _to_snapshot_dto(tx)
+            for tx in self._repo.list_outgoing_for_reconciliation(db)
+        ]
+
     def get_transaction(
         self, db: Session, *, user_id: uuid.UUID, transaction_id: uuid.UUID
     ) -> TransactionStatusResponse:
@@ -936,13 +1059,16 @@ class PaymentService:
         db.commit()
 
     def escalate_stuck_pending_transactions(self, db: Session) -> int:
+        from app.modules.backoffice.service import BackofficeService
+
+        backoffice = BackofficeService(settings=self._settings)
         cutoff = self._now() - timedelta(
             seconds=self._settings.pending_escalation_age_seconds
         )
         stuck = self._repo.list_stuck_pending_transactions(db, older_than=cutoff)
         escalated = 0
         for tx in stuck:
-            created = self._backoffice.create_escalation_if_missing(
+            created = backoffice.create_escalation_if_missing(
                 db,
                 transaction_id=tx.id,
                 reason=(

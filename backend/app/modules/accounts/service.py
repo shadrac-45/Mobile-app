@@ -1,5 +1,6 @@
 import uuid
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from typing import cast
 
 from sqlalchemy.orm import Session
@@ -162,3 +163,80 @@ class AccountService:
             account_number_masked=masked,
             mask_after_seconds=REVEAL_MASK_AFTER_SECONDS,
         )
+
+    def freeze_account(
+        self,
+        db: Session,
+        account_id: uuid.UUID,
+        *,
+        reason: str,
+        staff_user_id: uuid.UUID,
+    ) -> AccountSnapshot:
+        account = self._repo.get_by_id(db, account_id)
+        if account is None:
+            raise AppError(
+                code="NOT_FOUND",
+                title="Account not found",
+                detail="Account was not found.",
+                status_code=404,
+            )
+        now = datetime.now(UTC)
+        self._repo.set_status(
+            db,
+            account,
+            status="FROZEN",
+            frozen_at=now,
+            freeze_reason=reason.strip(),
+        )
+        self._audit.record(
+            db,
+            actor_type="STAFF",
+            actor_id=staff_user_id,
+            action="ACCOUNT_FROZEN_BY_STAFF",
+            resource_type="account",
+            resource_id=str(account.id),
+            details={
+                "reason": reason.strip(),
+                "account_masked": mask_account_number(account.account_number),
+            },
+        )
+        db.commit()
+        return _to_snapshot(account)
+
+    def unfreeze_account(
+        self,
+        db: Session,
+        account_id: uuid.UUID,
+        *,
+        reason: str,
+        staff_user_id: uuid.UUID,
+    ) -> AccountSnapshot:
+        account = self._repo.get_by_id(db, account_id)
+        if account is None:
+            raise AppError(
+                code="NOT_FOUND",
+                title="Account not found",
+                detail="Account was not found.",
+                status_code=404,
+            )
+        self._repo.set_status(
+            db,
+            account,
+            status="ACTIVE",
+            frozen_at=None,
+            freeze_reason=None,
+        )
+        self._audit.record(
+            db,
+            actor_type="STAFF",
+            actor_id=staff_user_id,
+            action="ACCOUNT_UNFROZEN_BY_STAFF",
+            resource_type="account",
+            resource_id=str(account.id),
+            details={
+                "reason": reason.strip(),
+                "account_masked": mask_account_number(account.account_number),
+            },
+        )
+        db.commit()
+        return _to_snapshot(account)
