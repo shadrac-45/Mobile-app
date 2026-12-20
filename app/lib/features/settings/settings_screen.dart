@@ -148,7 +148,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Icon(Icons.person_outline, color: NovaColors.brand),
               ),
               title: Text(
-                profile?.fullName ?? 'Nova Bank Customer',
+                profile?.fullName ?? 'Ember Bank Customer',
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               subtitle: Text(

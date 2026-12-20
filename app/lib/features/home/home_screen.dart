@@ -105,7 +105,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       builder: (ctx) => AlertDialog(
         title: const Text('Help Centre'),
         content: const Text(
-          'Nova Bank is a demo banking app for Group 8 (GCTU HCI). '
+          'Ember Bank is a demo banking app for Group 8 (GCTU HCI). '
           'Use Receive Money to reveal your account number, and open any '
           'transaction receipt to report an unfamiliar debit.',
         ),

@@ -52,9 +52,9 @@ def prepare_users(output_path: Path, count: int = LOADTEST_USER_COUNT) -> None:
         funding = accounts.get_by_account_number(db, "SYS-FUNDING")
         if funding is None:
             raise RuntimeError("SYS-FUNDING account missing. Run scripts.seed first.")
-        atb = db.execute(select(Bank).where(Bank.code == "ATB")).scalar_one()
+        atb = db.execute(select(Bank).where(Bank.code == "GCB")).scalar_one()
         volta = db.execute(select(Biller).where(Biller.code == "volta-power")).scalar_one()
-        airtel = db.execute(select(Network).where(Network.code == "airtelnova")).scalar_one()
+        airtel = db.execute(select(Network).where(Network.code == "MTN")).scalar_one()
 
         for i in range(count):
             mobile = f"059000{i:04d}"

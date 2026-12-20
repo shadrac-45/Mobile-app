@@ -46,7 +46,13 @@ class BillingService:
         network = self._repo.get_network_by_id(db, network_id)
         if network is None:
             return None
-        return NetworkDTO(id=network.id, code=network.code, name=network.name)
+        return NetworkDTO(
+            id=network.id,
+            code=network.code,
+            name=network.name,
+            helper_text=network.helper_text,
+            sort_order=network.sort_order,
+        )
 
     def list_billers(
         self,
@@ -104,6 +110,12 @@ class BillingService:
 
     def list_networks(self, db: Session) -> list[NetworkResponse]:
         return [
-            NetworkResponse(id=n.id, code=n.code, name=n.name)
+            NetworkResponse(
+                id=n.id,
+                code=n.code,
+                name=n.name,
+                helper_text=n.helper_text,
+                sort_order=n.sort_order,
+            )
             for n in self._repo.list_networks(db)
         ]

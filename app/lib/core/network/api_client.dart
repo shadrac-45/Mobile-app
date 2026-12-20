@@ -203,14 +203,14 @@ class ApiClient {
         statusCode: 0,
         code: 'TIMEOUT',
         title: 'Connection timed out',
-        detail: 'Could not reach the Nova Bank server in time. Check your server URL and connection.',
+        detail: 'Could not reach the Ember Bank server in time. Check your server URL and connection.',
       );
     }
     return const ApiException(
       statusCode: 0,
       code: 'NETWORK_ERROR',
       title: 'Network error',
-      detail: 'Unable to connect to the Nova Bank server. Check your server URL in settings.',
+      detail: 'Unable to connect to the Ember Bank server. Check your server URL in settings.',
     );
   }
 }

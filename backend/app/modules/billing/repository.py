@@ -47,7 +47,11 @@ class BillingRepository:
 
     def list_networks(self, db: Session) -> list[Network]:
         return list(
-            db.execute(select(Network).order_by(Network.name.asc())).scalars().all()
+            db.execute(
+                select(Network).order_by(Network.sort_order.asc(), Network.name.asc())
+            )
+            .scalars()
+            .all()
         )
 
     def get_network_by_id(self, db: Session, network_id: uuid.UUID) -> Network | None:

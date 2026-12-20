@@ -20,6 +20,8 @@ class NetworkDTO:
     id: uuid.UUID
     code: str
     name: str
+    helper_text: str | None = None
+    sort_order: int = 0
 
 
 class BillerResponse(BaseModel):
@@ -47,3 +49,5 @@ class NetworkResponse(BaseModel):
     id: uuid.UUID
     code: str
     name: str
+    helper_text: str | None = None
+    sort_order: int = 0

@@ -89,8 +89,8 @@ def _staff_sign_in(client: TestClient, email: str) -> dict[str, Any]:
 def test_history_pagination_search_filter_and_masked_receipt(client: TestClient) -> None:
     token, acct_id, _ = _register_user(client)
     with SessionLocal() as db:
-        atb = db.execute(select(Bank).where(Bank.code == "ATB")).scalar_one()
-        airtel = db.execute(select(Network).where(Network.code == "airtelnova")).scalar_one()
+        atb = db.execute(select(Bank).where(Bank.code == "GCB")).scalar_one()
+        airtel = db.execute(select(Network).where(Network.code == "MTN")).scalar_one()
         atb_id, airtel_id = str(atb.id), str(airtel.id)
 
     # Create 1 transfer + 2 airtime purchases.
@@ -298,7 +298,7 @@ def test_backoffice_auth_rbac_freeze_disputes_and_audit(client: TestClient) -> N
 
     # Frozen account blocks outgoing quotes.
     with SessionLocal() as db:
-        airtel = db.execute(select(Network).where(Network.code == "airtelnova")).scalar_one()
+        airtel = db.execute(select(Network).where(Network.code == "MTN")).scalar_one()
         airtel_id = str(airtel.id)
     assert (
         client.post(

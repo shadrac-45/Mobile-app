@@ -36,12 +36,24 @@ class RecipientsService:
         bank = self._repo.get_bank_by_id(db, bank_id)
         if bank is None:
             return None
-        return BankDTO(id=bank.id, code=bank.code, name=bank.name)
+        return BankDTO(
+            id=bank.id,
+            code=bank.code,
+            name=bank.name,
+            official_name=bank.official_name,
+            search_terms=bank.search_terms,
+        )
 
-    def list_banks(self, db: Session) -> list[BankResponse]:
+    def list_banks(self, db: Session, *, query: str | None = None) -> list[BankResponse]:
         return [
-            BankResponse(id=b.id, code=b.code, name=b.name)
-            for b in self._repo.list_banks(db)
+            BankResponse(
+                id=b.id,
+                code=b.code,
+                name=b.name,
+                official_name=b.official_name,
+                search_terms=b.search_terms,
+            )
+            for b in self._repo.list_banks(db, query=query)
         ]
 
     def lookup_directory_account(

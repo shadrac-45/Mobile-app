@@ -66,7 +66,7 @@ RATE_LIMIT_PIN_RESET = (5, 300)
 RATE_LIMIT_PIN_CHANGE = (10, 300)
 
 _UNIFORM_RESET_MESSAGE = (
-    "If that mobile number is registered with Nova Bank, a verification code has been sent."
+    "If that mobile number is registered with Ember Bank, a verification code has been sent."
 )
 
 

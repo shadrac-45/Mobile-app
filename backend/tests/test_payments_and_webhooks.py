@@ -92,11 +92,11 @@ def _register_user(client: TestClient, *, pin: str = "7391") -> tuple[str, str, 
 
 def _get_seeded_ids() -> dict[str, str]:
     with SessionLocal() as db:
-        atb = db.execute(select(Bank).where(Bank.code == "ATB")).scalar_one()
+        atb = db.execute(select(Bank).where(Bank.code == "GCB")).scalar_one()
         volta = db.execute(select(Biller).where(Biller.code == "volta-power")).scalar_one()
         water = db.execute(select(Biller).where(Biller.code == "city-water")).scalar_one()
         fibre = db.execute(select(Biller).where(Biller.code == "fibernet")).scalar_one()
-        airtel = db.execute(select(Network).where(Network.code == "airtelnova")).scalar_one()
+        airtel = db.execute(select(Network).where(Network.code == "MTN")).scalar_one()
         return {
             "atb_id": str(atb.id),
             "volta_id": str(volta.id),
@@ -138,7 +138,7 @@ def test_directory_recipients_billers_and_networks(pay_client: TestClient) -> No
 
     banks = pay_client.get("/v1/banks", headers=_auth(token))
     assert banks.status_code == 200
-    assert len(banks.json()) >= 3
+    assert len(banks.json()) == 23
 
     lookup_ok = pay_client.post(
         "/v1/recipients/lookup",
@@ -210,7 +210,7 @@ def test_directory_recipients_billers_and_networks(pay_client: TestClient) -> No
 
     networks = pay_client.get("/v1/networks", headers=_auth(token))
     assert networks.status_code == 200
-    assert len(networks.json()) == 2
+    assert len(networks.json()) == 3
 
 
 def test_quotes_fees_limits_expiry_frozen_and_reuse(pay_client: TestClient) -> None:
@@ -764,7 +764,7 @@ def test_crash_recovery_via_outbox_and_worker(pay_client: TestClient) -> None:
             kind="purchase",
             type_label="Airtime purchase",
             direction="out",
-            counterparty_name="AirtelNova",
+            counterparty_name="MTN",
             internal_status="PROCESSING",
             reversal_status="NONE",
             money_deducted=False,

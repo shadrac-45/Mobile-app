@@ -22,8 +22,9 @@ def list_banks(
     _principal: CurrentPrincipal,
     db: DbSession,
     settings: AppSettings,
+    q: str | None = Query(default=None),
 ) -> list[BankResponse]:
-    return RecipientsService(settings=settings).list_banks(db)
+    return RecipientsService(settings=settings).list_banks(db, query=q)
 
 
 @router.post("/recipients/lookup", response_model=RecipientLookupResponse)

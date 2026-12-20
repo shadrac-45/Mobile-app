@@ -10,6 +10,8 @@ class BankDTO:
     id: uuid.UUID
     code: str
     name: str
+    official_name: str | None = None
+    search_terms: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,6 +27,8 @@ class BankResponse(BaseModel):
     id: uuid.UUID
     code: str
     name: str
+    official_name: str | None = None
+    search_terms: str | None = None
 
 
 class RecipientLookupRequest(BaseModel):

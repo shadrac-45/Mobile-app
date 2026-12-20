@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nova_bank/core/formatters/money_formatter.dart';
 import 'package:nova_bank/core/network/api_client.dart';
@@ -41,8 +42,8 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
   String? get _disabledReason {
     if (_accountId == null) return 'Loading your account...';
     if (_selectedNetworkId == null) return 'Select a mobile network.';
-    if (_phoneCtrl.text.trim().length < 9) {
-      return 'Enter a valid Ghana mobile number.';
+    if (!RegExp(r'^0\d{9}$').hasMatch(_phoneCtrl.text.trim())) {
+      return 'Enter a 10-digit phone number starting with 0.';
     }
     if (parseCedisToPesewas(_amountCtrl.text) == null) {
       return 'Choose or enter an amount greater than GH₵ 0.00.';
@@ -117,28 +118,89 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
   @override
   Widget build(BuildContext context) {
     final reason = _disabledReason;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Airtime')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          DropdownButtonFormField<String>(
-            initialValue: _selectedNetworkId,
-            items: _networks
-                .map(
-                  (n) => DropdownMenuItem(
-                    value: n['id'].toString(),
-                    child: Text(n['name'].toString()),
-                  ),
-                )
-                .toList(),
-            onChanged: (v) => setState(() => _selectedNetworkId = v),
-            decoration: const InputDecoration(labelText: 'Network'),
+          Text(
+            'Network',
+            style: theme.textTheme.labelLarge,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          // NB-UI-1.0 §3 (AIR-01): Text-only networks from one list, no logos/colours.
+          ..._networks.map((n) {
+            final id = n['id'].toString();
+            final name = n['name'].toString();
+            final helperText = n['helper_text']?.toString();
+            final selected = _selectedNetworkId == id;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: InkWell(
+                key: ValueKey('network-option-${n['code'] ?? id}'),
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => setState(() => _selectedNetworkId = id),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? (isDark
+                            ? NovaColors.darkSurface2
+                            : NovaColors.brandTint)
+                        : (isDark
+                            ? NovaColors.darkSurface
+                            : NovaColors.lightSurface),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: selected
+                          ? NovaColors.brand
+                          : (isDark ? NovaColors.darkLine : NovaColors.lightLine),
+                      width: selected ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w500,
+                          color: isDark
+                              ? NovaColors.darkInk
+                              : NovaColors.lightInk,
+                        ),
+                      ),
+                      if (helperText != null && helperText.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          helperText,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+          const SizedBox(height: 8),
           TextField(
             controller: _phoneCtrl,
             keyboardType: TextInputType.phone,
+            maxLength: 10,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               labelText: 'Phone number',
@@ -182,7 +244,7 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),

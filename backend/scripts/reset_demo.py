@@ -38,7 +38,7 @@ def reset_demo_database() -> dict[str, object]:
 
 def main() -> None:
     summary = reset_demo_database()
-    print(f"Nova Bank demo reset complete: {summary}")
+    print(f"Ember Bank demo reset complete: {summary}")
 
 
 if __name__ == "__main__":

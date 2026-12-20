@@ -25,7 +25,7 @@ class NovaBankApp extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final scaleFactor = _resolveTextScaleFactor(auth.textScale);
     return MaterialApp.router(
-      title: 'Nova Bank',
+      title: 'Ember Bank',
       debugShowCheckedModeBanner: false,
       theme: NovaTheme.light(),
       darkTheme: NovaTheme.dark(),

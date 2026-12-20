@@ -19,7 +19,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "Nova Bank API"
+    app_name: str = "Ember Bank API"
     app_env: str = Field(default="development")
     dev_tools_enabled: bool = Field(default=False)
     scenario_switch_enabled: bool = Field(default=False)

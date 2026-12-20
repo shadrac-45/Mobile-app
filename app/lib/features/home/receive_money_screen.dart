@@ -121,7 +121,7 @@ class _ReceiveMoneyScreenState extends ConsumerState<ReceiveMoneyScreen> {
     final profile = ref.read(authControllerProvider).profile;
     final number = _revealedNumber ?? _account?.accountNumberMasked ?? '••••';
     final text =
-        'Nova Bank\nName: ${profile?.fullName ?? 'Account holder'}\nAccount: Everyday Account\nNumber: $number';
+        'Ember Bank\nName: ${profile?.fullName ?? 'Account holder'}\nAccount: Everyday Account\nNumber: $number';
     await Clipboard.setData(ClipboardData(text: text));
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -166,7 +166,7 @@ class _ReceiveMoneyScreenState extends ConsumerState<ReceiveMoneyScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                profile?.fullName ?? 'Nova Bank Customer',
+                                profile?.fullName ?? 'Ember Bank Customer',
                                 style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,

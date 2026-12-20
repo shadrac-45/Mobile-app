@@ -42,24 +42,50 @@ ALEX_PENDING_HOLD_PESEWAS = 15_200  # Volta Power Co. GH₵ 150.00 + GH₵ 2.00 
 ALEX_OPENING_CARRYOVER_PESEWAS = 430_050  # Posted 497,950 - hold 15,200 = 482,750
 
 SYSTEM_ACCOUNTS = [
-    ("SYS-FUNDING", "Nova Bank Demo Funding"),
-    ("SYS-EXTERNAL-SETTLEMENT", "Nova Bank External Settlement"),
-    ("SYS-BILLER-SETTLEMENT", "Nova Bank Biller Settlement"),
-    ("SYS-TELECOM-SETTLEMENT", "Nova Bank Telecom Settlement"),
-    ("SYS-FEE-REVENUE", "Nova Bank Fee Revenue"),
-    ("SYS-SUSPENSE", "Nova Bank Suspense"),
+    ("SYS-FUNDING", "Ember Bank Demo Funding"),
+    ("SYS-EXTERNAL-SETTLEMENT", "Ember Bank External Settlement"),
+    ("SYS-BILLER-SETTLEMENT", "Ember Bank Biller Settlement"),
+    ("SYS-TELECOM-SETTLEMENT", "Ember Bank Telecom Settlement"),
+    ("SYS-FEE-REVENUE", "Ember Bank Fee Revenue"),
+    ("SYS-SUSPENSE", "Ember Bank Suspense"),
 ]
 
-BANKS_DATA = [
-    ("ATB", "Accra Trust Bank"),
-    ("GCCB", "GoldCoast Commercial Bank"),
-    ("SRB", "Savannah Rural Bank"),
+# NB-UI-1.0 §2.2: 23 Bank of Ghana licensed banks, alphabetical by display name.
+# Tuple format: (code, display_name, official_name, search_terms)
+BANKS_DATA: list[tuple[str, str, str, str]] = [
+    ("ABSA", "Absa Bank Ghana", "Absa Bank Ghana LTD", "absa"),
+    ("ACCESS", "Access Bank Ghana", "Access Bank (Ghana) Plc", "access"),
+    ("ADB", "Agricultural Development Bank", "Agricultural Development Bank Plc", "adb, agric"),
+    ("BOA", "Bank of Africa Ghana", "Bank of Africa Ghana Limited", "boa"),
+    ("CAL", "CalBank", "CalBank PLC", "cal"),
+    ("CBG", "Consolidated Bank Ghana", "Consolidated Bank Ghana Limited", "cbg"),
+    ("ECO", "Ecobank Ghana", "Ecobank Ghana Plc", "eco"),
+    ("FID", "Fidelity Bank Ghana", "Fidelity Bank (Ghana) LTD", "fidelity"),
+    ("FAB", "First Atlantic Bank", "First Atlantic Bank PLC", "fab"),
+    ("FBN", "First Bank Ghana", "First Bank (Ghana) LTD", "fbn, firstbank"),
+    ("FNB", "First National Bank Ghana", "First National Bank (Ghana) Limited", "fnb"),
+    ("GCB", "GCB Bank", "GCB Bank Plc", "gcb"),
+    ("GTB", "Guaranty Trust Bank Ghana", "Guaranty Trust Bank (Ghana) LTD", "gtb, gtbank"),
+    ("NIB", "National Investment Bank", "National Investment Bank PLC", "nib"),
+    ("OMNI", "OmniBSIC Bank Ghana", "OmniBSIC Bank Ghana LTD", "omni, bsic"),
+    ("PRU", "Prudential Bank", "Prudential Bank Limited", "pru"),
+    ("REP", "Republic Bank Ghana", "Republic Bank (Ghana) PLC", "republic"),
+    ("SG", "Societe Generale Ghana", "Societe General Ghana Plc", "sg, socgen"),
+    ("SBG", "Stanbic Bank Ghana", "Stanbic Bank Ghana Limited", "stanbic"),
+    ("SCB", "Standard Chartered Bank Ghana", "Standard Chartered Bank Ghana Plc", "scb, stanchart"),
+    ("UBA", "United Bank for Africa", "United Bank for Africa (Ghana) Limited", "uba"),
+    ("UMB", "Universal Merchant Bank", "Universal Merchant Bank Ghana LTD", "umb"),
+    ("ZENITH", "Zenith Bank Ghana", "Zenith Bank (Ghana) Limited", "zenith"),
 ]
 
-EXTERNAL_DIRECTORY_DATA = [
-    ("ATB", "1000200030", "Kofi Boateng"),
-    ("GCCB", "2000300040", "Ama Serwaa"),
-    ("SRB", "3000400050", "Kwame Mensah"),
+# NB-UI-1.0 §2.3: Six mock recipient accounts (found only when bank + number match).
+EXTERNAL_DIRECTORY_DATA: list[tuple[str, str, str]] = [
+    ("GCB", "1000200030", "Kofi Boateng"),
+    ("ECO", "2000300040", "Ama Serwaa"),
+    ("FID", "3000400050", "Kwame Mensah"),
+    ("SBG", "4000500060", "Akosua Frimpong"),
+    ("ABSA", "5000600070", "Yaw Owusu"),
+    ("CAL", "6000700080", "Efua Quansah"),
 ]
 
 BILLERS_DATA = [
@@ -130,7 +156,7 @@ BILLERS_DATA = [
     (
         "novatv",
         "other",
-        "NovaTV Cable",
+        "EmberTV Cable",
         "Monthly digital television packages",
         {"ref_label": "Customer reference", "chips": [], "auto_outcome": "success"},
     ),
@@ -142,9 +168,12 @@ BILL_CUSTOMERS_DATA = [
     ("0207770202", "Yaw Darko"),
 ]
 
-NETWORKS_DATA = [
-    ("airtelnova", "AirtelNova"),
-    ("goldtel", "GoldTel Mobile"),
+# NB-UI-1.0 §3: Three airtime networks in exact order (text only, single source of truth).
+# Tuple format: (code, name, helper_text, sort_order)
+NETWORKS_DATA: list[tuple[str, str, str | None, int]] = [
+    ("MTN", "MTN", None, 1),
+    ("TELECEL", "Telecel", None, 2),
+    ("AT", "AT", "Formerly AirtelTigo", 3),
 ]
 
 _pin_hasher = PasswordHasher(
@@ -189,14 +218,23 @@ def seed_database(db: Session, settings: Settings | None = None) -> dict[str, ob
             )
         sys_accounts[acct_num] = existing_acct
 
-    # 3. Banks & external account directory
+    # 3. Banks & external account directory (idempotent upsert)
     banks_by_code: dict[str, Bank] = {}
-    for code, name in BANKS_DATA:
+    for code, name, official_name, search_terms in BANKS_DATA:
         bank = db.execute(select(Bank).where(Bank.code == code)).scalar_one_or_none()
         if bank is None:
-            bank = Bank(code=code, name=name)
+            bank = Bank(
+                code=code,
+                name=name,
+                official_name=official_name,
+                search_terms=search_terms,
+            )
             db.add(bank)
             db.flush()
+        else:
+            bank.name = name
+            bank.official_name = official_name
+            bank.search_terms = search_terms
         banks_by_code[code] = bank
 
     for bank_code, acct_num, acct_name in EXTERNAL_DIRECTORY_DATA:
@@ -239,10 +277,21 @@ def seed_database(db: Session, settings: Settings | None = None) -> dict[str, ob
                 )
             )
 
-    for code, name in NETWORKS_DATA:
+    for code, name, helper_text, sort_order in NETWORKS_DATA:
         net = db.execute(select(Network).where(Network.code == code)).scalar_one_or_none()
         if net is None:
-            db.add(Network(code=code, name=name))
+            db.add(
+                Network(
+                    code=code,
+                    name=name,
+                    helper_text=helper_text,
+                    sort_order=sort_order,
+                )
+            )
+        else:
+            net.name = name
+            net.helper_text = helper_text
+            net.sort_order = sort_order
 
     if db.get(DevState, "simulator_scenario") is None:
         db.add(DevState(key="simulator_scenario", value="auto"))
@@ -310,13 +359,13 @@ def seed_database(db: Session, settings: Settings | None = None) -> dict[str, ob
             [
                 Recipient(
                     user_id=alex.id,
-                    bank_id=banks_by_code["ATB"].id,
+                    bank_id=banks_by_code["GCB"].id,
                     account_number="1000200030",
                     recipient_name="Kofi Boateng",
                 ),
                 Recipient(
                     user_id=alex.id,
-                    bank_id=banks_by_code["GCCB"].id,
+                    bank_id=banks_by_code["ECO"].id,
                     account_number="2000300040",
                     recipient_name="Ama Serwaa",
                 ),
@@ -361,7 +410,7 @@ def seed_database(db: Session, settings: Settings | None = None) -> dict[str, ob
             fee_pesewas=100,
             total_pesewas=20_100,
             extra_data={
-                "bank": "Accra Trust Bank",
+                "bank": "GCB Bank",
                 "account_number": "1000200030",
                 "account_masked": "•••• 0030",
                 "note": "Shared groceries",
@@ -574,7 +623,7 @@ def main() -> None:
     db = SessionLocal()
     try:
         summary = seed_database(db)
-        print(f"Nova Bank seed complete: {summary}")
+        print(f"Ember Bank seed complete: {summary}")
     finally:
         db.close()
 

@@ -22,7 +22,7 @@ def test_health_ready_and_metrics(client: TestClient) -> None:
     assert body["status"] == "ready"
     assert body["checks"]["database"] == "connected"
     assert body["checks"]["simulator"] == "connected"
-    assert body["checks"]["migrations"] == "20261214_0001"
+    assert body["checks"]["migrations"] == "20261220_0002"
     assert "X-Request-ID" in r.headers
 
     m = client.get("/metrics")

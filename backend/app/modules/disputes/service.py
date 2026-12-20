@@ -107,7 +107,7 @@ class DisputesService:
             db,
             dispute_id=report.id,
             stage="RECEIVED",
-            description="Your report has been received by Nova Bank.",
+            description="Your report has been received by Ember Bank.",
         )
         ev2 = self._repo.add_event(
             db,

@@ -8,8 +8,18 @@ from app.modules.recipients.models import Bank, ExternalDirectoryAccount, Recipi
 
 
 class RecipientsRepository:
-    def list_banks(self, db: Session) -> list[Bank]:
-        return list(db.execute(select(Bank).order_by(Bank.name.asc())).scalars().all())
+    def list_banks(self, db: Session, *, query: str | None = None) -> list[Bank]:
+        stmt = select(Bank)
+        if query and query.strip():
+            pattern = f"%{query.strip()}%"
+            stmt = stmt.where(
+                or_(
+                    Bank.name.ilike(pattern),
+                    Bank.official_name.ilike(pattern),
+                    Bank.search_terms.ilike(pattern),
+                )
+            )
+        return list(db.execute(stmt.order_by(Bank.name.asc())).scalars().all())
 
     def get_bank_by_id(self, db: Session, bank_id: uuid.UUID) -> Bank | None:
         return db.get(Bank, bank_id)

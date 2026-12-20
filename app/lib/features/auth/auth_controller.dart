@@ -120,7 +120,7 @@ class AuthController extends Notifier<AuthState> {
         'mobile_number': mobileNumber,
         'pin': pin,
         'device_fingerprint': fp,
-        'device_name': 'Nova Bank Android',
+        'device_name': 'Ember Bank Android',
       },
     );
     final body = res.data as Map<String, dynamic>;
@@ -153,7 +153,7 @@ class AuthController extends Notifier<AuthState> {
         'consent_accepted': consentAccepted,
         'pin': pin,
         'device_fingerprint': fp,
-        'device_name': 'Nova Bank Android',
+        'device_name': 'Ember Bank Android',
       },
     ) as Map<String, dynamic>;
     return body['registration_challenge_id'].toString();

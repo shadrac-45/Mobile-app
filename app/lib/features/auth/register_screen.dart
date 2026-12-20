@@ -147,7 +147,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
                 title: const Text(
-                  'I consent to Nova Bank processing this demo profile data.',
+                  'I consent to Ember Bank processing this demo profile data.',
                   style: TextStyle(fontSize: 13),
                 ),
               ),
