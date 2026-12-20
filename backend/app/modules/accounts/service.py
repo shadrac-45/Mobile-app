@@ -4,9 +4,20 @@ from typing import cast
 
 from sqlalchemy.orm import Session
 
+from app.core.errors import AppError
+from app.core.logging import mask_account_number
 from app.modules.accounts.models import Account
 from app.modules.accounts.repository import AccountRepository
-from app.modules.accounts.schemas import AccountSnapshot, AccountStatus, AccountType
+from app.modules.accounts.schemas import (
+    AccountPublicResponse,
+    AccountRevealResponse,
+    AccountSnapshot,
+    AccountStatus,
+    AccountType,
+)
+from app.modules.audit.service import AuditService
+
+REVEAL_MASK_AFTER_SECONDS = 8
 
 
 def _to_snapshot(account: Account) -> AccountSnapshot:
@@ -24,8 +35,13 @@ def _to_snapshot(account: Account) -> AccountSnapshot:
 
 
 class AccountService:
-    def __init__(self, repo: AccountRepository | None = None) -> None:
+    def __init__(
+        self,
+        repo: AccountRepository | None = None,
+        audit_service: AuditService | None = None,
+    ) -> None:
         self._repo = repo or AccountRepository()
+        self._audit = audit_service or AuditService()
 
     def get_account(self, db: Session, account_id: uuid.UUID) -> AccountSnapshot | None:
         account = self._repo.get_by_id(db, account_id)
@@ -79,4 +95,70 @@ class AccountService:
             account_id,
             posted_pesewas=posted_pesewas,
             available_pesewas=available_pesewas,
+        )
+
+    def _to_public_response(self, db: Session, account: Account) -> AccountPublicResponse:
+        # Lazy import avoids top-level circular dependency with LedgerService.
+        from app.modules.ledger.service import LedgerService
+
+        balance = LedgerService(account_service=self).get_balance(db, account.id)
+        return AccountPublicResponse(
+            id=account.id,
+            account_name=account.account_name,
+            account_number_masked=mask_account_number(account.account_number),
+            account_type=cast(AccountType, account.account_type),
+            status=cast(AccountStatus, account.status),
+            currency=account.currency,
+            posted_balance_pesewas=balance.posted_balance_pesewas,
+            active_holds_pesewas=balance.active_holds_pesewas,
+            available_balance_pesewas=balance.available_balance_pesewas,
+            created_at=account.created_at,
+        )
+
+    def list_customer_accounts(
+        self, db: Session, user_id: uuid.UUID
+    ) -> list[AccountPublicResponse]:
+        rows = self._repo.list_by_user_id(db, user_id)
+        return [self._to_public_response(db, row) for row in rows]
+
+    def get_customer_account(
+        self, db: Session, user_id: uuid.UUID, account_id: uuid.UUID
+    ) -> AccountPublicResponse:
+        account = self._repo.get_by_id_for_user(db, account_id, user_id)
+        if account is None:
+            raise AppError(
+                code="NOT_FOUND",
+                title="Account not found",
+                detail="Account was not found.",
+                status_code=404,
+            )
+        return self._to_public_response(db, account)
+
+    def reveal_account_number(
+        self, db: Session, user_id: uuid.UUID, account_id: uuid.UUID
+    ) -> AccountRevealResponse:
+        account = self._repo.get_by_id_for_user(db, account_id, user_id)
+        if account is None:
+            raise AppError(
+                code="NOT_FOUND",
+                title="Account not found",
+                detail="Account was not found.",
+                status_code=404,
+            )
+        masked = mask_account_number(account.account_number)
+        self._audit.record(
+            db,
+            actor_type="CUSTOMER",
+            actor_id=user_id,
+            action="ACCOUNT_NUMBER_REVEALED",
+            resource_type="account",
+            resource_id=str(account.id),
+            details={"account_masked": masked},
+        )
+        db.commit()
+        return AccountRevealResponse(
+            id=account.id,
+            account_number=account.account_number,
+            account_number_masked=masked,
+            mask_after_seconds=REVEAL_MASK_AFTER_SECONDS,
         )

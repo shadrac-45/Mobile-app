@@ -48,6 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url="/redoc" if cfg.dev_tools_enabled else None,
         openapi_url="/openapi.json",
     )
+    app.state.settings = cfg
 
     app.add_middleware(RequestIdAndMetricsMiddleware)
     app.add_middleware(

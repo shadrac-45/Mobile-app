@@ -11,6 +11,20 @@ class AccountRepository:
     def get_by_id(self, db: Session, account_id: uuid.UUID) -> Account | None:
         return db.get(Account, account_id)
 
+    def get_by_id_for_user(
+        self, db: Session, account_id: uuid.UUID, user_id: uuid.UUID
+    ) -> Account | None:
+        stmt = select(Account).where(Account.id == account_id, Account.user_id == user_id)
+        return db.execute(stmt).scalar_one_or_none()
+
+    def list_by_user_id(self, db: Session, user_id: uuid.UUID) -> list[Account]:
+        stmt = (
+            select(Account)
+            .where(Account.user_id == user_id)
+            .order_by(Account.created_at.asc(), Account.id.asc())
+        )
+        return list(db.execute(stmt).scalars().all())
+
     def get_by_account_number(self, db: Session, account_number: str) -> Account | None:
         stmt = select(Account).where(Account.account_number == account_number)
         return db.execute(stmt).scalar_one_or_none()

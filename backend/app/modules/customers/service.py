@@ -1,1 +1,132 @@
-"""Customers domain service (implemented in Phase 3)."""
+import uuid
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy.orm import Session
+
+from app.core.errors import AppError
+from app.modules.audit.service import AuditService
+from app.modules.customers.models import User
+from app.modules.customers.repository import CustomerRepository
+from app.modules.customers.schemas import (
+    CustomerDTO,
+    CustomerPreferencesResponse,
+    CustomerProfileResponse,
+    UpdateSettingsRequest,
+)
+
+
+def _to_dto(user: User) -> CustomerDTO:
+    return CustomerDTO(
+        id=user.id,
+        full_name=user.full_name,
+        mobile_number=user.mobile_number,
+        email=user.email,
+        region=user.region,
+        consent_accepted=user.consent_accepted,
+        consent_accepted_at=user.consent_accepted_at,
+        preferences=dict(user.preferences or {}),
+        created_at=user.created_at,
+    )
+
+
+def _to_profile_response(user: User) -> CustomerProfileResponse:
+    prefs_raw = dict(user.preferences or {})
+    return CustomerProfileResponse(
+        id=user.id,
+        full_name=user.full_name,
+        mobile_number=user.mobile_number,
+        email=user.email,
+        region=user.region,
+        consent_accepted=user.consent_accepted,
+        consent_accepted_at=user.consent_accepted_at,
+        preferences=CustomerPreferencesResponse(
+            theme=str(prefs_raw.get("theme", "light")),
+            text_scale=str(prefs_raw.get("text_scale", "1")),
+            reduce_transparency=bool(prefs_raw.get("reduce_transparency", False)),
+            reduce_motion=bool(prefs_raw.get("reduce_motion", False)),
+            hide_balance_on_signin=bool(prefs_raw.get("hide_balance_on_signin", False)),
+            alerts_enabled=bool(prefs_raw.get("alerts_enabled", True)),
+        ),
+        created_at=user.created_at,
+    )
+
+
+class CustomerService:
+    def __init__(
+        self,
+        repo: CustomerRepository | None = None,
+        audit_service: AuditService | None = None,
+    ) -> None:
+        self._repo = repo or CustomerRepository()
+        self._audit = audit_service or AuditService()
+
+    def get_by_id(self, db: Session, user_id: uuid.UUID) -> CustomerDTO | None:
+        user = self._repo.get_by_id(db, user_id)
+        return _to_dto(user) if user is not None else None
+
+    def get_by_mobile(self, db: Session, mobile_number: str) -> CustomerDTO | None:
+        user = self._repo.get_by_mobile(db, mobile_number)
+        return _to_dto(user) if user is not None else None
+
+    def create_customer(
+        self,
+        db: Session,
+        *,
+        full_name: str,
+        mobile_number: str,
+        region: str,
+        consent_accepted: bool,
+        consent_accepted_at: datetime,
+        email: str | None = None,
+        preferences: dict[str, Any] | None = None,
+    ) -> CustomerDTO:
+        user = self._repo.create(
+            db,
+            full_name=full_name,
+            mobile_number=mobile_number,
+            email=email or f"{mobile_number}@novabank.demo",
+            region=region,
+            consent_accepted=consent_accepted,
+            consent_accepted_at=consent_accepted_at,
+            preferences=preferences,
+        )
+        return _to_dto(user)
+
+    def get_profile(self, db: Session, user_id: uuid.UUID) -> CustomerProfileResponse:
+        user = self._repo.get_by_id(db, user_id)
+        if user is None:
+            raise AppError(
+                code="NOT_FOUND",
+                title="Customer not found",
+                detail="Customer profile was not found.",
+                status_code=404,
+            )
+        return _to_profile_response(user)
+
+    def update_settings(
+        self, db: Session, user_id: uuid.UUID, payload: UpdateSettingsRequest
+    ) -> CustomerProfileResponse:
+        user = self._repo.get_by_id(db, user_id)
+        if user is None:
+            raise AppError(
+                code="NOT_FOUND",
+                title="Customer not found",
+                detail="Customer profile was not found.",
+                status_code=404,
+            )
+        updates = payload.model_dump(exclude_none=True)
+        if updates:
+            self._repo.update_preferences(db, user, updates)
+            self._audit.record(
+                db,
+                actor_type="CUSTOMER",
+                actor_id=user.id,
+                action="CUSTOMER_SETTINGS_UPDATED",
+                resource_type="user",
+                resource_id=str(user.id),
+                details={"updated_keys": sorted(updates.keys())},
+            )
+            db.commit()
+            db.refresh(user)
+        return _to_profile_response(user)
