@@ -133,6 +133,12 @@ class LedgerService:
     def get_global_net_sum(self, db: Session) -> int:
         return self._repo.get_global_net_sum(db)
 
+    def get_journal_id_by_idempotency_ref(
+        self, db: Session, idempotency_ref: str
+    ) -> uuid.UUID | None:
+        journal = self._repo.get_journal_by_idempotency_ref(db, idempotency_ref)
+        return journal.id if journal is not None else None
+
     def post_journal(
         self,
         db: Session,

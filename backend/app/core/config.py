@@ -56,6 +56,7 @@ class Settings(BaseSettings):
     cors_origins: str = Field(default="http://localhost:3000,http://localhost:8080")
     worker_poll_interval_seconds: float = Field(default=2.0)
     worker_heartbeat_path: str = Field(default="/tmp/worker_heartbeat")  # noqa: S108
+    pending_escalation_age_seconds: int = Field(default=300)
 
     @property
     def cors_origin_list(self) -> list[str]:

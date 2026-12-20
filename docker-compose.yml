@@ -21,6 +21,9 @@ services:
       context: ./simulator
       dockerfile: Dockerfile
     container_name: novabank-simulator
+    environment:
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-only-change-me-32-bytes-minimum-webhook-secret}
+      API_WEBHOOK_URL: ${API_WEBHOOK_URL:-http://api:8000/v1/webhooks/provider}
     ports:
       - "8010:8010"
     healthcheck:
@@ -72,6 +75,7 @@ services:
       DEV_TOOLS_ENABLED: ${DEV_TOOLS_ENABLED:-false}
       SCENARIO_SWITCH_ENABLED: ${SCENARIO_SWITCH_ENABLED:-false}
       DEFAULT_SCENARIO: ${DEFAULT_SCENARIO:-auto}
+      SIMULATOR_BASE_URL: ${SIMULATOR_BASE_URL:-http://simulator:8010}
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://novabank_app:novabank_app_dev_password@db:5432/novabank}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-change-me-32-bytes-minimum-jwt-secret-key}
       PIN_PEPPER: ${PIN_PEPPER:-dev-only-change-me-32-bytes-minimum-pin-pepper-key}

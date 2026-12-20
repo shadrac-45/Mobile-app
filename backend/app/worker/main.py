@@ -9,6 +9,7 @@ from sqlalchemy import text
 from app.core.config import get_settings, validate_production_safety
 from app.core.database import SessionLocal
 from app.core.logging import configure_logging
+from app.modules.payments.service import PaymentService
 
 logger = logging.getLogger("novabank.worker")
 _running = True
@@ -27,14 +28,28 @@ def _touch_heartbeat(path: str) -> None:
 
 
 def poll_once(heartbeat_path: str) -> bool:
-    """Verify DB connectivity as the app role and update the liveness heartbeat file."""
+    """Verify DB connectivity, process outbox/jobs/escalations, and update heartbeat."""
+    settings = get_settings()
     db = SessionLocal()
     try:
         db.execute(text("SELECT 1"))
+        service = PaymentService(settings=settings)
+        outbox_count = service.process_outbox_batch(db)
+        jobs_count = service.process_jobs_batch(db)
+        escalated_count = service.escalate_stuck_pending_transactions(db)
+        if outbox_count or jobs_count or escalated_count:
+            logger.info(
+                "worker batch complete",
+                extra={
+                    "outbox_published": outbox_count,
+                    "jobs_processed": jobs_count,
+                    "escalations_created": escalated_count,
+                },
+            )
         _touch_heartbeat(heartbeat_path)
         return True
     except Exception:
-        logger.exception("worker database check failed")
+        logger.exception("worker poll cycle failed")
         return False
     finally:
         db.close()

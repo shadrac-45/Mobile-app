@@ -94,6 +94,11 @@ class IdentityService:
         return datetime.now(UTC)
 
     # --- Rate limiting (committed independently so failed attempts count) ---
+    def enforce_rate_limit(
+        self, bucket_key: str, max_events: int, window_seconds: int
+    ) -> None:
+        self._enforce_rate_limit(bucket_key, max_events, window_seconds)
+
     def _enforce_rate_limit(
         self, bucket_key: str, max_events: int, window_seconds: int
     ) -> None:
