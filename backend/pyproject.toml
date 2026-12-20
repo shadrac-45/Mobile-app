@@ -30,7 +30,7 @@ plugins = ["pydantic.mypy"]
 exclude = ["alembic/versions/"]
 
 [[tool.mypy.overrides]]
-module = ["argon2", "argon2.*"]
+module = ["argon2", "argon2.*", "locust", "locust.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -17,6 +17,19 @@ def _map_status(raw: str | None) -> ProviderOutcomeStatus:
     return "PENDING"
 
 
+_SHARED_HTTP_CLIENT: httpx.Client | None = None
+
+
+def _get_http_client(timeout_seconds: float) -> httpx.Client:
+    global _SHARED_HTTP_CLIENT
+    if _SHARED_HTTP_CLIENT is None:
+        _SHARED_HTTP_CLIENT = httpx.Client(
+            limits=httpx.Limits(max_connections=60, max_keepalive_connections=30),
+            timeout=timeout_seconds,
+        )
+    return _SHARED_HTTP_CLIENT
+
+
 class ProviderClient:
     """HTTP client for the standalone Nova Bank provider simulator.
 
@@ -58,7 +71,7 @@ class ProviderClient:
             "auto_outcome": auto_outcome,
         }
         try:
-            res = httpx.post(url, json=payload, timeout=self._timeout)
+            res = _get_http_client(self._timeout).post(url, json=payload, timeout=self._timeout)
             if res.status_code >= 500:
                 body = _safe_json(res)
                 return ProviderResult(
@@ -82,7 +95,7 @@ class ProviderClient:
     def get_payment_status(self, reference: str) -> ProviderResult:
         url = f"{self._base_url}/provider/payments/{reference}"
         try:
-            res = httpx.get(url, timeout=self._timeout)
+            res = _get_http_client(self._timeout).get(url, timeout=self._timeout)
             if res.status_code == 404 or res.status_code >= 500:
                 return ProviderResult(status="PENDING")
             if res.status_code >= 400:
@@ -98,7 +111,7 @@ class ProviderClient:
 
     def list_settlements(self, *, include_all: bool = False) -> list[dict[str, Any]]:
         url = f"{self._base_url}/provider/settlements"
-        res = httpx.get(
+        res = _get_http_client(self._timeout).get(
             url,
             params={"include_all": str(include_all).lower()},
             timeout=self._timeout,
@@ -111,7 +124,7 @@ class ProviderClient:
     def reset(self) -> None:
         url = f"{self._base_url}/provider/reset"
         try:
-            httpx.post(url, timeout=self._timeout)
+            _get_http_client(self._timeout).post(url, timeout=self._timeout)
         except (httpx.TimeoutException, httpx.RequestError):
             return
 

@@ -1062,9 +1062,10 @@ class IdentityService:
                 status_code=401,
             )
 
-        session.last_activity_at = now
-        device.last_seen_at = now
-        db.commit()
+        if inactive_seconds >= 60:
+            session.last_activity_at = now
+            device.last_seen_at = now
+            db.commit()
         return AuthenticatedPrincipal(
             user_id=user_id,
             session_id=session_id,

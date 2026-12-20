@@ -9,6 +9,9 @@ settings = get_settings()
 
 engine = create_engine(
     settings.database_url,
+    pool_size=15,
+    max_overflow=15,
+    pool_timeout=30,
     pool_pre_ping=True,
     future=True,
 )
