@@ -10,12 +10,20 @@ class AuthState {
     this.isAuthenticated = false,
     this.profile,
     this.themeMode = ThemeMode.light,
+    this.textScale = '1',
+    this.reduceTransparency = false,
+    this.reduceMotion = false,
+    this.hideBalanceOnSignin = false,
   });
 
   final bool initialized;
   final bool isAuthenticated;
   final CustomerProfile? profile;
   final ThemeMode themeMode;
+  final String textScale;
+  final bool reduceTransparency;
+  final bool reduceMotion;
+  final bool hideBalanceOnSignin;
 
   AuthState copyWith({
     bool? initialized,
@@ -23,12 +31,20 @@ class AuthState {
     CustomerProfile? profile,
     bool clearProfile = false,
     ThemeMode? themeMode,
+    String? textScale,
+    bool? reduceTransparency,
+    bool? reduceMotion,
+    bool? hideBalanceOnSignin,
   }) {
     return AuthState(
       initialized: initialized ?? this.initialized,
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
       profile: clearProfile ? null : (profile ?? this.profile),
       themeMode: themeMode ?? this.themeMode,
+      textScale: textScale ?? this.textScale,
+      reduceTransparency: reduceTransparency ?? this.reduceTransparency,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
+      hideBalanceOnSignin: hideBalanceOnSignin ?? this.hideBalanceOnSignin,
     );
   }
 }
@@ -59,13 +75,7 @@ class AuthController extends Notifier<AuthState> {
     }
     try {
       final data = await _api.get('/v1/me') as Map<String, dynamic>;
-      final profile = CustomerProfile.fromJson(data);
-      state = state.copyWith(
-        initialized: true,
-        isAuthenticated: true,
-        profile: profile,
-        themeMode: _parseThemeMode(profile.preferences.theme),
-      );
+      _applyProfile(CustomerProfile.fromJson(data), initialized: true, isAuthenticated: true);
     } on ApiException {
       await storage.clearTokens();
       state = state.copyWith(
@@ -78,10 +88,23 @@ class AuthController extends Notifier<AuthState> {
 
   Future<void> refreshProfile() async {
     final data = await _api.get('/v1/me') as Map<String, dynamic>;
-    final profile = CustomerProfile.fromJson(data);
+    _applyProfile(CustomerProfile.fromJson(data));
+  }
+
+  void _applyProfile(
+    CustomerProfile profile, {
+    bool? initialized,
+    bool? isAuthenticated,
+  }) {
     state = state.copyWith(
+      initialized: initialized,
+      isAuthenticated: isAuthenticated,
       profile: profile,
       themeMode: _parseThemeMode(profile.preferences.theme),
+      textScale: profile.preferences.textScale,
+      reduceTransparency: profile.preferences.reduceTransparency,
+      reduceMotion: profile.preferences.reduceMotion,
+      hideBalanceOnSignin: profile.preferences.hideBalanceOnSignin,
     );
   }
 
@@ -221,17 +244,15 @@ class AuthController extends Notifier<AuthState> {
     return null;
   }
 
-  Future<void> updateTheme(String theme) async {
+  Future<void> updateSettings(Map<String, dynamic> updates) async {
     final data = await _api.patch(
       '/v1/me/settings',
-      data: {'theme': theme},
+      data: updates,
     ) as Map<String, dynamic>;
-    final profile = CustomerProfile.fromJson(data);
-    state = state.copyWith(
-      profile: profile,
-      themeMode: _parseThemeMode(profile.preferences.theme),
-    );
+    _applyProfile(CustomerProfile.fromJson(data));
   }
+
+  Future<void> updateTheme(String theme) => updateSettings({'theme': theme});
 
   Future<void> signOut({bool allDevices = false}) async {
     final storage = ref.read(tokenStorageProvider);
@@ -254,14 +275,10 @@ class AuthController extends Notifier<AuthState> {
       accessToken: body['access_token'].toString(),
       refreshToken: body['refresh_token'].toString(),
     );
-    final profile = CustomerProfile.fromJson(
-      body['user'] as Map<String, dynamic>,
-    );
-    state = state.copyWith(
+    _applyProfile(
+      CustomerProfile.fromJson(body['user'] as Map<String, dynamic>),
       initialized: true,
       isAuthenticated: true,
-      profile: profile,
-      themeMode: _parseThemeMode(profile.preferences.theme),
     );
   }
 }

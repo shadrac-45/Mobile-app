@@ -6,20 +6,41 @@ import 'package:nova_bank/features/auth/auth_controller.dart';
 
 final routerProvider = Provider((ref) => createAppRouter(ref));
 
+double _resolveTextScaleFactor(String scale) {
+  return switch (scale) {
+    '1.1' => 1.15,
+    '1.2' => 1.22,
+    '1.3' => 1.3,
+    '0.9' => 0.92,
+    _ => 1.0,
+  };
+}
+
 class NovaBankApp extends ConsumerWidget {
   const NovaBankApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
-    final themeMode = ref.watch(authControllerProvider).themeMode;
+    final auth = ref.watch(authControllerProvider);
+    final scaleFactor = _resolveTextScaleFactor(auth.textScale);
     return MaterialApp.router(
       title: 'Nova Bank',
       debugShowCheckedModeBanner: false,
       theme: NovaTheme.light(),
       darkTheme: NovaTheme.dark(),
-      themeMode: themeMode,
+      themeMode: auth.themeMode,
       routerConfig: router,
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        return MediaQuery(
+          data: mq.copyWith(
+            textScaler: TextScaler.linear(scaleFactor),
+            disableAnimations: auth.reduceMotion || mq.disableAnimations,
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     );
   }
 }

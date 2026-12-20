@@ -4,6 +4,8 @@ import 'package:nova_bank/core/formatters/money_formatter.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/providers.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:nova_bank/features/auth/auth_controller.dart';
+import 'package:nova_bank/features/payments/pin_confirm_sheet.dart';
 
 class ReceiptScreen extends ConsumerStatefulWidget {
   const ReceiptScreen({super.key, required this.transactionId});
@@ -91,8 +93,15 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
   @override
   Widget build(BuildContext context) {
     final r = _receipt;
+    final profile = ref.watch(authControllerProvider).profile;
+    final receiptTitle = r == null
+        ? 'Receipt'
+        : '${flowTerm((r['kind'] ?? '').toString())} Receipt';
+    final senderLine = r == null
+        ? ''
+        : '${profile?.fullName ?? 'Account holder'} · Everyday Account · ${r['source_account_masked']}';
     return Scaffold(
-      appBar: AppBar(title: const Text('Receipt')),
+      appBar: AppBar(title: Text(receiptTitle)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -130,10 +139,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                                   'Counterparty',
                                   r['counterparty_name'].toString(),
                                 ),
-                                _Line(
-                                  'From account',
-                                  r['source_account_masked'].toString(),
-                                ),
+                                _Line('From', senderLine),
                                 _Line(
                                   'Amount',
                                   formatPesewas(

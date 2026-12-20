@@ -38,6 +38,18 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
     super.dispose();
   }
 
+  String? get _disabledReason {
+    if (_accountId == null) return 'Loading your account...';
+    if (_selectedNetworkId == null) return 'Select a mobile network.';
+    if (_phoneCtrl.text.trim().length < 9) {
+      return 'Enter a valid Ghana mobile number.';
+    }
+    if (parseCedisToPesewas(_amountCtrl.text) == null) {
+      return 'Choose or enter an amount greater than GH₵ 0.00.';
+    }
+    return null;
+  }
+
   Future<void> _init() async {
     final api = ref.read(apiClientProvider);
     try {
@@ -62,10 +74,7 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
 
   Future<void> _buy() async {
     final pesewas = parseCedisToPesewas(_amountCtrl.text);
-    if (_accountId == null || _selectedNetworkId == null || pesewas == null) {
-      setState(() => _error = 'Enter a valid phone number and amount.');
-      return;
-    }
+    if (_disabledReason != null || pesewas == null) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -107,8 +116,9 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final reason = _disabledReason;
     return Scaffold(
-      appBar: AppBar(title: const Text('Buy Airtime')),
+      appBar: AppBar(title: const Text('Airtime')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -129,6 +139,7 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
           TextField(
             controller: _phoneCtrl,
             keyboardType: TextInputType.phone,
+            onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               labelText: 'Phone number',
               hintText: '0245550101',
@@ -140,7 +151,7 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
             children: ['5', '10', '20', '50'].map((amt) {
               return ActionChip(
                 label: Text('GH₵ $amt'),
-                onPressed: () => _amountCtrl.text = amt,
+                onPressed: () => setState(() => _amountCtrl.text = amt),
               );
             }).toList(),
           ),
@@ -148,6 +159,7 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
           TextField(
             controller: _amountCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               labelText: 'Amount (GH₵)',
               helperText: 'Airtime purchases are fee-free.',
@@ -159,9 +171,21 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
           ],
           const SizedBox(height: 20),
           FilledButton(
-            onPressed: _loading ? null : _buy,
-            child: const Text('Review Quote'),
+            onPressed: (_loading || reason != null) ? null : _buy,
+            child: const Text('Review Purchase'),
           ),
+          if (reason != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                reason,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
         ],
       ),
     );

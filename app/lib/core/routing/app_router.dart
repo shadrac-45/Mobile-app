@@ -7,28 +7,37 @@ import 'package:nova_bank/features/auth/otp_verify_screen.dart';
 import 'package:nova_bank/features/auth/pin_reset_screen.dart';
 import 'package:nova_bank/features/auth/register_screen.dart';
 import 'package:nova_bank/features/auth/sign_in_screen.dart';
+import 'package:nova_bank/features/auth/welcome_screen.dart';
 import 'package:nova_bank/features/history/receipt_screen.dart';
 import 'package:nova_bank/features/home/home_shell.dart';
+import 'package:nova_bank/features/home/receive_money_screen.dart';
 import 'package:nova_bank/features/payments/airtime_screen.dart';
 import 'package:nova_bank/features/payments/bills_screen.dart';
 import 'package:nova_bank/features/payments/transfer_screen.dart';
 
 GoRouter createAppRouter(Ref ref) {
   return GoRouter(
-    initialLocation: '/sign-in',
+    initialLocation: '/welcome',
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       if (!auth.initialized) return null;
       final path = state.uri.path;
-      final isAuthRoute = path == '/sign-in' ||
+      final isAuthRoute = path == '/welcome' ||
+          path == '/sign-in' ||
           path == '/register' ||
           path == '/otp-verify' ||
           path.startsWith('/pin-reset');
-      if (!auth.isAuthenticated && !isAuthRoute) return '/sign-in';
-      if (auth.isAuthenticated && path == '/sign-in') return '/home';
+      if (!auth.isAuthenticated && !isAuthRoute) return '/welcome';
+      if (auth.isAuthenticated && (path == '/welcome' || path == '/sign-in')) {
+        return '/home';
+      }
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/welcome',
+        builder: (_, _) => const WelcomeScreen(),
+      ),
       GoRoute(
         path: '/sign-in',
         builder: (_, _) => const SignInScreen(),
@@ -39,10 +48,8 @@ GoRouter createAppRouter(Ref ref) {
       ),
       GoRoute(
         path: '/otp-verify',
-        builder: (_, state) {
-          final args = state.extra as OtpFlowArgs;
-          return OtpVerifyScreen(args: args);
-        },
+        builder: (_, state) =>
+            OtpVerifyScreen(args: state.extra as OtpFlowArgs),
       ),
       GoRoute(
         path: '/pin-reset',
@@ -56,6 +63,11 @@ GoRouter createAppRouter(Ref ref) {
       GoRoute(
         path: '/home',
         builder: (_, _) => const HomeShell(),
+      ),
+      GoRoute(
+        path: '/receive',
+        builder: (_, state) =>
+            ReceiveMoneyScreen(accountId: state.extra as String?),
       ),
       GoRoute(
         path: '/transfer',

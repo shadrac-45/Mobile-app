@@ -41,6 +41,16 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     super.dispose();
   }
 
+  String? get _disabledReason {
+    if (_accountId == null) return 'Loading your account...';
+    if (_selectedBankId == null) return 'Choose a destination bank.';
+    if (_verifiedName == null) return 'Verify the recipient account number first.';
+    if (parseCedisToPesewas(_amountCtrl.text) == null) {
+      return 'Enter an amount greater than GH₵ 0.00.';
+    }
+    return null;
+  }
+
   Future<void> _init() async {
     final api = ref.read(apiClientProvider);
     try {
@@ -91,10 +101,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
 
   Future<void> _quoteAndConfirm() async {
     final pesewas = parseCedisToPesewas(_amountCtrl.text);
-    if (_accountId == null || _selectedBankId == null || pesewas == null) {
-      setState(() => _error = 'Enter a valid amount and recipient details.');
-      return;
-    }
+    if (_disabledReason != null || pesewas == null) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -137,8 +144,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final reason = _disabledReason;
     return Scaffold(
-      appBar: AppBar(title: const Text('Transfer Money')),
+      appBar: AppBar(title: const Text('Send Money')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -165,6 +173,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                 child: TextField(
                   controller: _acctCtrl,
                   keyboardType: TextInputType.number,
+                  onChanged: (_) => setState(() => _verifiedName = null),
                   decoration: const InputDecoration(
                     labelText: 'Account number',
                     hintText: '1000200030',
@@ -189,12 +198,22 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                 color: NovaColors.successBg,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Text(
-                'Verified recipient: $_verifiedName',
-                style: const TextStyle(
-                  color: NovaColors.successInk,
-                  fontWeight: FontWeight.w600,
-                ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Verified recipient: $_verifiedName',
+                      style: const TextStyle(
+                        color: NovaColors.successInk,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => _verifiedName = null),
+                    child: const Text('Edit'),
+                  ),
+                ],
               ),
             ),
           ],
@@ -202,6 +221,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
           TextField(
             controller: _amountCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               labelText: 'Amount (GH₵)',
               hintText: '50.00',
@@ -218,9 +238,21 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
           ],
           const SizedBox(height: 20),
           FilledButton(
-            onPressed: _loading ? null : _quoteAndConfirm,
-            child: const Text('Review Quote'),
+            onPressed: (_loading || reason != null) ? null : _quoteAndConfirm,
+            child: const Text('Review Transfer'),
           ),
+          if (reason != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                reason,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -41,8 +41,10 @@ All conflicts and assumptions are recorded here under the **Order of Authority**
   5. **Consent timestamp:** Record when consent was given (`consent_accepted_at` UTC `TIMESTAMPTZ`) on both `pending_registrations` and `users`.
   6. **Future client impact:** Note that **the future Flutter app will need a registration OTP verification screen that the original prototype in `reference/prototype/` does not have.**
 
-## DEC-006: Missing Reference Documents, Missing Proposal & Git Remote
-- **Status:** Open Risk
+## DEC-006: Reference Documents, Proposal & Flutter App Refinement
+- **Status:** Partially Resolved (Proposal still missing)
 - **Observation:**
   - Git remote `origin` (`https://github.com/shadrac-45/Mobile-app.git`) is configured, commit `9e2f62a` is tagged `fullapp-phase1`, and existing commits (`main` and `fullapp-phase1`) are pushed.
-  - Re-checking `C:\Users\HP\Desktop\HCI\reference\` shows only `reference/prototype/` (`app.js`, `index.html`, `manifest.webmanifest`, `styles.css`, `sw.js`, `tests.js`, `assets/`). The files `nova-bank-ui-recreation-prompt.md`, `nova-bank-refinement-completion-report.md`, and `proposal.pdf`/`.pptx` were **not** found on disk in `reference/` and remain an open risk until added and inspected.
+  - `reference/nova-bank-refinement-completion-report.md` was supplied by the user and reconciled with the Flutter app (`app/`): Welcome screen with sage `#DBE3DC` background and logo slide-in, sign-out to Welcome, 4 independent quick-action tiles including Receive Money (with 8s auto-remask), lighter Home recent rows with semantic colour + icon + screen-reader labels, Transfer/Payment/Purchase terminology, Cancel confirmation dialogs, disabled-until-valid buttons with helper text, dynamic bill reference labels (`Meter number` vs `Customer reference`), background balance hide, and Text size / Reduce transparency / Reduce motion toggles.
+  - Group 8's `proposal.pdf`/`.pptx` and `nova-bank-ui-recreation-prompt.md` remain absent from `reference/`.
+  - Note: The report mentions a group rename discussion ("Nova Bank" -> "Ember Bank"); the user chose to keep **Nova Bank** branding for now.

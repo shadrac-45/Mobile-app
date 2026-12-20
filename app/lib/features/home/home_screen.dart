@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nova_bank/core/formatters/money_formatter.dart';
@@ -11,31 +10,45 @@ import 'package:nova_bank/features/auth/auth_controller.dart';
 import 'package:nova_bank/features/auth/auth_models.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.onSelectTab});
+
+  final void Function(int tabIndex)? onSelectTab;
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with WidgetsBindingObserver {
   AccountSummary? _account;
   List<Map<String, dynamic>> _recent = [];
+  List<Map<String, dynamic>> _alerts = [];
   bool _loading = true;
   bool _hideBalance = false;
-  String? _revealedNumber;
-  Timer? _remaskTimer;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _hideBalance = ref.read(authControllerProvider).hideBalanceOnSignin;
     _load();
   }
 
   @override
   void dispose() {
-    _remaskTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      if (mounted && !_hideBalance) {
+        setState(() => _hideBalance = true);
+      }
+    }
   }
 
   Future<void> _load() async {
@@ -48,10 +61,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final accts = await api.get('/v1/accounts') as List<dynamic>;
       final txs = await api.get(
         '/v1/transactions',
-        queryParameters: {'limit': 5},
+        queryParameters: {'limit': 4},
+      ) as Map<String, dynamic>;
+      final alertsRes = await api.get(
+        '/v1/alerts',
+        queryParameters: {'include_resolved': false, 'limit': 5},
       ) as Map<String, dynamic>;
       if (!mounted) return;
-      final profile = ref.read(authControllerProvider).profile;
       setState(() {
         _account = accts.isNotEmpty
             ? AccountSummary.fromJson(accts.first as Map<String, dynamic>)
@@ -59,7 +75,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         _recent = ((txs['items'] as List<dynamic>?) ?? [])
             .map((e) => e as Map<String, dynamic>)
             .toList();
-        _hideBalance = profile?.preferences.hideBalanceOnSignin ?? false;
+        _alerts = ((alertsRes['items'] as List<dynamic>?) ?? [])
+            .map((e) => e as Map<String, dynamic>)
+            .toList();
       });
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.detail);
@@ -68,63 +86,73 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  Future<void> _revealAccountNumber() async {
-    final acct = _account;
-    if (acct == null) return;
-    if (_revealedNumber != null) {
-      _remaskTimer?.cancel();
-      setState(() => _revealedNumber = null);
-      return;
+  Future<void> _copyMaskedAccount() async {
+    final masked = _account?.accountNumberMasked;
+    if (masked == null) return;
+    await Clipboard.setData(ClipboardData(text: masked));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Masked account number copied. Tap Receive Money to reveal.'),
+        ),
+      );
     }
-    try {
-      final data = await ref
-          .read(apiClientProvider)
-          .post('/v1/accounts/${acct.id}/reveal') as Map<String, dynamic>;
-      final full = data['account_number'].toString();
-      final seconds = (data['mask_after_seconds'] as num?)?.toInt() ?? 8;
-      if (!mounted) return;
-      setState(() => _revealedNumber = full);
-      _remaskTimer?.cancel();
-      _remaskTimer = Timer(Duration(seconds: seconds), () {
-        if (mounted) setState(() => _revealedNumber = null);
-      });
-    } on ApiException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.detail)),
-        );
-      }
-    }
+  }
+
+  void _showHelpDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Help Centre'),
+        content: const Text(
+          'Nova Bank is a demo banking app for Group 8 (GCTU HCI). '
+          'Use Receive Money to reveal your account number, and open any '
+          'transaction receipt to report an unfamiliar debit.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final profile = ref.watch(authControllerProvider).profile;
+    final auth = ref.watch(authControllerProvider);
+    final profile = auth.profile;
+    final reduceTransparency = auth.reduceTransparency;
     final acct = _account;
+    final unreadCount = _alerts.where((a) => a['unread'] == true).length;
+    final firstAlert = _alerts.isNotEmpty ? _alerts.first : null;
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Hello, ${profile?.firstName ?? 'there'}',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-            ),
-            Text(
-              'Nova Bank · Demo Account',
-              style: TextStyle(
-                fontSize: 12,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
+        title: Text(
+          'Hello, ${profile?.firstName ?? 'there'}',
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
         ),
         actions: [
+          Semantics(
+            label: unreadCount > 0 ? 'Alerts, $unreadCount unread' : 'Alerts',
+            button: true,
+            child: IconButton(
+              onPressed: () => widget.onSelectTab?.call(2),
+              icon: Badge(
+                isLabelVisible: unreadCount > 0,
+                backgroundColor: NovaColors.brand,
+                textColor: Colors.white,
+                label: Text('$unreadCount'),
+                child: const Icon(Icons.notifications_outlined),
+              ),
+            ),
+          ),
           IconButton(
-            tooltip: 'Refresh',
-            onPressed: _load,
-            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Help',
+            onPressed: _showHelpDialog,
+            icon: const Icon(Icons.help_outline_rounded),
           ),
         ],
       ),
@@ -148,27 +176,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
               ),
-            // Hero Everyday Account Card
+            // Compact two-section balance card (~92% opaque terracotta glass)
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFFB03A0A), Color(0xFF702006)],
+                color: reduceTransparency ? const Color(0xFF9A3412) : null,
+                gradient: reduceTransparency
+                    ? null
+                    : LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          const Color(0xFFB03A0A).withValues(alpha: 0.94),
+                          const Color(0xFF702006).withValues(alpha: 0.96),
+                        ],
+                      ),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.28),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: NovaColors.brand.withValues(alpha: 0.25),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
+                boxShadow: reduceTransparency
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: NovaColors.brand.withValues(alpha: 0.22),
+                          blurRadius: 18,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
               ),
               child: _loading && acct == null
                   ? const SizedBox(
-                      height: 110,
+                      height: 96,
                       child: Center(
                         child: CircularProgressIndicator(color: Colors.white),
                       ),
@@ -176,65 +215,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Top section: masked account number & copy
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              acct?.accountName ?? 'Everyday Account',
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            if (acct != null) StatusBadge(status: acct.status),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                _hideBalance
-                                    ? 'GH₵ ••••••'
-                                    : formatPesewas(
-                                        acct?.availableBalancePesewas ?? 0,
-                                      ),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: () => setState(
-                                () => _hideBalance = !_hideBalance,
-                              ),
-                              icon: Icon(
-                                _hideBalance
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if ((acct?.activeHoldsPesewas ?? 0) > 0)
-                          Text(
-                            'Pending holds: ${formatPesewas(acct!.activeHoldsPesewas)}',
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
-                            ),
-                          ),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              _revealedNumber ??
-                                  acct?.accountNumberMasked ??
-                                  '••••',
+                              acct?.accountNumberMasked ?? '••••',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 15,
@@ -242,25 +228,68 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 letterSpacing: 1.4,
                               ),
                             ),
-                            TextButton.icon(
-                              onPressed: _revealAccountNumber,
-                              style: TextButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                backgroundColor:
-                                    Colors.white.withValues(alpha: 0.16),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
+                            SizedBox(
+                              height: 44,
+                              child: IconButton(
+                                tooltip: 'Copy masked account number',
+                                onPressed: _copyMaskedAccount,
+                                icon: const Icon(
+                                  Icons.copy_outlined,
+                                  color: Colors.white,
+                                  size: 19,
                                 ),
                               ),
-                              icon: Icon(
-                                _revealedNumber != null
-                                    ? Icons.lock_outline
-                                    : Icons.remove_red_eye_outlined,
-                                size: 16,
+                            ),
+                          ],
+                        ),
+                        const Divider(color: Colors.white24, height: 12),
+                        // Bottom section: Available Balance & hide/show toggle
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Available Balance',
+                                    style: TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    _hideBalance
+                                        ? 'GH₵ ••••••'
+                                        : formatPesewas(
+                                            acct?.availableBalancePesewas ?? 0,
+                                          ),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              label: Text(
-                                _revealedNumber != null ? 'Mask' : 'Reveal',
+                            ),
+                            Semantics(
+                              label: _hideBalance
+                                  ? 'Show balance'
+                                  : 'Hide balance',
+                              button: true,
+                              child: IconButton(
+                                onPressed: () => setState(
+                                  () => _hideBalance = !_hideBalance,
+                                ),
+                                icon: Icon(
+                                  _hideBalance
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ],
@@ -268,34 +297,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ],
                     ),
             ),
-            const SizedBox(height: 18),
-            // Quick Actions
+            const SizedBox(height: 16),
+            // Four independent quick-action tiles
             Row(
               children: [
                 Expanded(
-                  child: _QuickAction(
-                    icon: Icons.send_rounded,
-                    label: 'Transfer',
+                  child: _QuickActionTile(
+                    icon: Icons.arrow_upward_rounded,
+                    label: 'Send\nMoney',
+                    solid: reduceTransparency,
                     onTap: () => context
                         .push('/transfer', extra: acct?.id)
                         .then((_) => _load()),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: _QuickAction(
-                    icon: Icons.receipt_rounded,
-                    label: 'Pay Bill',
+                  child: _QuickActionTile(
+                    icon: Icons.arrow_downward_rounded,
+                    label: 'Receive\nMoney',
+                    solid: reduceTransparency,
+                    onTap: () => context
+                        .push('/receive', extra: acct?.id)
+                        .then((_) => _load()),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _QuickActionTile(
+                    icon: Icons.receipt_long_outlined,
+                    label: 'Pay\nBills',
+                    solid: reduceTransparency,
                     onTap: () => context
                         .push('/bills', extra: acct?.id)
                         .then((_) => _load()),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: _QuickAction(
+                  child: _QuickActionTile(
                     icon: Icons.phone_android_rounded,
-                    label: 'Airtime',
+                    label: 'Airtime\n',
+                    solid: reduceTransparency,
                     onTap: () => context
                         .push('/airtime', extra: acct?.id)
                         .then((_) => _load()),
@@ -303,19 +346,71 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 22),
+            // Single alert panel only when something needs attention
+            if (firstAlert != null) ...[
+              const SizedBox(height: 16),
+              InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => widget.onSelectTab?.call(2),
+                child: Ink(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: firstAlert['kind'] == 'unfamiliar'
+                        ? NovaColors.failedBg
+                        : NovaColors.pendingBg,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: (firstAlert['kind'] == 'unfamiliar'
+                              ? NovaColors.failedInk
+                              : NovaColors.pendingSlate)
+                          .withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        firstAlert['kind'] == 'unfamiliar'
+                            ? Icons.warning_amber_rounded
+                            : Icons.schedule_rounded,
+                        color: firstAlert['kind'] == 'unfamiliar'
+                            ? NovaColors.failedInk
+                            : NovaColors.pendingSlate,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          firstAlert['title'].toString(),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: firstAlert['kind'] == 'unfamiliar'
+                                ? NovaColors.failedInk
+                                : NovaColors.pendingSlate,
+                          ),
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Recent Activity',
+                  'Recent transactions',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                 ),
+                TextButton(
+                  onPressed: () => widget.onSelectTab?.call(1),
+                  child: const Text('View all'),
+                ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             if (_recent.isEmpty && !_loading)
               const Card(
                 child: Padding(
@@ -329,7 +424,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   children: [
                     for (var i = 0; i < _recent.length; i++) ...[
                       if (i > 0) const Divider(height: 1),
-                      _TransactionRow(tx: _recent[i]),
+                      _CompactTxRow(tx: _recent[i]),
                     ],
                   ],
                 ),
@@ -341,80 +436,125 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-class _QuickAction extends StatelessWidget {
-  const _QuickAction({
+class _QuickActionTile extends StatelessWidget {
+  const _QuickActionTile({
     required this.icon,
     required this.label,
+    required this.solid,
     required this.onTap,
   });
 
   final IconData icon;
   final String label;
+  final bool solid;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: Ink(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardTheme.color,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Theme.of(context).colorScheme.outline),
-        ),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer,
-                shape: BoxShape.circle,
+    final bg = Theme.of(context).cardTheme.color ?? Colors.white;
+    return Semantics(
+      button: true,
+      label: label.replaceAll('\n', ' ').trim(),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Ink(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+          decoration: BoxDecoration(
+            color: solid ? bg : bg.withValues(alpha: 0.78),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Theme.of(context).colorScheme.outline),
+          ),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                  size: 19,
+                ),
               ),
-              child: Icon(
-                icon,
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
-                size: 20,
+              const SizedBox(height: 6),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  height: 1.15,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _TransactionRow extends StatelessWidget {
-  const _TransactionRow({required this.tx});
+class _CompactTxRow extends StatelessWidget {
+  const _CompactTxRow({required this.tx});
 
   final Map<String, dynamic> tx;
 
   @override
   Widget build(BuildContext context) {
     final amount = (tx['amount_pesewas'] as num?)?.toInt() ?? 0;
-    final status = (tx['status'] ?? 'PENDING').toString();
+    final status = (tx['status'] ?? 'PENDING').toString().toUpperCase();
+    final name = (tx['counterparty_name'] ?? 'Transaction').toString();
     final id = tx['transaction_id'].toString();
-    return ListTile(
-      onTap: () => context.push('/receipt/$id'),
-      title: Text(
-        (tx['counterparty_name'] ?? 'Transaction').toString(),
-        style: const TextStyle(fontWeight: FontWeight.w600),
+
+    final (Color color, IconData icon, String stateWord) = switch (status) {
+      'SUCCESSFUL' => (
+        NovaColors.successInk,
+        Icons.check_circle_outline_rounded,
+        'Successful',
       ),
-      subtitle: Text((tx['type_label'] ?? tx['kind'] ?? '').toString()),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            formatPesewas(amount),
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 2),
-          StatusBadge(status: status),
-        ],
+      'FAILED' => (
+        NovaColors.failedInk,
+        Icons.cancel_outlined,
+        'Failed',
+      ),
+      _ => (
+        NovaColors.pendingSlate,
+        Icons.schedule_rounded,
+        'Pending',
+      ),
+    };
+
+    return Semantics(
+      label: '$name, ${formatPesewas(amount)}, $stateWord',
+      button: true,
+      child: ListTile(
+        minTileHeight: 54,
+        onTap: () => context.push('/receipt/$id'),
+        title: Text(
+          name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              formatPesewas(amount),
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(icon, color: color, size: 18),
+          ],
+        ),
       ),
     );
   }

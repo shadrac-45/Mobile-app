@@ -20,6 +20,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
   final _amountCtrl = TextEditingController();
   List<Map<String, dynamic>> _billers = [];
   String? _selectedBillerId;
+  String? _selectedOption;
   String? _accountId;
   String? _customerName;
   bool _loading = false;
@@ -37,6 +38,41 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     _refCtrl.dispose();
     _amountCtrl.dispose();
     super.dispose();
+  }
+
+  Map<String, dynamic>? get _selectedBiller {
+    for (final b in _billers) {
+      if (b['id'].toString() == _selectedBillerId) return b;
+    }
+    return null;
+  }
+
+  String get _refLabel {
+    final biller = _selectedBiller;
+    if (biller == null) return 'Customer reference';
+    final category = (biller['category'] ?? '').toString().toLowerCase();
+    return category == 'electricity' ? 'Meter number' : 'Customer reference';
+  }
+
+  List<String> get _optionChips {
+    final opts = (_selectedBiller?['options'] as Map<String, dynamic>?) ?? {};
+    final chips = opts['chips'];
+    if (chips is List) {
+      return chips.map((c) => c.toString()).toList();
+    }
+    return const [];
+  }
+
+  String? get _disabledReason {
+    if (_accountId == null) return 'Loading your account...';
+    if (_selectedBillerId == null) return 'Select a service provider.';
+    if (_refCtrl.text.trim().length < 4) {
+      return 'Enter your ${_refLabel.toLowerCase()}.';
+    }
+    if (parseCedisToPesewas(_amountCtrl.text) == null) {
+      return 'Enter an amount greater than GH₵ 0.00.';
+    }
+    return null;
   }
 
   Future<void> _init() async {
@@ -88,10 +124,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
 
   Future<void> _pay() async {
     final pesewas = parseCedisToPesewas(_amountCtrl.text);
-    if (_accountId == null || _selectedBillerId == null || pesewas == null) {
-      setState(() => _error = 'Enter a valid amount and reference.');
-      return;
-    }
+    if (_disabledReason != null || pesewas == null) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -105,6 +138,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           'amount_pesewas': pesewas,
           'biller_id': _selectedBillerId,
           'customer_ref': _refCtrl.text.trim(),
+          'option': _selectedOption ?? '',
         },
       ) as Map<String, dynamic>;
       if (!mounted) return;
@@ -133,8 +167,11 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final chips = _optionChips;
+    final reason = _disabledReason;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Pay Bill')),
+      appBar: AppBar(title: const Text('Pay Bills')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -144,24 +181,45 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                 .map(
                   (b) => DropdownMenuItem(
                     value: b['id'].toString(),
-                    child: Text(b['name'].toString()),
+                    child: Text(
+                      '${b['name']} — ${b['description']}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 )
                 .toList(),
+            isExpanded: true,
             onChanged: (v) => setState(() {
               _selectedBillerId = v;
+              _selectedOption = null;
               _customerName = null;
             }),
-            decoration: const InputDecoration(labelText: 'Biller'),
+            decoration: const InputDecoration(
+              labelText: 'Select service provider',
+            ),
           ),
+          if (chips.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              children: chips.map((chip) {
+                return ChoiceChip(
+                  label: Text(chip),
+                  selected: _selectedOption == chip,
+                  onSelected: (_) => setState(() => _selectedOption = chip),
+                );
+              }).toList(),
+            ),
+          ],
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: TextField(
                   controller: _refCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Meter / customer reference',
+                  onChanged: (_) => setState(() => _customerName = null),
+                  decoration: InputDecoration(
+                    labelText: _refLabel,
                     hintText: '0542871934',
                   ),
                 ),
@@ -190,6 +248,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           TextField(
             controller: _amountCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               labelText: 'Amount (GH₵)',
               hintText: '100.00',
@@ -201,9 +260,21 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           ],
           const SizedBox(height: 20),
           FilledButton(
-            onPressed: _loading ? null : _pay,
-            child: const Text('Review Quote'),
+            onPressed: (_loading || reason != null) ? null : _pay,
+            child: const Text('Review Payment'),
           ),
+          if (reason != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                reason,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
         ],
       ),
     );

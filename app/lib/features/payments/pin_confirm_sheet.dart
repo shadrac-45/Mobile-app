@@ -6,6 +6,42 @@ import 'package:nova_bank/core/providers.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
 import 'package:uuid/uuid.dart';
 
+/// Canonical flow terminology from the refinement report:
+/// transfer -> Transfer, payment -> Payment, purchase -> Purchase.
+String flowTerm(String kind) {
+  return switch (kind.toLowerCase()) {
+    'transfer' => 'Transfer',
+    'payment' => 'Payment',
+    'purchase' => 'Purchase',
+    _ => 'Transaction',
+  };
+}
+
+Future<bool> confirmDiscardDraft(BuildContext context, String kind) async {
+  final term = flowTerm(kind);
+  final discard = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text('Cancel $term?'),
+      content: Text(
+        'If you cancel now, this ${term.toLowerCase()} draft will be discarded.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Keep going'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: NovaColors.failedInk),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Cancel'),
+        ),
+      ],
+    ),
+  );
+  return discard == true;
+}
+
 Future<Map<String, dynamic>?> showPinConfirmAndSubmit({
   required BuildContext context,
   required WidgetRef ref,
@@ -14,6 +50,8 @@ Future<Map<String, dynamic>?> showPinConfirmAndSubmit({
   return showModalBottomSheet<Map<String, dynamic>>(
     context: context,
     isScrollControlled: true,
+    isDismissible: false,
+    enableDrag: false,
     useSafeArea: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -36,6 +74,9 @@ class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
   final _idempotencyKey = 'mob-${const Uuid().v4()}';
   bool _submitting = false;
   String? _error;
+
+  String get _kind => (widget.quote['kind'] ?? 'payment').toString();
+  String get _term => flowTerm(_kind);
 
   @override
   void dispose() {
@@ -70,6 +111,13 @@ class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
     }
   }
 
+  Future<void> _handleCancel() async {
+    final discard = await confirmDiscardDraft(context, _kind);
+    if (discard && mounted) {
+      Navigator.pop(context, null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final summary =
@@ -77,6 +125,7 @@ class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
     final amount = (widget.quote['amount_pesewas'] as num?)?.toInt() ?? 0;
     final fee = (widget.quote['fee_pesewas'] as num?)?.toInt() ?? 0;
     final total = (widget.quote['total_pesewas'] as num?)?.toInt() ?? 0;
+    final pinValid = _pinCtrl.text.trim().length == 4;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -90,7 +139,7 @@ class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Confirm Payment',
+            'Confirm $_term with PIN',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
@@ -124,19 +173,31 @@ class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
             keyboardType: TextInputType.number,
             obscureText: true,
             maxLength: 4,
+            onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               labelText: 'Enter 4-digit PIN to authorise',
               prefixIcon: Icon(Icons.lock_outline),
               counterText: '',
             ),
           ),
+          if (!pinValid)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'Enter all 4 digits of your PIN to confirm this ${_term.toLowerCase()}.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           if (_error != null) ...[
             const SizedBox(height: 10),
             Text(_error!, style: const TextStyle(color: NovaColors.failedInk)),
           ],
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: _submitting ? null : _confirm,
+            onPressed: (_submitting || !pinValid) ? null : _confirm,
             child: _submitting
                 ? const SizedBox(
                     width: 22,
@@ -146,7 +207,12 @@ class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
                       color: Colors.white,
                     ),
                   )
-                : const Text('Authorise & Pay'),
+                : Text('Confirm $_term'),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: _submitting ? null : _handleCancel,
+            child: const Text('Cancel'),
           ),
         ],
       ),
@@ -165,12 +231,21 @@ class PaymentResultSheet extends ConsumerStatefulWidget {
 
 class _PaymentResultSheetState extends ConsumerState<PaymentResultSheet> {
   late Map<String, dynamic> _tx;
+  late DateTime _lastUpdated;
   bool _refreshing = false;
 
   @override
   void initState() {
     super.initState();
     _tx = widget.initialResult;
+    _lastUpdated = DateTime.now();
+  }
+
+  String _formatTime(DateTime dt) {
+    final h = dt.hour.toString().padLeft(2, '0');
+    final m = dt.minute.toString().padLeft(2, '0');
+    final s = dt.second.toString().padLeft(2, '0');
+    return '$h:$m:$s';
   }
 
   Future<void> _refresh() async {
@@ -180,7 +255,12 @@ class _PaymentResultSheetState extends ConsumerState<PaymentResultSheet> {
           .read(apiClientProvider)
           .post('/v1/transactions/${_tx['transaction_id']}/refresh')
           as Map<String, dynamic>;
-      if (mounted) setState(() => _tx = updated);
+      if (mounted) {
+        setState(() {
+          _tx = updated;
+          _lastUpdated = DateTime.now();
+        });
+      }
     } on ApiException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -194,10 +274,41 @@ class _PaymentResultSheetState extends ConsumerState<PaymentResultSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final status = (_tx['status'] ?? 'PENDING').toString();
+    final kind = (_tx['kind'] ?? 'payment').toString();
+    final term = flowTerm(kind);
+    final status = (_tx['status'] ?? 'PENDING').toString().toUpperCase();
     final reversal = (_tx['reversal_status'] ?? 'NONE').toString();
     final deducted = _tx['money_deducted'] == true;
     final total = (_tx['total_pesewas'] as num?)?.toInt() ?? 0;
+
+    final title = switch (status) {
+      'SUCCESSFUL' => '$term Successful',
+      'FAILED' => '$term Failed',
+      _ => '$term Pending',
+    };
+
+    final (String guidance, Color bg, Color fg) = switch (status) {
+      'SUCCESSFUL' => (
+        'Your ${term.toLowerCase()} is complete.',
+        NovaColors.successBg,
+        NovaColors.successInk,
+      ),
+      'FAILED' when !deducted => (
+        'No money has been deducted.',
+        NovaColors.failedBg,
+        NovaColors.failedInk,
+      ),
+      'FAILED' => (
+        'Your money will be returned within 1 business day (sample).',
+        NovaColors.warnBg,
+        NovaColors.warnInk,
+      ),
+      _ => (
+        'Do not repeat this ${term.toLowerCase()}. Last updated: ${_formatTime(_lastUpdated)}',
+        NovaColors.pendingBg,
+        NovaColors.pendingSlate,
+      ),
+    };
 
     return Padding(
       padding: const EdgeInsets.all(24),
@@ -206,7 +317,15 @@ class _PaymentResultSheetState extends ConsumerState<PaymentResultSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(child: StatusBadge(status: status)),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          const SizedBox(height: 4),
           Text(
             formatPesewas(total),
             textAlign: TextAlign.center,
@@ -223,6 +342,19 @@ class _PaymentResultSheetState extends ConsumerState<PaymentResultSheet> {
             ),
           ),
           const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              guidance,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: fg, fontWeight: FontWeight.w600),
+            ),
+          ),
+          const SizedBox(height: 12),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
@@ -245,7 +377,13 @@ class _PaymentResultSheetState extends ConsumerState<PaymentResultSheet> {
             OutlinedButton.icon(
               onPressed: _refreshing ? null : _refresh,
               icon: const Icon(Icons.refresh),
-              label: const Text('Refresh Status'),
+              label: const Text('Refresh status'),
+            ),
+          if (status == 'FAILED' && deducted)
+            OutlinedButton.icon(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.support_agent_outlined),
+              label: const Text('Contact support'),
             ),
           const SizedBox(height: 8),
           FilledButton(

@@ -41,7 +41,7 @@ class _FakeTokenStorage extends TokenStorage {
 }
 
 void main() {
-  testWidgets('NovaBankApp renders sign-in screen cleanly', (tester) async {
+  testWidgets('NovaBankApp renders clean Welcome screen on launch', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -52,8 +52,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome to Nova Bank'), findsOneWidget);
-    expect(find.text('Sign In'), findsOneWidget);
-    expect(find.text('Create Account'), findsOneWidget);
+    expect(find.text('Welcome'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Create account'), findsOneWidget);
   });
 }

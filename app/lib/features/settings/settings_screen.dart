@@ -14,6 +14,18 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  Future<void> _updatePref(Map<String, dynamic> updates) async {
+    try {
+      await ref.read(authControllerProvider.notifier).updateSettings(updates);
+    } on ApiException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.detail)),
+        );
+      }
+    }
+  }
+
   Future<void> _changePin() async {
     final curCtrl = TextEditingController();
     final newCtrl = TextEditingController();
@@ -95,7 +107,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           controller: ctrl,
           keyboardType: TextInputType.url,
           decoration: const InputDecoration(
-            helperText: 'Emulator: http://10.0.2.2:8000',
+            helperText: 'USB: http://127.0.0.1:8000',
           ),
         ),
         actions: [
@@ -117,9 +129,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authControllerProvider);
-    final profile = authState.profile;
+    final auth = ref.watch(authControllerProvider);
+    final profile = auth.profile;
     final theme = profile?.preferences.theme ?? 'light';
+    final textScale = auth.textScale == '1.1' || auth.textScale == '1.3'
+        ? auth.textScale
+        : '1';
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -142,6 +157,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          Text(
+            'Display & Accessibility',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+          const SizedBox(height: 8),
           Card(
             child: Column(
               children: [
@@ -157,15 +179,58 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       DropdownMenuItem(value: 'system', child: Text('System')),
                     ],
                     onChanged: (v) {
-                      if (v != null) {
-                        ref
-                            .read(authControllerProvider.notifier)
-                            .updateTheme(v);
-                      }
+                      if (v != null) _updatePref({'theme': v});
                     },
                   ),
                 ),
                 const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.text_fields_rounded),
+                  title: const Text('Text size'),
+                  trailing: DropdownButton<String>(
+                    value: textScale,
+                    underline: const SizedBox(),
+                    items: const [
+                      DropdownMenuItem(value: '1', child: Text('Default')),
+                      DropdownMenuItem(value: '1.1', child: Text('Large')),
+                      DropdownMenuItem(
+                        value: '1.3',
+                        child: Text('Extra large'),
+                      ),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) _updatePref({'text_scale': v});
+                    },
+                  ),
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const Icon(Icons.layers_clear_outlined),
+                  title: const Text('Reduce transparency'),
+                  value: auth.reduceTransparency,
+                  onChanged: (v) => _updatePref({'reduce_transparency': v}),
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const Icon(Icons.motion_photos_off_outlined),
+                  title: const Text('Reduce motion'),
+                  value: auth.reduceMotion,
+                  onChanged: (v) => _updatePref({'reduce_motion': v}),
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const Icon(Icons.visibility_off_outlined),
+                  title: const Text('Hide balance when I sign in'),
+                  value: auth.hideBalanceOnSignin,
+                  onChanged: (v) => _updatePref({'hide_balance_on_signin': v}),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Column(
+              children: [
                 ListTile(
                   leading: const Icon(Icons.lock_reset_outlined),
                   title: const Text('Change PIN'),
@@ -186,7 +251,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           OutlinedButton.icon(
             onPressed: () async {
               await ref.read(authControllerProvider.notifier).signOut();
-              if (context.mounted) context.go('/sign-in');
+              if (context.mounted) context.go('/welcome');
             },
             icon: const Icon(Icons.logout_rounded),
             label: const Text('Sign Out'),
@@ -197,7 +262,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               await ref
                   .read(authControllerProvider.notifier)
                   .signOut(allDevices: true);
-              if (context.mounted) context.go('/sign-in');
+              if (context.mounted) context.go('/welcome');
             },
             child: const Text(
               'Sign out from all devices',

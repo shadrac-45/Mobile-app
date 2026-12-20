@@ -7,6 +7,8 @@ class NovaColors {
   static const Color accent = Color(0xFFEA580C);
   static const Color brandTint = Color(0xFFFFEDD5);
   static const Color brandInk = Color(0xFF9A3412);
+  static const Color welcomeSage = Color(0xFFDBE3DC);
+  static const Color pendingSlate = Color(0xFF1D4ED8);
 
   static const Color lightBg = Color(0xFFF5F5F4);
   static const Color lightSurface = Color(0xFFFFFFFF);
