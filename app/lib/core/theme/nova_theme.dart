@@ -14,21 +14,24 @@ class NovaColors {
   static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightSurface2 = Color(0xFFEFEDEB);
   static const Color lightInk = Color(0xFF1C1917);
-  static const Color lightInk2 = Color(0xFF57534E);
+  static const Color lightInk2 = Color(0xFF44403C);
   static const Color lightLine = Color(0xFFE7E5E4);
 
   static const Color darkBg = Color(0xFF12100E);
   static const Color darkSurface = Color(0xFF1C1917);
   static const Color darkSurface2 = Color(0xFF292524);
   static const Color darkInk = Color(0xFFFAFAF9);
-  static const Color darkInk2 = Color(0xFFA8A29E);
+  static const Color darkInk2 = Color(0xFFC4BDB7);
   static const Color darkLine = Color(0xFF2F2A27);
 
   static const Color successInk = Color(0xFF166534);
+  static const Color successInkDark = Color(0xFF86EFAC);
   static const Color successBg = Color(0xFFDCFCE7);
   static const Color pendingInk = Color(0xFF1D4ED8);
+  static const Color pendingInkDark = Color(0xFF93C5FD);
   static const Color pendingBg = Color(0xFFDBEAFE);
   static const Color failedInk = Color(0xFFB91C1C);
+  static const Color failedInkDark = Color(0xFFFCA5A5);
   static const Color failedBg = Color(0xFFFEE2E2);
   static const Color warnInk = Color(0xFF92400E);
   static const Color warnBg = Color(0xFFFEF3C7);
@@ -95,9 +98,10 @@ class NovaTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: scaffoldBg,
+      // Transparent so EmberBackdrop (VIS-01) shows behind every screen.
+      scaffoldBackgroundColor: Colors.transparent,
       appBarTheme: AppBarTheme(
-        backgroundColor: scaffoldBg,
+        backgroundColor: Colors.transparent,
         foregroundColor: scheme.onSurface,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -142,6 +146,8 @@ class NovaTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          foregroundColor:
+              scheme.brightness == Brightness.dark ? scheme.onSurface : NovaColors.brandInk,
           minimumSize: const Size.fromHeight(48),
           side: BorderSide(color: borderColor),
           shape: RoundedRectangleBorder(
@@ -150,10 +156,13 @@ class NovaTheme {
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: cardColor,
-        indicatorColor: scheme.primaryContainer,
-        elevation: 0,
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor:
+              scheme.brightness == Brightness.dark
+                  ? const Color(0xFFFB923C)
+                  : NovaColors.brandInk,
+        ),
       ),
     );
   }

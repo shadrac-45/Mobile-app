@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nova_bank/features/alerts/alerts_screen.dart';
 import 'package:nova_bank/features/auth/auth_controller.dart';
 import 'package:nova_bank/features/auth/auth_models.dart';
 import 'package:nova_bank/features/auth/otp_verify_screen.dart';
@@ -63,6 +64,10 @@ GoRouter createAppRouter(Ref ref) {
       GoRoute(
         path: '/home',
         builder: (_, _) => const HomeShell(),
+      ),
+      GoRoute(
+        path: '/alerts',
+        builder: (_, _) => const AlertsScreen(),
       ),
       GoRoute(
         path: '/receive',

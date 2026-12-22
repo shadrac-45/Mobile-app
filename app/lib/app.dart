@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nova_bank/core/routing/app_router.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:nova_bank/core/widgets/ember_backdrop.dart';
 import 'package:nova_bank/features/auth/auth_controller.dart';
 
 final routerProvider = Provider((ref) => createAppRouter(ref));
@@ -38,7 +39,11 @@ class NovaBankApp extends ConsumerWidget {
             textScaler: TextScaler.linear(scaleFactor),
             disableAnimations: auth.reduceMotion || mq.disableAnimations,
           ),
-          child: child ?? const SizedBox.shrink(),
+          child: EmberBackdrop(
+            reduceTransparency: auth.reduceTransparency,
+            reduceMotion: auth.reduceMotion,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
     );

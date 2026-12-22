@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:nova_bank/core/formatters/money_formatter.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/providers.dart';
+import 'package:nova_bank/core/theme/glass_tokens.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:nova_bank/core/widgets/ember_glass.dart';
 import 'package:nova_bank/features/auth/auth_controller.dart';
 import 'package:nova_bank/features/auth/auth_models.dart';
 
@@ -100,21 +102,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   void _showHelpDialog() {
-    showDialog<void>(
+    final reduceT = ref.read(authControllerProvider).reduceTransparency;
+    showEmberGlassDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Help Centre'),
-        content: const Text(
-          'Ember Bank is a demo banking app for Group 8 (GCTU HCI). '
-          'Use Receive Money to reveal your account number, and open any '
-          'transaction receipt to report an unfamiliar debit.',
+      reduceTransparency: reduceT,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Help Centre',
+              style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Ember Bank is a demo banking app for Group 8 (GCTU HCI). '
+              'Use Receive Money to reveal your account number, and open any '
+              'transaction receipt to report an unfamiliar debit.',
+            ),
+            const SizedBox(height: 18),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Close'),
+            ),
+          ],
         ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
-          ),
-        ],
       ),
     );
   }
@@ -139,10 +155,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             label: unreadCount > 0 ? 'Alerts, $unreadCount unread' : 'Alerts',
             button: true,
             child: IconButton(
-              onPressed: () => widget.onSelectTab?.call(2),
+              onPressed: () => context.push('/alerts').then((_) => _load()),
               icon: Badge(
                 isLabelVisible: unreadCount > 0,
-                backgroundColor: NovaColors.brand,
+                backgroundColor: NovaColors.brandInk,
                 textColor: Colors.white,
                 label: Text('$unreadCount'),
                 child: const Icon(Icons.notifications_outlined),
@@ -159,7 +175,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            EmberGlassTokens.dockBottomClearance +
+                MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             if (_error != null)
               Padding(
@@ -176,35 +198,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   ),
                 ),
               ),
-            // Compact two-section balance card (~92% opaque terracotta glass)
-            Container(
+            // Balance card — Glass Level 3 (live blur #1 on Home)
+            EmberGlassSurface(
+              level: GlassLevel.level3,
+              borderRadius: 22,
               padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                color: reduceTransparency ? const Color(0xFF9A3412) : null,
-                gradient: reduceTransparency
-                    ? null
-                    : LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          const Color(0xFFB03A0A).withValues(alpha: 0.94),
-                          const Color(0xFF702006).withValues(alpha: 0.96),
-                        ],
-                      ),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.28),
-                ),
-                boxShadow: reduceTransparency
-                    ? null
-                    : [
-                        BoxShadow(
-                          color: NovaColors.brand.withValues(alpha: 0.22),
-                          blurRadius: 18,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-              ),
+              reduceTransparency: reduceTransparency,
               child: _loading && acct == null
                   ? const SizedBox(
                       height: 96,
@@ -254,7 +253,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                   const Text(
                                     'Available Balance',
                                     style: TextStyle(
-                                      color: Colors.white70,
+                                      color: Colors.white,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -346,67 +345,80 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 ),
               ],
             ),
-            // Single alert panel only when something needs attention
+            // Alert panel — Glass Level 1 (live blur #2 on Home)
             if (firstAlert != null) ...[
               const SizedBox(height: 16),
-              InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => widget.onSelectTab?.call(2),
-                child: Ink(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: firstAlert['kind'] == 'unfamiliar'
-                        ? NovaColors.failedBg
-                        : NovaColors.pendingBg,
+              Builder(
+                builder: (context) {
+                  final isDark =
+                      Theme.of(context).brightness == Brightness.dark;
+                  final isUnfamiliar = firstAlert['kind'] == 'unfamiliar';
+                  final alertFg = isUnfamiliar
+                      ? (isDark
+                          ? NovaColors.failedInkDark
+                          : NovaColors.failedInk)
+                      : (isDark
+                          ? NovaColors.pendingInkDark
+                          : NovaColors.pendingSlate);
+                  return InkWell(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: (firstAlert['kind'] == 'unfamiliar'
-                              ? NovaColors.failedInk
-                              : NovaColors.pendingSlate)
-                          .withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        firstAlert['kind'] == 'unfamiliar'
-                            ? Icons.warning_amber_rounded
-                            : Icons.schedule_rounded,
-                        color: firstAlert['kind'] == 'unfamiliar'
-                            ? NovaColors.failedInk
-                            : NovaColors.pendingSlate,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          firstAlert['title'].toString(),
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: firstAlert['kind'] == 'unfamiliar'
-                                ? NovaColors.failedInk
-                                : NovaColors.pendingSlate,
+                    onTap: () => context.push('/alerts').then((_) => _load()),
+                    child: EmberGlassSurface(
+                      level: GlassLevel.level1,
+                      borderRadius: 16,
+                      padding: const EdgeInsets.all(14),
+                      reduceTransparency: reduceTransparency,
+                      child: Row(
+                        children: [
+                          Icon(
+                            isUnfamiliar
+                                ? Icons.warning_amber_rounded
+                                : Icons.schedule_rounded,
+                            color: alertFg,
                           ),
-                        ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              firstAlert['title'].toString(),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: alertFg,
+                              ),
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right),
+                        ],
                       ),
-                      const Icon(Icons.chevron_right),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               ),
             ],
             const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Recent transactions',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                Expanded(
+                  child: Text(
+                    'Recent transactions',
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
                 ),
                 TextButton(
-                  onPressed: () => widget.onSelectTab?.call(1),
-                  child: const Text('View all'),
+                  style: TextButton.styleFrom(
+                    foregroundColor:
+                        Theme.of(context).brightness == Brightness.dark
+                            ? EmberGlassTokens.dockActiveInkDark
+                            : NovaColors.brandInk,
+                  ),
+                  onPressed: () => widget.onSelectTab?.call(2),
+                  child: const Text(
+                    'View all',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
             ),
@@ -451,20 +463,19 @@ class _QuickActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = Theme.of(context).cardTheme.color ?? Colors.white;
     return Semantics(
       button: true,
       label: label.replaceAll('\n', ' ').trim(),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
-        child: Ink(
+        child: EmberGlassSurface(
+          level: GlassLevel.level1,
+          borderRadius: 16,
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-          decoration: BoxDecoration(
-            color: solid ? bg : bg.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Theme.of(context).colorScheme.outline),
-          ),
+          reduceTransparency: solid,
+          // Keep live BackdropFilter count <= 4 on Home (Balance + Alert + Dock = 3).
+          enableBlur: false,
           child: Column(
             children: [
               Container(
@@ -510,19 +521,20 @@ class _CompactTxRow extends StatelessWidget {
     final name = (tx['counterparty_name'] ?? 'Transaction').toString();
     final id = tx['transaction_id'].toString();
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final (Color color, IconData icon, String stateWord) = switch (status) {
       'SUCCESSFUL' => (
-        NovaColors.successInk,
+        isDark ? NovaColors.successInkDark : NovaColors.successInk,
         Icons.check_circle_outline_rounded,
         'Successful',
       ),
       'FAILED' => (
-        NovaColors.failedInk,
+        isDark ? NovaColors.failedInkDark : NovaColors.failedInk,
         Icons.cancel_outlined,
         'Failed',
       ),
       _ => (
-        NovaColors.pendingSlate,
+        isDark ? NovaColors.pendingInkDark : NovaColors.pendingSlate,
         Icons.schedule_rounded,
         'Pending',
       ),

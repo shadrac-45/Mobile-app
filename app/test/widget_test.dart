@@ -50,7 +50,8 @@ void main() {
         child: const NovaBankApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('Welcome'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);

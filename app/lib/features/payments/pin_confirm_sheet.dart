@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nova_bank/core/formatters/money_formatter.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/providers.dart';
+import 'package:nova_bank/core/theme/glass_tokens.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:nova_bank/core/widgets/ember_glass.dart';
 import 'package:uuid/uuid.dart';
 
 /// Canonical flow terminology from the refinement report:
@@ -19,24 +21,46 @@ String flowTerm(String kind) {
 
 Future<bool> confirmDiscardDraft(BuildContext context, String kind) async {
   final term = flowTerm(kind);
-  final discard = await showDialog<bool>(
+  final discard = await showEmberGlassDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text('Cancel $term?'),
-      content: Text(
-        'If you cancel now, this ${term.toLowerCase()} draft will be discarded.',
+    builder: (ctx) => Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Cancel $term?',
+            style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'If you cancel now, this ${term.toLowerCase()} draft will be discarded.',
+          ),
+          const SizedBox(height: 18),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Keep going'),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: NovaColors.failedInk,
+                  minimumSize: const Size(88, 44),
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Cancel'),
+              ),
+            ],
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Keep going'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: NovaColors.failedInk),
-          onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Cancel'),
-        ),
-      ],
     ),
   );
   return discard == true;
@@ -47,15 +71,12 @@ Future<Map<String, dynamic>?> showPinConfirmAndSubmit({
   required WidgetRef ref,
   required Map<String, dynamic> quote,
 }) {
-  return showModalBottomSheet<Map<String, dynamic>>(
+  return showEmberGlassBottomSheet<Map<String, dynamic>>(
     context: context,
     isScrollControlled: true,
     isDismissible: false,
     enableDrag: false,
     useSafeArea: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder: (ctx) => _PinConfirmSheet(quote: quote),
   );
 }
@@ -145,16 +166,41 @@ class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
                 ),
           ),
           const SizedBox(height: 14),
+          // Level 3 summary box ("Paying <name>") per NB-UI-1.0 §4.4
+          EmberGlassSurface(
+            level: GlassLevel.level3,
+            borderRadius: 18,
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    'Paying ${(summary['counterparty_name'] ?? 'Counterparty')}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+                Text(
+                  formatPesewas(total),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 20,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
                 children: [
-                  _Row(
-                    label: 'To',
-                    value: (summary['counterparty_name'] ?? 'Counterparty')
-                        .toString(),
-                  ),
                   _Row(label: 'Amount', value: formatPesewas(amount)),
                   _Row(label: 'Fee', value: formatPesewas(fee)),
                   const Divider(),

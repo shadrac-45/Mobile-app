@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:nova_bank/core/theme/glass_tokens.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:nova_bank/core/widgets/ember_glass.dart';
 
 /// Searchable, text-only list of licensed banks in Ghana (NB-UI-1.0 §2.2, TRF-13).
 /// No bank logos, icons, or brand colours are used anywhere in this screen.
@@ -57,17 +59,10 @@ class _ChooseBankScreenState extends State<ChooseBankScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Container(
+            child: EmberGlassSurface(
+              level: GlassLevel.level1,
+              borderRadius: 12,
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isDark ? NovaColors.darkSurface2 : NovaColors.pendingBg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isDark
-                      ? NovaColors.darkLine
-                      : NovaColors.pendingInk.withValues(alpha: 0.25),
-                ),
-              ),
               child: Text(
                 'Bank names are real. Every account in this demo is simulated.',
                 style: TextStyle(

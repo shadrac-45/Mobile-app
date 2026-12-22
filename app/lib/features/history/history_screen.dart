@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nova_bank/core/formatters/money_formatter.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/providers.dart';
+import 'package:nova_bank/core/theme/glass_tokens.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
@@ -133,7 +134,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             child: RefreshIndicator(
               onRefresh: () => _load(reset: true),
               child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  0,
+                  16,
+                  EmberGlassTokens.dockBottomClearance +
+                      MediaQuery.paddingOf(context).bottom,
+                ),
                 itemCount: _items.length + (_hasMore ? 1 : 0),
                 itemBuilder: (ctx, i) {
                   if (i == _items.length) {

@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/providers.dart';
+import 'package:nova_bank/core/theme/glass_tokens.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:nova_bank/core/widgets/ember_glass.dart';
 import 'package:nova_bank/features/auth/auth_controller.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -29,13 +31,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _changePin() async {
     final curCtrl = TextEditingController();
     final newCtrl = TextEditingController();
-    final ok = await showDialog<bool>(
+    final ok = await showEmberGlassDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Change PIN'),
-        content: Column(
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text(
+              'Change PIN',
+              style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: 12),
             TextField(
               controller: curCtrl,
               keyboardType: TextInputType.number,
@@ -57,18 +67,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 counterText: '',
               ),
             ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('Cancel'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size(92, 44)),
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('Update'),
+                ),
+              ],
+            ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Update'),
-          ),
-        ],
       ),
     );
     if (ok != true) return;
@@ -99,27 +115,46 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final storage = ref.read(tokenStorageProvider);
     final ctrl = TextEditingController(text: await api.getBaseUrl());
     if (!mounted) return;
-    final saved = await showDialog<String>(
+    final saved = await showEmberGlassDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Backend Server URL'),
-        content: TextField(
-          controller: ctrl,
-          keyboardType: TextInputType.url,
-          decoration: const InputDecoration(
-            helperText: 'USB: http://127.0.0.1:8000',
-          ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Backend Server URL',
+              style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: ctrl,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(
+                helperText: 'USB: http://127.0.0.1:8000',
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancel'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size(84, 44)),
+                  onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+                  child: const Text('Save'),
+                ),
+              ],
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
       ),
     );
     if (saved != null) {
@@ -137,9 +172,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         : '1';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: const Text('Profile')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          EmberGlassTokens.dockBottomClearance +
+              MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           Card(
             child: ListTile(

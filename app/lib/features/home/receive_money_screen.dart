@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/providers.dart';
+import 'package:nova_bank/core/theme/glass_tokens.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:nova_bank/core/widgets/ember_glass.dart';
 import 'package:nova_bank/features/auth/auth_controller.dart';
 import 'package:nova_bank/features/auth/auth_models.dart';
 
@@ -237,6 +239,19 @@ class _ReceiveMoneyScreenState extends ConsumerState<ReceiveMoneyScreen> {
                         onPressed: _shareDetails,
                         icon: const Icon(Icons.share_outlined),
                         label: const Text('Share Details'),
+                      ),
+                      const SizedBox(height: 16),
+                      EmberGlassSurface(
+                        level: GlassLevel.level1,
+                        borderRadius: 14,
+                        padding: const EdgeInsets.all(14),
+                        child: Text(
+                          'Your account number stays masked by default and re-masks after 8 seconds for privacy.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
                       ),
                     ],
                   ),

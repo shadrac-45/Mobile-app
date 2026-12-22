@@ -1,55 +1,57 @@
 import 'package:flutter/material.dart';
-import 'package:nova_bank/features/alerts/alerts_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nova_bank/core/widgets/ember_floating_dock.dart';
+import 'package:nova_bank/features/auth/auth_controller.dart';
 import 'package:nova_bank/features/history/history_screen.dart';
 import 'package:nova_bank/features/home/home_screen.dart';
+import 'package:nova_bank/features/payments/transfers_tab_screen.dart';
 import 'package:nova_bank/features/settings/settings_screen.dart';
 
-class HomeShell extends StatefulWidget {
-  const HomeShell({super.key});
+class HomeShell extends ConsumerStatefulWidget {
+  const HomeShell({super.key, this.initialIndex = 0});
+
+  final int initialIndex;
 
   @override
-  State<HomeShell> createState() => _HomeShellState();
+  ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
+class _HomeShellState extends ConsumerState<HomeShell> {
+  late int _index;
+
+  @override
+  void initState() {
+    super.initState();
+    _index = widget.initialIndex;
+  }
 
   void _goToTab(int index) => setState(() => _index = index);
 
   @override
   Widget build(BuildContext context) {
+    final auth = ref.watch(authControllerProvider);
     final pages = [
       HomeScreen(onSelectTab: _goToTab),
+      const TransfersTabScreen(),
       const HistoryScreen(),
-      const AlertsScreen(),
       const SettingsScreen(),
     ];
 
     return Scaffold(
-      body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _goToTab,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long_rounded),
-            label: 'History',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.notifications_outlined),
-            selectedIcon: Icon(Icons.notifications_rounded),
-            label: 'Alerts',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings_rounded),
-            label: 'Settings',
+      extendBody: true,
+      body: Stack(
+        children: [
+          IndexedStack(index: _index, children: pages),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: EmberFloatingDock(
+              selectedIndex: _index,
+              onSelected: _goToTab,
+              reduceTransparency: auth.reduceTransparency,
+              reduceMotion: auth.reduceMotion,
+            ),
           ),
         ],
       ),
