@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nova_bank/core/auth/biometric_service.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/providers.dart';
 import 'package:nova_bank/core/theme/glass_tokens.dart';
@@ -16,6 +17,37 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(
+      () => ref.read(authControllerProvider.notifier).refreshBiometricCapabilities(),
+    );
+  }
+
+  Future<void> _toggleBiometrics(bool enable) async {
+    final notifier = ref.read(authControllerProvider.notifier);
+    if (enable) {
+      final outcome = await notifier.enableBiometricLogin();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            outcome == BiometricAuthOutcome.authenticated
+                ? 'Biometric login enabled.'
+                : outcome.userMessage,
+          ),
+        ),
+      );
+    } else {
+      await notifier.disableBiometricLogin();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Biometric login disabled.')),
+      );
+    }
+  }
+
   Future<void> _updatePref(Map<String, dynamic> updates) async {
     try {
       await ref.read(authControllerProvider.notifier).updateSettings(updates);
@@ -269,9 +301,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          Text(
+            'Security',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+          const SizedBox(height: 8),
           Card(
             child: Column(
               children: [
+                SwitchListTile(
+                  key: const ValueKey('settings-biometric-switch'),
+                  secondary: Icon(
+                    auth.biometricCapabilities?.hasFace == true &&
+                            auth.biometricCapabilities?.hasFingerprint != true
+                        ? Icons.face_rounded
+                        : Icons.fingerprint_rounded,
+                    color: auth.biometricAvailable
+                        ? (Theme.of(context).brightness == Brightness.dark
+                            ? NovaColors.brandInkDark
+                            : NovaColors.brand)
+                        : Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  title: const Text('Biometric Login'),
+                  subtitle: Text(
+                    auth.biometricAvailable
+                        ? '${auth.biometricEnabled ? 'Enabled' : 'Disabled'} · ${auth.biometricCapabilities!.statusDescription}'
+                        : (auth.biometricCapabilities?.statusDescription ??
+                            'Unavailable on this device — use your mobile number and PIN.'),
+                  ),
+                  value: auth.biometricEnabled && auth.biometricAvailable,
+                  onChanged: auth.biometricAvailable ? _toggleBiometrics : null,
+                ),
+                const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.lock_reset_outlined),
                   title: const Text('Change PIN'),

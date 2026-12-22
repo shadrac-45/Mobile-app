@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nova_bank/core/auth/biometric_service.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/providers.dart';
 import 'package:nova_bank/features/auth/auth_models.dart';
+
+class BiometricSignInResult {
+  const BiometricSignInResult({
+    required this.success,
+    this.outcome,
+    this.errorMessage,
+  });
+
+  final bool success;
+  final BiometricAuthOutcome? outcome;
+  final String? errorMessage;
+}
 
 class AuthState {
   const AuthState({
@@ -14,6 +27,12 @@ class AuthState {
     this.reduceTransparency = false,
     this.reduceMotion = false,
     this.hideBalanceOnSignin = false,
+    this.biometricCapabilities,
+    this.biometricEnabled = false,
+    this.biometricUserId,
+    this.biometricUserName,
+    this.biometricMobileMasked,
+    this.shouldPromptEnableBiometrics = false,
   });
 
   final bool initialized;
@@ -24,6 +43,20 @@ class AuthState {
   final bool reduceTransparency;
   final bool reduceMotion;
   final bool hideBalanceOnSignin;
+  final BiometricCapabilities? biometricCapabilities;
+  final bool biometricEnabled;
+  final String? biometricUserId;
+  final String? biometricUserName;
+  final String? biometricMobileMasked;
+  final bool shouldPromptEnableBiometrics;
+
+  bool get biometricAvailable => biometricCapabilities?.isAvailable ?? false;
+
+  bool get canUseBiometricSignIn =>
+      biometricEnabled &&
+      biometricUserId != null &&
+      biometricUserId!.isNotEmpty &&
+      biometricAvailable;
 
   AuthState copyWith({
     bool? initialized,
@@ -35,6 +68,13 @@ class AuthState {
     bool? reduceTransparency,
     bool? reduceMotion,
     bool? hideBalanceOnSignin,
+    BiometricCapabilities? biometricCapabilities,
+    bool? biometricEnabled,
+    String? biometricUserId,
+    String? biometricUserName,
+    String? biometricMobileMasked,
+    bool clearBiometricBinding = false,
+    bool? shouldPromptEnableBiometrics,
   }) {
     return AuthState(
       initialized: initialized ?? this.initialized,
@@ -45,6 +85,20 @@ class AuthState {
       reduceTransparency: reduceTransparency ?? this.reduceTransparency,
       reduceMotion: reduceMotion ?? this.reduceMotion,
       hideBalanceOnSignin: hideBalanceOnSignin ?? this.hideBalanceOnSignin,
+      biometricCapabilities:
+          biometricCapabilities ?? this.biometricCapabilities,
+      biometricEnabled:
+          clearBiometricBinding ? false : (biometricEnabled ?? this.biometricEnabled),
+      biometricUserId:
+          clearBiometricBinding ? null : (biometricUserId ?? this.biometricUserId),
+      biometricUserName: clearBiometricBinding
+          ? null
+          : (biometricUserName ?? this.biometricUserName),
+      biometricMobileMasked: clearBiometricBinding
+          ? null
+          : (biometricMobileMasked ?? this.biometricMobileMasked),
+      shouldPromptEnableBiometrics:
+          shouldPromptEnableBiometrics ?? this.shouldPromptEnableBiometrics,
     );
   }
 }
@@ -65,23 +119,66 @@ class AuthController extends Notifier<AuthState> {
   }
 
   ApiClient get _api => ref.read(apiClientProvider);
+  BiometricAuthService get _biometrics => ref.read(biometricServiceProvider);
+
+  Future<void> refreshBiometricCapabilities() async {
+    final caps = await _biometrics.checkCapabilities();
+    final bioConfig = await ref.read(tokenStorageProvider).readBiometricConfig();
+    state = state.copyWith(
+      biometricCapabilities: caps,
+      biometricEnabled: bioConfig?.enabled ?? false,
+      biometricUserId: bioConfig?.userId,
+      biometricUserName: bioConfig?.fullName,
+      biometricMobileMasked: bioConfig?.maskedMobile,
+      clearBiometricBinding: bioConfig == null,
+    );
+  }
 
   Future<void> restoreSession() async {
     final storage = ref.read(tokenStorageProvider);
+    final caps = await _biometrics.checkCapabilities();
+    final bioConfig = await storage.readBiometricConfig();
+
+    // When biometric login is enabled for a saved account, do not silently
+    // bypass the lock screen — require Biometrics or PIN on Sign In.
+    if (bioConfig != null && bioConfig.enabled) {
+      state = state.copyWith(
+        initialized: true,
+        isAuthenticated: false,
+        biometricCapabilities: caps,
+        biometricEnabled: true,
+        biometricUserId: bioConfig.userId,
+        biometricUserName: bioConfig.fullName,
+        biometricMobileMasked: bioConfig.maskedMobile,
+      );
+      return;
+    }
+
     final token = await storage.readAccessToken();
     if (token == null || token.isEmpty) {
-      state = state.copyWith(initialized: true, isAuthenticated: false);
+      state = state.copyWith(
+        initialized: true,
+        isAuthenticated: false,
+        biometricCapabilities: caps,
+        clearBiometricBinding: true,
+      );
       return;
     }
     try {
       final data = await _api.get('/v1/me') as Map<String, dynamic>;
-      _applyProfile(CustomerProfile.fromJson(data), initialized: true, isAuthenticated: true);
+      _applyProfile(
+        CustomerProfile.fromJson(data),
+        initialized: true,
+        isAuthenticated: true,
+      );
+      state = state.copyWith(biometricCapabilities: caps);
     } on ApiException {
       await storage.clearTokens();
       state = state.copyWith(
         initialized: true,
         isAuthenticated: false,
         clearProfile: true,
+        biometricCapabilities: caps,
       );
     }
   }
@@ -130,8 +227,192 @@ class AuthController extends Notifier<AuthState> {
         challengeId: body['challenge_id']?.toString(),
       );
     }
-    await _saveAuthSession(body);
+    await _saveAuthSession(body, evaluateBiometricPrompt: true);
     return const SignInResult(otpRequired: false);
+  }
+
+  Future<BiometricAuthOutcome> enableBiometricLogin() async {
+    final profile = state.profile;
+    final storage = ref.read(tokenStorageProvider);
+    final refreshToken = await storage.readRefreshToken();
+    if (profile == null || refreshToken == null || refreshToken.isEmpty) {
+      return BiometricAuthOutcome.error;
+    }
+
+    final caps = await _biometrics.checkCapabilities();
+    state = state.copyWith(biometricCapabilities: caps);
+    if (!caps.hasHardware) return BiometricAuthOutcome.notSupported;
+    if (!caps.hasEnrolledBiometrics) return BiometricAuthOutcome.notEnrolled;
+
+    final outcome = await _biometrics.authenticate(
+      reason: 'Verify your identity to enable biometric login for Ember Bank',
+    );
+    if (outcome != BiometricAuthOutcome.authenticated) {
+      return outcome;
+    }
+
+    await storage.saveBiometricConfig(
+      userId: profile.id,
+      fullName: profile.fullName,
+      mobileNumber: profile.mobileNumber,
+      refreshToken: refreshToken,
+    );
+    state = state.copyWith(
+      biometricEnabled: true,
+      biometricUserId: profile.id,
+      biometricUserName: profile.fullName,
+      biometricMobileMasked: _maskMobile(profile.mobileNumber),
+      shouldPromptEnableBiometrics: false,
+    );
+    return BiometricAuthOutcome.authenticated;
+  }
+
+  Future<void> disableBiometricLogin() async {
+    final storage = ref.read(tokenStorageProvider);
+    await storage.clearBiometricConfig();
+    state = state.copyWith(
+      clearBiometricBinding: true,
+      shouldPromptEnableBiometrics: false,
+    );
+  }
+
+  Future<void> dismissBiometricPrompt() async {
+    final userId = state.profile?.id;
+    if (userId != null && userId.isNotEmpty) {
+      await ref.read(tokenStorageProvider).markBiometricPromptDismissed(userId);
+    }
+    state = state.copyWith(shouldPromptEnableBiometrics: false);
+  }
+
+  Future<BiometricSignInResult> signInWithBiometrics() async {
+    final storage = ref.read(tokenStorageProvider);
+    final config = await storage.readBiometricConfig();
+    if (config == null || !config.enabled) {
+      return const BiometricSignInResult(
+        success: false,
+        outcome: BiometricAuthOutcome.error,
+        errorMessage:
+            'Biometric login is not enabled yet. Sign in with your mobile number and PIN.',
+      );
+    }
+
+    final caps = await _biometrics.checkCapabilities();
+    state = state.copyWith(biometricCapabilities: caps);
+    if (!caps.hasHardware) {
+      return BiometricSignInResult(
+        success: false,
+        outcome: BiometricAuthOutcome.notSupported,
+        errorMessage: BiometricAuthOutcome.notSupported.userMessage,
+      );
+    }
+    if (!caps.hasEnrolledBiometrics) {
+      return BiometricSignInResult(
+        success: false,
+        outcome: BiometricAuthOutcome.notEnrolled,
+        errorMessage: BiometricAuthOutcome.notEnrolled.userMessage,
+      );
+    }
+
+    // Must verify with device OS FIRST — never call network on failure/cancel.
+    final outcome = await _biometrics.authenticate(
+      reason: 'Authenticate to sign in to Ember Bank (${config.fullName})',
+    );
+    if (outcome != BiometricAuthOutcome.authenticated) {
+      return BiometricSignInResult(
+        success: false,
+        outcome: outcome,
+        errorMessage: outcome.userMessage,
+      );
+    }
+
+    try {
+      final refreshed = await _api.post(
+        '/v1/auth/refresh',
+        auth: false,
+        data: {'refresh_token': config.refreshToken},
+      ) as Map<String, dynamic>;
+
+      final newAccess = refreshed['access_token']?.toString() ?? '';
+      final newRefresh = refreshed['refresh_token']?.toString() ?? '';
+      if (newAccess.isEmpty || newRefresh.isEmpty) {
+        throw const ApiException(
+          statusCode: 401,
+          code: 'INVALID_SESSION',
+          title: 'Session expired',
+          detail: 'Please sign in with your mobile number and PIN.',
+        );
+      }
+
+      await storage.saveTokens(
+        accessToken: newAccess,
+        refreshToken: newRefresh,
+      );
+
+      final meData = await _api.get('/v1/me') as Map<String, dynamic>;
+      final profile = CustomerProfile.fromJson(meData);
+
+      // Guard: ensure biometric session strictly matches the bound account.
+      if (profile.id != config.userId) {
+        await storage.clearTokens();
+        await storage.clearBiometricConfig();
+        state = state.copyWith(
+          isAuthenticated: false,
+          clearProfile: true,
+          clearBiometricBinding: true,
+        );
+        return const BiometricSignInResult(
+          success: false,
+          outcome: BiometricAuthOutcome.error,
+          errorMessage:
+              'Account mismatch detected. Biometric login has been reset — please sign in with your PIN.',
+        );
+      }
+
+      await storage.saveBiometricConfig(
+        userId: profile.id,
+        fullName: profile.fullName,
+        mobileNumber: profile.mobileNumber,
+        refreshToken: newRefresh,
+      );
+
+      _applyProfile(
+        profile,
+        initialized: true,
+        isAuthenticated: true,
+      );
+      state = state.copyWith(
+        biometricEnabled: true,
+        biometricUserId: profile.id,
+        biometricUserName: profile.fullName,
+        biometricMobileMasked: _maskMobile(profile.mobileNumber),
+        shouldPromptEnableBiometrics: false,
+      );
+      return const BiometricSignInResult(
+        success: true,
+        outcome: BiometricAuthOutcome.authenticated,
+      );
+    } on ApiException catch (e) {
+      await storage.clearTokens();
+      if (e.statusCode == 401 || e.statusCode == 403) {
+        await storage.clearBiometricConfig();
+        state = state.copyWith(
+          clearBiometricBinding: true,
+          isAuthenticated: false,
+          clearProfile: true,
+        );
+        return const BiometricSignInResult(
+          success: false,
+          outcome: BiometricAuthOutcome.error,
+          errorMessage:
+              'Your biometric session has expired. Please sign in with your mobile number and PIN to re-enable it.',
+        );
+      }
+      return BiometricSignInResult(
+        success: false,
+        outcome: BiometricAuthOutcome.error,
+        errorMessage: e.detail,
+      );
+    }
   }
 
   Future<String> register({
@@ -162,13 +443,17 @@ class AuthController extends Notifier<AuthState> {
   Future<void> verifyRegistrationOtp({
     required String challengeId,
     required String otpCode,
+    bool promptBiometricsLater = true,
   }) async {
     final body = await _api.post(
       '/v1/auth/register/verify',
       auth: false,
       data: {'challenge_id': challengeId, 'otp_code': otpCode},
     ) as Map<String, dynamic>;
-    await _saveAuthSession(body);
+    await _saveAuthSession(
+      body,
+      evaluateBiometricPrompt: promptBiometricsLater,
+    );
   }
 
   Future<void> verifyDeviceBindOtp({
@@ -180,7 +465,7 @@ class AuthController extends Notifier<AuthState> {
       auth: false,
       data: {'challenge_id': challengeId, 'otp_code': otpCode},
     ) as Map<String, dynamic>;
-    await _saveAuthSession(body);
+    await _saveAuthSession(body, evaluateBiometricPrompt: true);
   }
 
   Future<void> requestPinReset(String mobileNumber) async {
@@ -256,30 +541,100 @@ class AuthController extends Notifier<AuthState> {
 
   Future<void> signOut({bool allDevices = false}) async {
     final storage = ref.read(tokenStorageProvider);
-    try {
-      await _api.post('/v1/auth/sign-out', data: {'all_devices': allDevices});
-    } on ApiException {
-      // Ignore network/expiry errors on sign-out and clear local credentials.
+    final bioConfig = await storage.readBiometricConfig();
+    final keepBioBinding =
+        !allDevices && bioConfig != null && bioConfig.enabled;
+
+    if (!keepBioBinding) {
+      try {
+        await _api.post('/v1/auth/sign-out', data: {'all_devices': allDevices});
+      } on ApiException {
+        // Ignore network/expiry errors on sign-out and clear local credentials.
+      }
+      await storage.clearTokens();
+      if (allDevices) {
+        await storage.clearBiometricConfig();
+        state = state.copyWith(
+          initialized: true,
+          isAuthenticated: false,
+          clearProfile: true,
+          clearBiometricBinding: true,
+          shouldPromptEnableBiometrics: false,
+        );
+        return;
+      }
+    } else {
+      // Lock the active session locally while preserving the encrypted
+      // biometric refresh token so the user can re-authenticate via OS prompt.
+      await storage.clearTokens();
     }
-    await storage.clearTokens();
+
     state = state.copyWith(
       initialized: true,
       isAuthenticated: false,
       clearProfile: true,
+      shouldPromptEnableBiometrics: false,
     );
   }
 
-  Future<void> _saveAuthSession(Map<String, dynamic> body) async {
+  Future<void> _saveAuthSession(
+    Map<String, dynamic> body, {
+    required bool evaluateBiometricPrompt,
+  }) async {
     final storage = ref.read(tokenStorageProvider);
+    final accessToken = body['access_token'].toString();
+    final refreshToken = body['refresh_token'].toString();
+    final profile = CustomerProfile.fromJson(body['user'] as Map<String, dynamic>);
+
     await storage.saveTokens(
-      accessToken: body['access_token'].toString(),
-      refreshToken: body['refresh_token'].toString(),
+      accessToken: accessToken,
+      refreshToken: refreshToken,
     );
+
+    final existingBio = await storage.readBiometricConfig();
+    if (existingBio != null && existingBio.userId != profile.id) {
+      // Never leave another account's biometric binding active.
+      await storage.clearBiometricConfig();
+      state = state.copyWith(clearBiometricBinding: true);
+    } else if (existingBio != null && existingBio.userId == profile.id) {
+      await storage.saveBiometricConfig(
+        userId: profile.id,
+        fullName: profile.fullName,
+        mobileNumber: profile.mobileNumber,
+        refreshToken: refreshToken,
+      );
+      state = state.copyWith(
+        biometricEnabled: true,
+        biometricUserId: profile.id,
+        biometricUserName: profile.fullName,
+        biometricMobileMasked: _maskMobile(profile.mobileNumber),
+      );
+    }
+
+    final caps = await _biometrics.checkCapabilities();
+    var prompt = false;
+    if (evaluateBiometricPrompt && caps.isAvailable) {
+      final boundForThisUser =
+          existingBio != null && existingBio.userId == profile.id;
+      final dismissed = await storage.isBiometricPromptDismissed(profile.id);
+      prompt = !boundForThisUser && !dismissed;
+    }
+
     _applyProfile(
-      CustomerProfile.fromJson(body['user'] as Map<String, dynamic>),
+      profile,
       initialized: true,
       isAuthenticated: true,
     );
+    state = state.copyWith(
+      biometricCapabilities: caps,
+      shouldPromptEnableBiometrics: prompt,
+    );
+  }
+
+  static String _maskMobile(String mobile) {
+    final cleaned = mobile.trim();
+    if (cleaned.length <= 4) return cleaned;
+    return '•••• ${cleaned.substring(cleaned.length - 4)}';
   }
 }
 

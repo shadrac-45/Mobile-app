@@ -6,13 +6,13 @@ import 'package:nova_bank/features/auth/auth_controller.dart';
 import 'package:nova_bank/features/auth/auth_models.dart';
 import 'package:nova_bank/features/auth/otp_verify_screen.dart';
 import 'package:nova_bank/features/auth/pin_reset_screen.dart';
-import 'package:nova_bank/features/auth/register_screen.dart';
 import 'package:nova_bank/features/auth/sign_in_screen.dart';
 import 'package:nova_bank/features/auth/splash_screen.dart';
 import 'package:nova_bank/features/auth/welcome_screen.dart';
 import 'package:nova_bank/features/history/receipt_screen.dart';
 import 'package:nova_bank/features/home/home_shell.dart';
 import 'package:nova_bank/features/home/receive_money_screen.dart';
+import 'package:nova_bank/features/onboarding/onboarding_flow_screen.dart';
 import 'package:nova_bank/features/payments/airtime_screen.dart';
 import 'package:nova_bank/features/payments/bills_screen.dart';
 import 'package:nova_bank/features/payments/transfer_screen.dart';
@@ -58,7 +58,7 @@ GoRouter createAppRouter(Ref ref) {
       ),
       GoRoute(
         path: '/register',
-        builder: (_, _) => const RegisterScreen(),
+        builder: (_, _) => const OnboardingFlowScreen(),
       ),
       GoRoute(
         path: '/otp-verify',

@@ -56,3 +56,19 @@ All conflicts and assumptions are recorded here under the **Order of Authority**
   2. **Saturation boost (`VIS-02`):** Implemented via `ui.ImageFilter.compose(outer: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma), inner: ui.ColorFilter.matrix(_saturationMatrix(sat)))` in `app/lib/core/widgets/ember_glass.dart`. Verified rendering cleanly in Flutter `3.44.8` tests and screenshot captures.
   3. **Contrast-driven glass adjustments (`VIS-03`):** Raised Level 1 light fill from `62%->34%` to `78%->62%` (dark `72%->60%`), Level 2 light fill from `72%->48%` to `84%->72%` (dark `80%->68%`), deepened Level 3 gradient to `#A33409`/`#8C2D0D`/`#6E240B` (`90–95%`), softened Level 3 top-left glare from `0.24` to `0.10`, deepened `lightInk2` to `#44403C`, added dark-mode semantic inks (`#86EFAC`, `#93C5FD`, `#FCA5A5`), and switched `TextButton`/`OutlinedButton` light foreground and bell badge background to `NovaColors.brandInk` (`#9A3412`).
   4. **Outer-only glass shadow:** Replaced `BoxShadow` on outer `DecoratedBox` with `_OuterOnlyShadowPainter` (`PathFillType.evenOdd` clipping out the glass `RRect`) so no sharp rectangular shadow box shows through translucent glass surfaces.
+
+## DEC-008: OS Biometric Authentication & Client-Side Multi-Step Onboarding
+- **Status:** Accepted / Implemented
+- **Context:** Added native biometric authentication (`local_auth 3.0.3`, no new dependencies added) and a 10-stage guided customer onboarding flow for the HCI demonstration without altering `backend/` or violating Act 843 data minimisation.
+- **Decisions:**
+  1. **Biometric auth architecture (Phase 1):**
+     - Switched Android `MainActivity` to `FlutterFragmentActivity` and added `USE_BIOMETRIC` / `USE_FINGERPRINT` permissions.
+     - Delegated all biometric checks strictly to the OS via `local_auth 3.0.3` (`biometricOnly: true`, `sensitiveTransaction: true`, `persistAcrossBackgrounding: true`). The app never stores biometric templates or raw PINs.
+     - Stored only encrypted account binding metadata (`userId`, `fullName`, `mobileNumber`, rotating `refreshToken`) in `FlutterSecureStorage`.
+     - Enabling biometrics requires a live OS biometric check first. Biometric sign-in calls the OS prompt BEFORE `/v1/auth/refresh`, checks `profile.id == config.userId` (clearing binding on mismatch), and rotates the stored refresh token.
+     - `restoreSession()` does not bypass the lock screen when biometric login is enabled. `signOut(allDevices: false)` preserves the encrypted binding for biometric re-entry while clearing active session tokens (`allDevices: true` clears the binding).
+     - `HomeScreen` presents a one-time optional enable dialog after normal sign-in; `SettingsScreen` provides a Security card with toggle, status, and disabled fallback on unsupported/unenrolled devices.
+  2. **Multi-step onboarding vs. Act 843 data minimisation (Phase 2):**
+     - Replaced `/register` with the 10-stage `OnboardingFlowScreen` (Welcome → Personal Info → Contact & Simulated OTPs → Simulated Identity/Ghana Card → Employment & Financial Profile → Security Setup → Account Preferences → Unchecked Terms & Consent → Final Review with per-section Edit → Account Creation Success).
+     - All simulated KYC items (Ghana Card / document capture / selfie capture / verification status), simulated OTP codes (`482910` email / `739204` phone), login password, security questions/answers, employment profile, and simulated account type labels remain strictly client-side with clear demonstration disclaimers.
+     - `POST /v1/auth/register` continues to receive **only** minimal required fields (`full_name`, `mobile_number`, `region`, `consent_accepted`, `pin`, `device_fingerprint`, `device_name`) and creates the server-side Everyday Account (`GH₵ 1,000.00` demo opening credit) upon OTP verification.

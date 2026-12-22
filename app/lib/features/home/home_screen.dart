@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nova_bank/core/auth/biometric_service.dart';
 import 'package:nova_bank/core/formatters/money_formatter.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/providers.dart';
@@ -27,6 +28,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   List<Map<String, dynamic>> _alerts = [];
   bool _loading = true;
   bool _hideBalance = false;
+  bool _bioPromptShown = false;
   String? _error;
 
   @override
@@ -35,6 +37,92 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     WidgetsBinding.instance.addObserver(this);
     _hideBalance = ref.read(authControllerProvider).hideBalanceOnSignin;
     _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybePromptBiometrics());
+  }
+
+  Future<void> _maybePromptBiometrics() async {
+    if (!mounted || _bioPromptShown) return;
+    final auth = ref.read(authControllerProvider);
+    if (!auth.shouldPromptEnableBiometrics || !auth.biometricAvailable) return;
+    _bioPromptShown = true;
+    final enable = await showEmberGlassDialog<bool>(
+      context: context,
+      reduceTransparency: auth.reduceTransparency,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: NovaColors.brandTint,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.fingerprint_rounded,
+                  color: NovaColors.brand,
+                  size: 30,
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'Enable Biometric Login',
+              textAlign: TextAlign.center,
+              style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Would you like to enable biometric login for faster and more secure access?',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Your device handles biometric verification. Ember Bank never stores your fingerprint or face data.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 20),
+            EmberGradientButton(
+              height: 48,
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Enable biometric login'),
+            ),
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Maybe later'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    final notifier = ref.read(authControllerProvider.notifier);
+    if (enable == true) {
+      final outcome = await notifier.enableBiometricLogin();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            outcome == BiometricAuthOutcome.authenticated
+                ? 'Biometric login enabled for your account.'
+                : outcome.userMessage,
+          ),
+        ),
+      );
+    } else {
+      await notifier.dismissBiometricPrompt();
+    }
   }
 
   @override
