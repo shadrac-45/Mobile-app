@@ -2,8 +2,8 @@
   "phase": "after",
   "summary": {
     "total_items": 203,
-    "passed": 193,
-    "failed": 10,
+    "passed": 194,
+    "failed": 9,
     "lowest": {
       "screen": "HOME",
       "theme": "light",
@@ -1797,9 +1797,9 @@
       "theme": "light",
       "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/HISTORY-light-after.png",
       "count": 23,
-      "passed": 22,
-      "failed": 1,
-      "min_ratio": 3.56,
+      "passed": 23,
+      "failed": 0,
+      "min_ratio": 5.3,
       "items": [
         {
           "label": "Search reference or name...",
@@ -1856,12 +1856,12 @@
           "label": "All",
           "kind": "text",
           "color": "#FFFFFFFF",
-          "worst_bg_hex": "#EA580C",
+          "worst_bg_hex": "#9A3412",
           "font_size": 14.0,
           "is_bold": false,
           "threshold": 4.5,
-          "ratio": 3.56,
-          "passed": false,
+          "ratio": 7.31,
+          "passed": true,
           "rect": [
             53.0,
             134.0,

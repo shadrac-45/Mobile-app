@@ -1,10 +1,10 @@
 # Contrast Measurement Report (after)
 
-Method: WCAG 2.1 contrast ratio against the **worst (lowest-contrast) pixel** inside each visible text/icon bounding box on a paired background-only PNG rendered at 390x844 (2x DPR).
+Method: WCAG 2.1 contrast ratio against the **worst (lowest-contrast) pixel** in a 2..5 px halo directly outside each visible text/icon bounding box on a screenshot rendered at 390x844 (2x DPR).
 
 - Total items measured: **203**
-- Passed: **193**
-- Failed: **10**
+- Passed: **194**
+- Failed: **9**
 - Lowest ratio: **1.33:1** on `HOME` (light) — `1` (`#FFFFFFFF` on `#FED9B9`, threshold `4.5:1`)
 
 | Screen | Theme | Items | Pass | Fail | Min Ratio |
@@ -12,7 +12,7 @@ Method: WCAG 2.1 contrast ratio against the **worst (lowest-contrast) pixel** in
 | HOME | light | 42 | 38 | 4 | 1.33:1 |
 | HOME | dark | 42 | 37 | 5 | 1.49:1 |
 | TRANSFERS | light | 18 | 18 | 0 | 10.27:1 |
-| HISTORY | light | 23 | 22 | 1 | 3.56:1 |
+| HISTORY | light | 23 | 23 | 0 | 5.3:1 |
 | PROFILE | light | 28 | 28 | 0 | 4.52:1 |
 | CHOOSE-BANK | light | 15 | 15 | 0 | 5.28:1 |
 | GALLERY | light | 7 | 7 | 0 | 5.19:1 |
@@ -34,4 +34,3 @@ Method: WCAG 2.1 contrast ratio against the **worst (lowest-contrast) pixel** in
 | HOME | dark | text | Transfers | `#FFC4BDB7` | `#87817D` | 2.07:1 | 4.5:1 |
 | HOME | dark | text | History | `#FFC4BDB7` | `#88827E` | 2.04:1 | 4.5:1 |
 | HOME | dark | text | Profile | `#FFC4BDB7` | `#504F4D` | 4.41:1 | 4.5:1 |
-| HISTORY | light | text | All | `#FFFFFFFF` | `#EA580C` | 3.56:1 | 4.5:1 |

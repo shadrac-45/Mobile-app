@@ -164,6 +164,15 @@ class NovaTheme {
                   : NovaColors.brandInk,
         ),
       ),
+      chipTheme: const ChipThemeData(
+        selectedColor: NovaColors.brandInk,
+        secondarySelectedColor: NovaColors.brandInk,
+        secondaryLabelStyle: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
+        checkmarkColor: Colors.white,
+      ),
     );
   }
 }

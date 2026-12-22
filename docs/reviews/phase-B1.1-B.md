@@ -94,14 +94,17 @@ Saved reports:
 - Before: [contrast-before.md](file:///c:/Users/HP/Desktop/HCI/docs/evidence/contrast-before.md) / [contrast-before.json](file:///c:/Users/HP/Desktop/HCI/docs/evidence/contrast-before.json)
 - After: [contrast-after.md](file:///c:/Users/HP/Desktop/HCI/docs/evidence/contrast-after.md) / [contrast-after.json](file:///c:/Users/HP/Desktop/HCI/docs/evidence/contrast-after.json)
 
-### After Summary by Screen (`193 / 203` passed)
+- **`HISTORY` selected chip fix:** Added `chipTheme` in [nova_theme.dart](file:///c:/Users/HP/Desktop/HCI/app/lib/core/theme/nova_theme.dart) (`selectedColor: NovaColors.brandInk`, `secondaryLabelStyle: Colors.white`), raising `HISTORY` (light) from `22/23` (`3.56:1`) to **`23/23` (`5.30:1` min)**!
+- **Release APK built:** `flutter build apk --release` succeeded in `483.6s` -> `app/build/app/outputs/flutter-apk/app-release.apk` (`52.02 MB`). No phone was connected (`adb devices -l` empty), so install and GPU frame-time profiling remain pending.
+
+### After Summary by Screen (`194 / 203` passed)
 
 | Screen | Theme | Items | Pass | Fail | Min Ratio |
 | --- | --- | ---: | ---: | ---: | ---: |
 | HOME | light | 42 | 38 | 4 | 1.33:1 (halo touches badge/icon) |
 | HOME | dark | 42 | 37 | 5 | 1.49:1 (halo touches badge/icon/chevron text) |
 | TRANSFERS | light | 18 | 18 | 0 | **10.27:1** |
-| HISTORY | light | 23 | 22 | 1 | 3.56:1 (`All` chip `#FFFFFF` on `#EA580C`) |
+| HISTORY | light | 23 | 23 | 0 | **5.30:1** |
 | PROFILE | light | 28 | 28 | 0 | **4.52:1** |
 | CHOOSE-BANK | light | 15 | 15 | 0 | **5.28:1** |
 | GALLERY | light | 7 | 7 | 0 | **5.19:1** |
@@ -110,8 +113,8 @@ Saved reports:
 | DIALOG | light | 4 | 4 | 0 | **6.18:1** |
 | REVIEW | light | 9 | 9 | 0 | **5.50:1** |
 
-Note on the **10** flagged items in `contrast-after.md`:
-- **1 real contrast failure remaining:** `HISTORY` (light) selected chip `"All"` (`#FFFFFF` on `#EA580C`, `3.56:1` < `4.5:1`).
+Note on the **9** remaining flagged items in `contrast-after.md`:
+- **0 real colour failures remaining** — `HISTORY` `"All"` chip now passes (`23/23`, min `5.30:1`).
 - **9 halo-sampling overlaps** (measurement artifact where the `2..5` px halo outside a tight bounding box grazed a neighbouring icon/badge/text block): `HOME` light bell icon & `"1"` badge (computed `#FFFFFF` on `#9A3412` = `7.18:1`), `HOME` light dock labels `Transfers`/`History` (`2px` below dock icons), `HOME` dark chevron beside `#FCA5A5` alert text, bell icon, and dock labels `Transfers`/`History`/`Profile`.
 
 Note on **before** report comparability: `manifest-before.json` was captured before adding `debugVisitOnstageChildren` in `evidence_capture_test.dart`, so `HOME` in `contrast-before.md` included off-screen `IndexedStack` tabs (`400` items total vs `203` onstage items in `contrast-after.md`). The standalone screens (`TRANSFERS`, `HISTORY`, `PROFILE`, `CHOOSE-BANK`, `RESULT`, `DIALOG`, `REVIEW`) are directly comparable.
@@ -150,8 +153,8 @@ All `20` PNGs captured at `390x844` (`2x` DPR = `780x1688`):
 - **Quick-action tiles blur:** To stay within the `<= 4` live-blur cap on Home (`Balance + Alert + Dock = 3`), the four quick-action tiles use `enableBlur: false` (keeping diagonal tint, rim, top highlight, noise, and outer shadow). Over light areas near the left edge, the glass effect on the tiles is subtle.
 - **Light-mode lower screen:** Below the `Recent transactions` card, the light backdrop wash fades to `#F5F5F4` with a pale sage orb, so glass on the bottom dock in light mode sits over lighter tones than in dark mode.
 - **Icon package (`DEC-007`):** `phosphor_flutter 2.1.0` fails to compile on Flutter `3.44.8` (`final class IconData`). Built-in Material Icons are used as a single consistent family until `phosphor_flutter` supports Dart `3.12`/Flutter `3.44`.
-- **`HISTORY` selected chip `"All"`:** Still renders `#FFFFFF` on `#EA580C` (`3.56:1`). Adding a `chipTheme` override to `brandInk` (`#9A3412`) will raise it to `7.18:1`.
-- **Re-build APK on phone:** Not rebuilt or installed yet because no phone was connected (`adb devices` empty).
+- **`HISTORY` selected chip `"All"`:** Resolved via `chipTheme` (`brandInk` `#9A3412` + white label, `HISTORY` now passes `23/23` with `5.30:1` minimum).
+- **Release APK built (`52.02 MB`):** `app/build/app/outputs/flutter-apk/app-release.apk` compiled cleanly; device install and GPU frame-time pass are pending a connected phone (`adb devices` empty).
 
 ## 9. Known Risks
 
