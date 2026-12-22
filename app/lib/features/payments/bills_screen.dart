@@ -4,6 +4,7 @@ import 'package:nova_bank/core/formatters/money_formatter.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/providers.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:nova_bank/core/widgets/ember_glass.dart';
 import 'package:nova_bank/features/payments/pin_confirm_sheet.dart';
 
 class BillsScreen extends ConsumerStatefulWidget {
@@ -149,11 +150,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         quote: quote,
       );
       if (result != null && mounted) {
-        await showModalBottomSheet<void>(
+        await showEmberGlassBottomSheet<void>(
           context: context,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
           builder: (_) => PaymentResultSheet(initialResult: result),
         );
         if (mounted) Navigator.pop(context);

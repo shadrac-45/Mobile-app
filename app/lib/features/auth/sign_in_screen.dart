@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/providers.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:nova_bank/core/widgets/ember_brand_widgets.dart';
+import 'package:nova_bank/core/widgets/ember_glass.dart';
 import 'package:nova_bank/features/auth/auth_controller.dart';
 import 'package:nova_bank/features/auth/auth_models.dart';
 
@@ -17,6 +19,7 @@ class SignInScreen extends ConsumerStatefulWidget {
 class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _mobileCtrl = TextEditingController();
   final _pinCtrl = TextEditingController();
+  bool _obscurePin = true;
   bool _loading = false;
   String? _error;
 
@@ -68,28 +71,48 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final current = await api.getBaseUrl();
     if (!mounted) return;
     final ctrl = TextEditingController(text: current);
-    final saved = await showDialog<String>(
+    final saved = await showEmberGlassDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Backend Server URL'),
-        content: TextField(
-          controller: ctrl,
-          keyboardType: TextInputType.url,
-          decoration: const InputDecoration(
-            hintText: 'http://10.0.2.2:8000',
-            helperText: 'Emulator: 10.0.2.2 · Phone: your PC LAN IP',
-          ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Backend Server URL',
+              style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: ctrl,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(
+                hintText: 'http://127.0.0.1:8000',
+                helperText: 'USB: 127.0.0.1:8000 · Emulator: 10.0.2.2:8000',
+              ),
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size(84, 44)),
+                  onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+                  child: const Text('Save'),
+                ),
+              ],
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
       ),
     );
     if (saved != null) {
@@ -104,156 +127,200 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final headingColor = isDark ? Colors.white : NovaColors.brandNavy;
+    final subColor = isDark ? NovaColors.darkInk2 : NovaColors.lightInk2;
+    final borderColor =
+        isDark ? NovaColors.darkLine : const Color(0xFFC4D4EC);
+    final fillColor = isDark ? const Color(0xFF131E42) : const Color(0xFFF3F7FD);
+
+    return EmberWaveAuthScaffold(
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
         actions: [
           IconButton(
             tooltip: 'Server URL',
-            icon: const Icon(Icons.dns_outlined),
+            icon: Icon(Icons.dns_outlined, color: headingColor),
             onPressed: _editServerUrl,
           ),
         ],
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: Image.asset(
-                    'assets/images/nova-bank-logo.png',
-                    width: 72,
-                    height: 72,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        color: NovaColors.brand,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: const Icon(
-                        Icons.account_balance_rounded,
-                        color: Colors.white,
-                        size: 36,
-                      ),
-                    ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 18),
+            const EmberBrandHeader(markHeight: 74, wordmarkSize: 32),
+            const SizedBox(height: 26),
+            Text(
+              'Welcome Back',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                color: headingColor,
+                letterSpacing: -0.4,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Sign in to continue',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 15, color: subColor),
+            ),
+            const SizedBox(height: 26),
+            TextField(
+              controller: _mobileCtrl,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(
+                hintText: 'Mobile number',
+                prefixIcon: Icon(Icons.person_outline_rounded, color: headingColor),
+                filled: true,
+                fillColor: fillColor,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(28),
+                  borderSide: BorderSide(color: borderColor, width: 1.2),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(28),
+                  borderSide: const BorderSide(
+                    color: NovaColors.brandElectric,
+                    width: 1.8,
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
-              Text(
-                'Welcome to Ember Bank',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _pinCtrl,
+              keyboardType: TextInputType.number,
+              obscureText: _obscurePin,
+              maxLength: 4,
+              decoration: InputDecoration(
+                hintText: '4-digit PIN',
+                counterText: '',
+                prefixIcon: Icon(Icons.lock_outline_rounded, color: headingColor),
+                suffixIcon: IconButton(
+                  tooltip: _obscurePin ? 'Show PIN' : 'Hide PIN',
+                  icon: Icon(
+                    _obscurePin
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    color: headingColor,
+                  ),
+                  onPressed: () => setState(() => _obscurePin = !_obscurePin),
+                ),
+                filled: true,
+                fillColor: fillColor,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(28),
+                  borderSide: BorderSide(color: borderColor, width: 1.2),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(28),
+                  borderSide: const BorderSide(
+                    color: NovaColors.brandElectric,
+                    width: 1.8,
+                  ),
+                ),
               ),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => context.push('/pin-reset'),
+                child: const Text(
+                  'Forgot PIN?',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+            if (_error != null) ...[
               const SizedBox(height: 6),
-              Text(
-                'Sign in with your Ghana mobile number and 4-digit PIN.',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-              ),
-              const SizedBox(height: 28),
-              TextField(
-                controller: _mobileCtrl,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Mobile number',
-                  hintText: '0245550101',
-                  prefixIcon: Icon(Icons.phone_outlined),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: NovaColors.failedBg,
+                  borderRadius: BorderRadius.circular(14),
                 ),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _pinCtrl,
-                keyboardType: TextInputType.number,
-                obscureText: true,
-                maxLength: 4,
-                decoration: const InputDecoration(
-                  labelText: '4-digit PIN',
-                  prefixIcon: Icon(Icons.lock_outline),
-                  counterText: '',
-                ),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: NovaColors.failedBg,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    _error!,
-                    style: const TextStyle(
-                      color: NovaColors.failedInk,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: _loading ? null : _submit,
-                child: _loading
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text('Sign In'),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  TextButton(
-                    onPressed: () => context.push('/pin-reset'),
-                    child: const Text('Forgot PIN?'),
-                  ),
-                  TextButton(
-                    onPressed: () => context.push('/register'),
-                    child: const Text('Create Account'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.info_outline, color: NovaColors.brand),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text(
-                          'Demo account: 0245550101 · PIN 1234',
-                          style: TextStyle(fontSize: 13),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          _mobileCtrl.text = '0245550101';
-                          _pinCtrl.text = '1234';
-                        },
-                        child: const Text('Fill'),
-                      ),
-                    ],
+                child: Text(
+                  _error!,
+                  style: const TextStyle(
+                    color: NovaColors.failedInk,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
             ],
-          ),
+            const SizedBox(height: 4),
+            EmberGradientButton(
+              onPressed: _loading ? null : _submit,
+              loading: _loading,
+              child: const Text('Sign In'),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(child: Divider(color: borderColor)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    'OR',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: subColor,
+                      letterSpacing: 1.0,
+                    ),
+                  ),
+                ),
+                Expanded(child: Divider(color: borderColor)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: () => context.push('/register'),
+              child: const Text(
+                'Create an Account',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Card(
+              color: isDark
+                  ? NovaColors.darkSurface.withValues(alpha: 0.90)
+                  : Colors.white.withValues(alpha: 0.92),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline_rounded,
+                      color: isDark
+                          ? NovaColors.brandInkDark
+                          : NovaColors.brand,
+                    ),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Text(
+                        'Demo account: 0245550101 · PIN 1234',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        _mobileCtrl.text = '0245550101';
+                        _pinCtrl.text = '1234';
+                      },
+                      child: const Text('Fill'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

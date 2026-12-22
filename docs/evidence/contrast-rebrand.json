@@ -1,0 +1,3991 @@
+{
+  "phase": "rebrand",
+  "summary": {
+    "total_items": 224,
+    "passed": 211,
+    "failed": 13,
+    "lowest": {
+      "screen": "SPLASH-stage2",
+      "theme": "light",
+      "label": "Ember Bank",
+      "kind": "text",
+      "color": "#FF0B1536",
+      "worst_bg_hex": "#041768",
+      "font_size": 14.0,
+      "is_bold": false,
+      "threshold": 4.5,
+      "ratio": 1.13,
+      "passed": false,
+      "rect": [
+        8.0,
+        413.5,
+        374.0,
+        54.0
+      ]
+    }
+  },
+  "screens": [
+    {
+      "id": "SPLASH-stage1",
+      "theme": "light",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/SPLASH-stage1-light-rebrand.png",
+      "count": 2,
+      "passed": 1,
+      "failed": 1,
+      "min_ratio": 1.16,
+      "items": [
+        {
+          "label": "Ember Bank",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#03186E",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 1.16,
+          "passed": false,
+          "rect": [
+            8.0,
+            473.2,
+            374.0,
+            54.0
+          ]
+        },
+        {
+          "label": "BANK  \u2022  SAVE  \u2022  GROW",
+          "kind": "text",
+          "color": "#EBFFFFFF",
+          "worst_bg_hex": "#55415F",
+          "font_size": 13.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 8.03,
+          "passed": true,
+          "rect": [
+            19.0,
+            533.2,
+            352.0,
+            19.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SPLASH-stage2",
+      "theme": "light",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/SPLASH-stage2-light-rebrand.png",
+      "count": 2,
+      "passed": 1,
+      "failed": 1,
+      "min_ratio": 1.13,
+      "items": [
+        {
+          "label": "Ember Bank",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#041768",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 1.13,
+          "passed": false,
+          "rect": [
+            8.0,
+            413.5,
+            374.0,
+            54.0
+          ]
+        },
+        {
+          "label": "BANK  \u2022  SAVE  \u2022  GROW",
+          "kind": "text",
+          "color": "#EBFFFFFF",
+          "worst_bg_hex": "#0345B9",
+          "font_size": 13.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 7.19,
+          "passed": true,
+          "rect": [
+            19.0,
+            473.5,
+            352.0,
+            19.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LOGIN",
+      "theme": "light",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/LOGIN-light-rebrand.png",
+      "count": 17,
+      "passed": 15,
+      "failed": 2,
+      "min_ratio": 2.31,
+      "items": [
+        {
+          "label": "Ember Bank",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#0148C3",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 2.31,
+          "passed": false,
+          "rect": [
+            38.0,
+            170.0,
+            314.0,
+            34.0
+          ]
+        },
+        {
+          "label": "BANK  \u2022  SAVE  \u2022  GROW",
+          "kind": "text",
+          "color": "#FF061666",
+          "worst_bg_hex": "#CAE2FE",
+          "font_size": 10.88,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 12.04,
+          "passed": true,
+          "rect": [
+            51.1,
+            208.0,
+            287.8,
+            16.0
+          ]
+        },
+        {
+          "label": "Welcome Back",
+          "kind": "text",
+          "color": "#FF061666",
+          "worst_bg_hex": "#CAE2FE",
+          "font_size": 28.0,
+          "is_bold": true,
+          "threshold": 3.0,
+          "ratio": 12.04,
+          "passed": true,
+          "rect": [
+            24.0,
+            250.0,
+            342.0,
+            40.0
+          ]
+        },
+        {
+          "label": "Sign in to continue",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#F7FAFF",
+          "font_size": 15.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.21,
+          "passed": true,
+          "rect": [
+            24.0,
+            294.0,
+            342.0,
+            21.0
+          ]
+        },
+        {
+          "label": "Mobile number",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#F3F7FD",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.01,
+          "passed": true,
+          "rect": [
+            76.0,
+            356.0,
+            268.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(983148)",
+          "kind": "icon",
+          "color": "#FF061666",
+          "worst_bg_hex": "#C4D4EC",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 10.63,
+          "passed": true,
+          "rect": [
+            24.0,
+            344.0,
+            48.0,
+            48.0
+          ]
+        },
+        {
+          "label": "4-digit PIN",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#F3F7FD",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.01,
+          "passed": true,
+          "rect": [
+            76.0,
+            424.0,
+            238.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(63624)",
+          "kind": "icon",
+          "color": "#FF061666",
+          "worst_bg_hex": "#C4D4EC",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 10.63,
+          "passed": true,
+          "rect": [
+            24.0,
+            412.0,
+            48.0,
+            48.0
+          ]
+        },
+        {
+          "label": "Icon(62624)",
+          "kind": "icon",
+          "color": "#FF061666",
+          "worst_bg_hex": "#F3F7FD",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 14.86,
+          "passed": true,
+          "rect": [
+            330.0,
+            424.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Forgot PIN?",
+          "kind": "text",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#F7FAFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 12.56,
+          "passed": true,
+          "rect": [
+            198.9,
+            477.0,
+            155.1,
+            20.0
+          ]
+        },
+        {
+          "label": "Sign In",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#F06B11",
+          "font_size": 16.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 3.08,
+          "passed": false,
+          "rect": [
+            138.3,
+            530.5,
+            113.4,
+            23.0
+          ]
+        },
+        {
+          "label": "OR",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#F7FAFF",
+          "font_size": 12.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 7.21,
+          "passed": true,
+          "rect": [
+            182.0,
+            587.0,
+            26.0,
+            17.0
+          ]
+        },
+        {
+          "label": "Create an Account",
+          "kind": "text",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#F7FAFF",
+          "font_size": 16.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 12.56,
+          "passed": true,
+          "rect": [
+            58.1,
+            622.5,
+            273.7,
+            23.0
+          ]
+        },
+        {
+          "label": "Icon(63509)",
+          "kind": "icon",
+          "color": "#FF0A2A9E",
+          "worst_bg_hex": "#FEFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 11.41,
+          "passed": true,
+          "rect": [
+            38.0,
+            702.5,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Demo account: 0245550101 \u00b7 PIN 1234",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FEFFFF",
+          "font_size": 13.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.84,
+          "passed": true,
+          "rect": [
+            72.0,
+            686.0,
+            199.6,
+            57.0
+          ]
+        },
+        {
+          "label": "Fill",
+          "kind": "text",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#FFFCFA",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 12.86,
+          "passed": true,
+          "rect": [
+            283.6,
+            704.5,
+            56.4,
+            20.0
+          ]
+        },
+        {
+          "label": "Icon(61396)",
+          "kind": "icon",
+          "color": "#FF061666",
+          "worst_bg_hex": "#F7FAFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 15.27,
+          "passed": true,
+          "rect": [
+            354.0,
+            16.0,
+            24.0,
+            24.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HOME",
+      "theme": "light",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/HOME-light-rebrand.png",
+      "count": 42,
+      "passed": 38,
+      "failed": 4,
+      "min_ratio": 1.26,
+      "items": [
+        {
+          "label": "\u2022\u2022\u2022\u2022 4756",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#16339A",
+          "font_size": 15.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 10.64,
+          "passed": true,
+          "rect": [
+            34.0,
+            97.5,
+            147.6,
+            21.0
+          ]
+        },
+        {
+          "label": "Icon(61311)",
+          "kind": "icon",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#134CBC",
+          "font_size": 19.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.53,
+          "passed": true,
+          "rect": [
+            322.5,
+            98.5,
+            19.0,
+            19.0
+          ]
+        },
+        {
+          "label": "Available Balance",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#1642B1",
+          "font_size": 13.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 8.58,
+          "passed": true,
+          "rect": [
+            34.0,
+            142.0,
+            225.2,
+            19.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 4,827.50",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#2757B3",
+          "font_size": 28.0,
+          "is_bold": true,
+          "threshold": 3.0,
+          "ratio": 6.77,
+          "passed": true,
+          "rect": [
+            34.0,
+            163.0,
+            274.0,
+            80.0
+          ]
+        },
+        {
+          "label": "Icon(62624)",
+          "kind": "icon",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#275AB5",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 6.53,
+          "passed": true,
+          "rect": [
+            320.0,
+            180.5,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(62846)",
+          "kind": "icon",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#E8F0FE",
+          "font_size": 19.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 11.47,
+          "passed": true,
+          "rect": [
+            41.1,
+            298.0,
+            19.0,
+            19.0
+          ]
+        },
+        {
+          "label": "Send\nMoney",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#F6F9FE",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 16.94,
+          "passed": true,
+          "rect": [
+            20.0,
+            332.0,
+            61.2,
+            28.0
+          ]
+        },
+        {
+          "label": "Icon(62837)",
+          "kind": "icon",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#E8F0FE",
+          "font_size": 19.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 11.47,
+          "passed": true,
+          "rect": [
+            139.8,
+            298.0,
+            19.0,
+            19.0
+          ]
+        },
+        {
+          "label": "Receive\nMoney",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#F6F7FC",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 16.71,
+          "passed": true,
+          "rect": [
+            111.5,
+            332.0,
+            75.5,
+            28.0
+          ]
+        },
+        {
+          "label": "Icon(62191)",
+          "kind": "icon",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#E8F0FE",
+          "font_size": 19.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 11.47,
+          "passed": true,
+          "rect": [
+            224.1,
+            298.0,
+            19.0,
+            19.0
+          ]
+        },
+        {
+          "label": "Pay\nBills",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#F7F9FD",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 16.96,
+          "passed": true,
+          "rect": [
+            203.0,
+            332.0,
+            61.2,
+            28.0
+          ]
+        },
+        {
+          "label": "Icon(983160)",
+          "kind": "icon",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#E8F0FE",
+          "font_size": 19.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 11.47,
+          "passed": true,
+          "rect": [
+            322.8,
+            298.0,
+            19.0,
+            19.0
+          ]
+        },
+        {
+          "label": "Airtime",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#F5F7FD",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 16.69,
+          "passed": true,
+          "rect": [
+            294.5,
+            332.0,
+            75.5,
+            28.0
+          ]
+        },
+        {
+          "label": "Icon(983712)",
+          "kind": "icon",
+          "color": "#FFB91C1C",
+          "worst_bg_hex": "#FAFCFE",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 6.29,
+          "passed": true,
+          "rect": [
+            30.0,
+            410.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Unfamiliar debit of GH\u20b5 320.00",
+          "kind": "text",
+          "color": "#FFB91C1C",
+          "worst_bg_hex": "#F0F5FF",
+          "font_size": 14.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 5.92,
+          "passed": true,
+          "rect": [
+            64.0,
+            402.0,
+            272.0,
+            40.0
+          ]
+        },
+        {
+          "label": "Icon(57695)",
+          "kind": "icon",
+          "color": "#DD000000",
+          "worst_bg_hex": "#B91C1C",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 3.06,
+          "passed": true,
+          "rect": [
+            336.0,
+            410.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Recent transactions",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#E8EEFB",
+          "font_size": 16.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 15.37,
+          "passed": true,
+          "rect": [
+            16.0,
+            488.0,
+            221.2,
+            24.0
+          ]
+        },
+        {
+          "label": "View all",
+          "kind": "text",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#D6E0F8",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 9.93,
+          "passed": true,
+          "rect": [
+            249.2,
+            490.0,
+            112.8,
+            20.0
+          ]
+        },
+        {
+          "label": "QuickMart Online",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            32.0,
+            545.0,
+            123.0,
+            24.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 320.00",
+          "kind": "text",
+          "color": "#FF15803D",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 15.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 5.02,
+          "passed": true,
+          "rect": [
+            171.0,
+            546.0,
+            155.0,
+            22.0
+          ]
+        },
+        {
+          "label": "Icon(63028)",
+          "kind": "icon",
+          "color": "#FF15803D",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 18.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 5.02,
+          "passed": true,
+          "rect": [
+            332.0,
+            548.0,
+            18.0,
+            18.0
+          ]
+        },
+        {
+          "label": "Meridian Payroll",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            32.0,
+            600.0,
+            92.0,
+            24.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 1,200.00",
+          "kind": "text",
+          "color": "#FF15803D",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 15.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 5.02,
+          "passed": true,
+          "rect": [
+            140.0,
+            601.0,
+            186.0,
+            22.0
+          ]
+        },
+        {
+          "label": "Icon(63028)",
+          "kind": "icon",
+          "color": "#FF15803D",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 18.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 5.02,
+          "passed": true,
+          "rect": [
+            332.0,
+            603.0,
+            18.0,
+            18.0
+          ]
+        },
+        {
+          "label": "Volta Power Co.",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            32.0,
+            655.0,
+            123.0,
+            24.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 150.00",
+          "kind": "text",
+          "color": "#FF334155",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 15.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 10.35,
+          "passed": true,
+          "rect": [
+            171.0,
+            656.0,
+            155.0,
+            22.0
+          ]
+        },
+        {
+          "label": "Icon(983339)",
+          "kind": "icon",
+          "color": "#FF334155",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 18.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 10.35,
+          "passed": true,
+          "rect": [
+            332.0,
+            658.0,
+            18.0,
+            18.0
+          ]
+        },
+        {
+          "label": "Kofi Boateng",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            32.0,
+            710.0,
+            123.0,
+            24.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 200.00",
+          "kind": "text",
+          "color": "#FFB91C1C",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 15.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 6.47,
+          "passed": true,
+          "rect": [
+            171.0,
+            711.0,
+            155.0,
+            22.0
+          ]
+        },
+        {
+          "label": "Icon(61224)",
+          "kind": "icon",
+          "color": "#FFB91C1C",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 18.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 6.47,
+          "passed": true,
+          "rect": [
+            332.0,
+            713.0,
+            18.0,
+            18.0
+          ]
+        },
+        {
+          "label": "Hello, Alex",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#DDE9FD",
+          "font_size": 22.0,
+          "is_bold": true,
+          "threshold": 3.0,
+          "ratio": 14.6,
+          "passed": true,
+          "rect": [
+            16.0,
+            14.0,
+            242.0,
+            28.0
+          ]
+        },
+        {
+          "label": "Icon(62007)",
+          "kind": "icon",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#0A2484",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 1.36,
+          "passed": false,
+          "rect": [
+            306.0,
+            16.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "1",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#D8E6FE",
+          "font_size": 11.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 1.26,
+          "passed": false,
+          "rect": [
+            322.0,
+            12.0,
+            11.5,
+            16.0
+          ]
+        },
+        {
+          "label": "Icon(63460)",
+          "kind": "icon",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#CBDEFC",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 13.1,
+          "passed": true,
+          "rect": [
+            354.0,
+            16.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(63477)",
+          "kind": "icon",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#E0ECFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 11.02,
+          "passed": true,
+          "rect": [
+            53.2,
+            778.5,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Home",
+          "kind": "text",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#E0ECFF",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 11.02,
+          "passed": true,
+          "rect": [
+            40.8,
+            804.5,
+            49.0,
+            13.0
+          ]
+        },
+        {
+          "label": "Icon(62472)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FBFCFD",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.34,
+          "passed": true,
+          "rect": [
+            139.8,
+            780.4,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Transfers",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#ADB3C2",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 3.59,
+          "passed": false,
+          "rect": [
+            112.5,
+            806.4,
+            110.2,
+            13.0
+          ]
+        },
+        {
+          "label": "Icon(61698)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FDF9F9",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.21,
+          "passed": true,
+          "rect": [
+            226.2,
+            779.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "History",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#AEB2BF",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 3.56,
+          "passed": false,
+          "rect": [
+            199.0,
+            805.0,
+            85.8,
+            13.0
+          ]
+        },
+        {
+          "label": "Icon(60981)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FDF8F4",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.15,
+          "passed": true,
+          "rect": [
+            312.8,
+            779.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Profile",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#E3D6D3",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 5.32,
+          "passed": true,
+          "rect": [
+            285.5,
+            805.0,
+            85.8,
+            13.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HOME",
+      "theme": "dark",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/HOME-dark-rebrand.png",
+      "count": 42,
+      "passed": 37,
+      "failed": 5,
+      "min_ratio": 1.64,
+      "items": [
+        {
+          "label": "\u2022\u2022\u2022\u2022 4756",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#1E2A64",
+          "font_size": 15.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 13.37,
+          "passed": true,
+          "rect": [
+            34.0,
+            97.5,
+            147.6,
+            21.0
+          ]
+        },
+        {
+          "label": "Icon(61311)",
+          "kind": "icon",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#0C3FA3",
+          "font_size": 19.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 9.31,
+          "passed": true,
+          "rect": [
+            322.5,
+            98.5,
+            19.0,
+            19.0
+          ]
+        },
+        {
+          "label": "Available Balance",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#0E3494",
+          "font_size": 13.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 10.84,
+          "passed": true,
+          "rect": [
+            34.0,
+            142.0,
+            225.2,
+            19.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 4,827.50",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#1E4898",
+          "font_size": 28.0,
+          "is_bold": true,
+          "threshold": 3.0,
+          "ratio": 8.62,
+          "passed": true,
+          "rect": [
+            34.0,
+            163.0,
+            274.0,
+            80.0
+          ]
+        },
+        {
+          "label": "Icon(62624)",
+          "kind": "icon",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#214C9E",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 8.1,
+          "passed": true,
+          "rect": [
+            320.0,
+            180.5,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(62846)",
+          "kind": "icon",
+          "color": "#FFD6E6FF",
+          "worst_bg_hex": "#102A6E",
+          "font_size": 19.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 10.53,
+          "passed": true,
+          "rect": [
+            41.1,
+            298.0,
+            19.0,
+            19.0
+          ]
+        },
+        {
+          "label": "Send\nMoney",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#333A53",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 10.73,
+          "passed": true,
+          "rect": [
+            20.0,
+            332.0,
+            61.2,
+            28.0
+          ]
+        },
+        {
+          "label": "Icon(62837)",
+          "kind": "icon",
+          "color": "#FFD6E6FF",
+          "worst_bg_hex": "#102A6E",
+          "font_size": 19.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 10.53,
+          "passed": true,
+          "rect": [
+            139.8,
+            298.0,
+            19.0,
+            19.0
+          ]
+        },
+        {
+          "label": "Receive\nMoney",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#333A52",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 10.75,
+          "passed": true,
+          "rect": [
+            111.5,
+            332.0,
+            75.5,
+            28.0
+          ]
+        },
+        {
+          "label": "Icon(62191)",
+          "kind": "icon",
+          "color": "#FFD6E6FF",
+          "worst_bg_hex": "#102A6E",
+          "font_size": 19.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 10.53,
+          "passed": true,
+          "rect": [
+            224.1,
+            298.0,
+            19.0,
+            19.0
+          ]
+        },
+        {
+          "label": "Pay\nBills",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#333950",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 10.9,
+          "passed": true,
+          "rect": [
+            203.0,
+            332.0,
+            61.2,
+            28.0
+          ]
+        },
+        {
+          "label": "Icon(983160)",
+          "kind": "icon",
+          "color": "#FFD6E6FF",
+          "worst_bg_hex": "#102A6E",
+          "font_size": 19.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 10.53,
+          "passed": true,
+          "rect": [
+            322.8,
+            298.0,
+            19.0,
+            19.0
+          ]
+        },
+        {
+          "label": "Airtime",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#333A52",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 10.75,
+          "passed": true,
+          "rect": [
+            294.5,
+            332.0,
+            75.5,
+            28.0
+          ]
+        },
+        {
+          "label": "Icon(983712)",
+          "kind": "icon",
+          "color": "#FFFCA5A5",
+          "worst_bg_hex": "#141D3C",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 8.71,
+          "passed": true,
+          "rect": [
+            30.0,
+            410.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Unfamiliar debit of GH\u20b5 320.00",
+          "kind": "text",
+          "color": "#FFFCA5A5",
+          "worst_bg_hex": "#111D49",
+          "font_size": 14.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 8.54,
+          "passed": true,
+          "rect": [
+            64.0,
+            402.0,
+            272.0,
+            40.0
+          ]
+        },
+        {
+          "label": "Icon(57695)",
+          "kind": "icon",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#FCA5A5",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 1.9,
+          "passed": false,
+          "rect": [
+            336.0,
+            410.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Recent transactions",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#070F2E",
+          "font_size": 16.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 17.97,
+          "passed": true,
+          "rect": [
+            16.0,
+            488.0,
+            221.2,
+            24.0
+          ]
+        },
+        {
+          "label": "View all",
+          "kind": "text",
+          "color": "#FF7BB4FF",
+          "worst_bg_hex": "#08164A",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 8.02,
+          "passed": true,
+          "rect": [
+            249.2,
+            490.0,
+            112.8,
+            20.0
+          ]
+        },
+        {
+          "label": "QuickMart Online",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#0E1736",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 16.8,
+          "passed": true,
+          "rect": [
+            32.0,
+            545.0,
+            123.0,
+            24.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 320.00",
+          "kind": "text",
+          "color": "#FF86EFAC",
+          "worst_bg_hex": "#0E1736",
+          "font_size": 15.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 12.52,
+          "passed": true,
+          "rect": [
+            171.0,
+            546.0,
+            155.0,
+            22.0
+          ]
+        },
+        {
+          "label": "Icon(63028)",
+          "kind": "icon",
+          "color": "#FF86EFAC",
+          "worst_bg_hex": "#0E1736",
+          "font_size": 18.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 12.52,
+          "passed": true,
+          "rect": [
+            332.0,
+            548.0,
+            18.0,
+            18.0
+          ]
+        },
+        {
+          "label": "Meridian Payroll",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#0E1736",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 16.8,
+          "passed": true,
+          "rect": [
+            32.0,
+            600.0,
+            92.0,
+            24.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 1,200.00",
+          "kind": "text",
+          "color": "#FF86EFAC",
+          "worst_bg_hex": "#0E1736",
+          "font_size": 15.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 12.52,
+          "passed": true,
+          "rect": [
+            140.0,
+            601.0,
+            186.0,
+            22.0
+          ]
+        },
+        {
+          "label": "Icon(63028)",
+          "kind": "icon",
+          "color": "#FF86EFAC",
+          "worst_bg_hex": "#0E1736",
+          "font_size": 18.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 12.52,
+          "passed": true,
+          "rect": [
+            332.0,
+            603.0,
+            18.0,
+            18.0
+          ]
+        },
+        {
+          "label": "Volta Power Co.",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#0E1736",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 16.8,
+          "passed": true,
+          "rect": [
+            32.0,
+            655.0,
+            123.0,
+            24.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 150.00",
+          "kind": "text",
+          "color": "#FFCBD5E1",
+          "worst_bg_hex": "#0E1736",
+          "font_size": 15.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 11.84,
+          "passed": true,
+          "rect": [
+            171.0,
+            656.0,
+            155.0,
+            22.0
+          ]
+        },
+        {
+          "label": "Icon(983339)",
+          "kind": "icon",
+          "color": "#FFCBD5E1",
+          "worst_bg_hex": "#0E1736",
+          "font_size": 18.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 11.84,
+          "passed": true,
+          "rect": [
+            332.0,
+            658.0,
+            18.0,
+            18.0
+          ]
+        },
+        {
+          "label": "Kofi Boateng",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#0E1736",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 16.8,
+          "passed": true,
+          "rect": [
+            32.0,
+            710.0,
+            123.0,
+            24.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 200.00",
+          "kind": "text",
+          "color": "#FFFCA5A5",
+          "worst_bg_hex": "#0E1736",
+          "font_size": 15.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 9.26,
+          "passed": true,
+          "rect": [
+            171.0,
+            711.0,
+            155.0,
+            22.0
+          ]
+        },
+        {
+          "label": "Icon(61224)",
+          "kind": "icon",
+          "color": "#FFFCA5A5",
+          "worst_bg_hex": "#0E1736",
+          "font_size": 18.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 9.26,
+          "passed": true,
+          "rect": [
+            332.0,
+            713.0,
+            18.0,
+            18.0
+          ]
+        },
+        {
+          "label": "Hello, Alex",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#061637",
+          "font_size": 22.0,
+          "is_bold": true,
+          "threshold": 3.0,
+          "ratio": 17.04,
+          "passed": true,
+          "rect": [
+            16.0,
+            14.0,
+            242.0,
+            28.0
+          ]
+        },
+        {
+          "label": "Icon(62007)",
+          "kind": "icon",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#BFC5DF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 1.64,
+          "passed": false,
+          "rect": [
+            306.0,
+            16.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "1",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#0A2484",
+          "font_size": 11.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 13.14,
+          "passed": true,
+          "rect": [
+            322.0,
+            12.0,
+            11.5,
+            16.0
+          ]
+        },
+        {
+          "label": "Icon(63460)",
+          "kind": "icon",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#052251",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 14.82,
+          "passed": true,
+          "rect": [
+            354.0,
+            16.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(63477)",
+          "kind": "icon",
+          "color": "#FF7BB4FF",
+          "worst_bg_hex": "#143067",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 5.95,
+          "passed": true,
+          "rect": [
+            53.2,
+            778.5,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Home",
+          "kind": "text",
+          "color": "#FF7BB4FF",
+          "worst_bg_hex": "#132F65",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 6.05,
+          "passed": true,
+          "rect": [
+            40.8,
+            804.5,
+            49.0,
+            13.0
+          ]
+        },
+        {
+          "label": "Icon(62472)",
+          "kind": "icon",
+          "color": "#FFA8B7D4",
+          "worst_bg_hex": "#171E3C",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 8.07,
+          "passed": true,
+          "rect": [
+            139.8,
+            780.4,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Transfers",
+          "kind": "text",
+          "color": "#FFA8B7D4",
+          "worst_bg_hex": "#707D9A",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 2.04,
+          "passed": false,
+          "rect": [
+            112.5,
+            806.4,
+            110.2,
+            13.0
+          ]
+        },
+        {
+          "label": "Icon(61698)",
+          "kind": "icon",
+          "color": "#FFA8B7D4",
+          "worst_bg_hex": "#151D3C",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 8.16,
+          "passed": true,
+          "rect": [
+            226.2,
+            779.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "History",
+          "kind": "text",
+          "color": "#FFA8B7D4",
+          "worst_bg_hex": "#717D9B",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 2.03,
+          "passed": false,
+          "rect": [
+            199.0,
+            805.0,
+            85.8,
+            13.0
+          ]
+        },
+        {
+          "label": "Icon(60981)",
+          "kind": "icon",
+          "color": "#FFA8B7D4",
+          "worst_bg_hex": "#151D3B",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 8.18,
+          "passed": true,
+          "rect": [
+            312.8,
+            779.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Profile",
+          "kind": "text",
+          "color": "#FFA8B7D4",
+          "worst_bg_hex": "#545A6F",
+          "font_size": 12.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 3.39,
+          "passed": false,
+          "rect": [
+            285.5,
+            805.0,
+            85.8,
+            13.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TRANSFERS",
+      "theme": "light",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/TRANSFERS-light-rebrand.png",
+      "count": 18,
+      "passed": 18,
+      "failed": 0,
+      "min_ratio": 7.54,
+      "items": [
+        {
+          "label": "Bank names are real. Every account and transfer in this demo is simulated.",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#E3ECF7",
+          "font_size": 13.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 14.99,
+          "passed": true,
+          "rect": [
+            30.0,
+            78.0,
+            330.0,
+            76.0
+          ]
+        },
+        {
+          "label": "Icon(983065)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            222.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Send Money",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            72.0,
+            192.0,
+            238.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Transfer to a person at any Ghanaian bank",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            72.0,
+            216.0,
+            238.0,
+            60.0
+          ]
+        },
+        {
+          "label": "Icon(57695)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            326.0,
+            222.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(983468)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            323.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Receive Money",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            72.0,
+            293.0,
+            238.0,
+            24.0
+          ]
+        },
+        {
+          "label": "View masked number, reveal, copy or share",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            72.0,
+            317.0,
+            238.0,
+            60.0
+          ]
+        },
+        {
+          "label": "Icon(57695)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            326.0,
+            323.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(62191)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            424.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Pay Bills",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            72.0,
+            394.0,
+            238.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Electricity, water, internet, and services",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            72.0,
+            418.0,
+            238.0,
+            60.0
+          ]
+        },
+        {
+          "label": "Icon(57695)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            326.0,
+            424.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(983160)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            525.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Airtime",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            72.0,
+            495.0,
+            238.0,
+            24.0
+          ]
+        },
+        {
+          "label": "MTN, Telecel, and AT (fee-free)",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            72.0,
+            519.0,
+            238.0,
+            60.0
+          ]
+        },
+        {
+          "label": "Icon(57695)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            326.0,
+            525.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Transfers",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#E5EEFD",
+          "font_size": 22.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 15.31,
+          "passed": true,
+          "rect": [
+            16.0,
+            14.0,
+            198.0,
+            28.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HISTORY",
+      "theme": "light",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/HISTORY-light-rebrand.png",
+      "count": 23,
+      "passed": 23,
+      "failed": 0,
+      "min_ratio": 4.57,
+      "items": [
+        {
+          "label": "Search reference or name...",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#F7FAFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.21,
+          "passed": true,
+          "rect": [
+            68.0,
+            75.0,
+            254.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(58727)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#C7D6EE",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 5.13,
+          "passed": true,
+          "rect": [
+            16.0,
+            63.0,
+            48.0,
+            48.0
+          ]
+        },
+        {
+          "label": "Icon(57499)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#F7FAFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.21,
+          "passed": true,
+          "rect": [
+            338.0,
+            75.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "All",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#061666",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 15.98,
+          "passed": true,
+          "rect": [
+            53.0,
+            136.0,
+            42.3,
+            20.0
+          ]
+        },
+        {
+          "label": "Transfers",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            137.3,
+            136.0,
+            126.9,
+            20.0
+          ]
+        },
+        {
+          "label": "Bills",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            306.2,
+            136.0,
+            70.5,
+            20.0
+          ]
+        },
+        {
+          "label": "QuickMart Online",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            32.0,
+            186.0,
+            167.0,
+            48.0
+          ]
+        },
+        {
+          "label": "Online payment \u00b7 NB-TXN-88412",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            234.0,
+            167.0,
+            80.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 320.00",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#DCFCE7",
+          "font_size": 11.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 6.86,
+          "passed": true,
+          "rect": [
+            235.0,
+            229.0,
+            115.0,
+            16.0
+          ]
+        },
+        {
+          "label": "SUCCESSFUL",
+          "kind": "text",
+          "color": "#FF15803D",
+          "worst_bg_hex": "#DCFCE7",
+          "font_size": 11.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 4.57,
+          "passed": true,
+          "rect": [
+            225.0,
+            251.0,
+            115.0,
+            16.0
+          ]
+        },
+        {
+          "label": "Meridian Payroll",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            32.0,
+            340.0,
+            164.0,
+            48.0
+          ]
+        },
+        {
+          "label": "Received \u00b7 NB-TXN-88390",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            388.0,
+            164.0,
+            60.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 1,200.00",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#DCFCE7",
+          "font_size": 11.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 6.86,
+          "passed": true,
+          "rect": [
+            212.0,
+            373.0,
+            138.0,
+            16.0
+          ]
+        },
+        {
+          "label": "SUCCESSFUL",
+          "kind": "text",
+          "color": "#FF15803D",
+          "worst_bg_hex": "#DCFCE7",
+          "font_size": 11.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 4.57,
+          "passed": true,
+          "rect": [
+            225.0,
+            395.0,
+            115.0,
+            16.0
+          ]
+        },
+        {
+          "label": "Volta Power Co.",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            32.0,
+            474.0,
+            187.0,
+            48.0
+          ]
+        },
+        {
+          "label": "Electricity bill \u00b7 NB-TXN-88241",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            522.0,
+            187.0,
+            60.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 150.00",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#E2E8F0",
+          "font_size": 11.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 6.12,
+          "passed": true,
+          "rect": [
+            235.0,
+            507.0,
+            115.0,
+            16.0
+          ]
+        },
+        {
+          "label": "PENDING",
+          "kind": "text",
+          "color": "#FF334155",
+          "worst_bg_hex": "#E2E8F0",
+          "font_size": 11.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 8.4,
+          "passed": true,
+          "rect": [
+            259.5,
+            529.0,
+            80.5,
+            16.0
+          ]
+        },
+        {
+          "label": "Kofi Boateng",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            32.0,
+            608.0,
+            187.0,
+            48.0
+          ]
+        },
+        {
+          "label": "Transfer \u00b7 NB-TXN-87905",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            656.0,
+            187.0,
+            40.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 200.00",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FEE2E2",
+          "font_size": 11.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 6.17,
+          "passed": true,
+          "rect": [
+            235.0,
+            631.0,
+            115.0,
+            16.0
+          ]
+        },
+        {
+          "label": "FAILED",
+          "kind": "text",
+          "color": "#FFB91C1C",
+          "worst_bg_hex": "#FEE2E2",
+          "font_size": 11.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 5.3,
+          "passed": true,
+          "rect": [
+            271.0,
+            653.0,
+            69.0,
+            16.0
+          ]
+        },
+        {
+          "label": "History",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#EDF3FD",
+          "font_size": 22.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 16.04,
+          "passed": true,
+          "rect": [
+            16.0,
+            14.0,
+            154.0,
+            28.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PROFILE",
+      "theme": "light",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/PROFILE-light-rebrand.png",
+      "count": 28,
+      "passed": 28,
+      "failed": 0,
+      "min_ratio": 5.16,
+      "items": [
+        {
+          "label": "Icon(58519)",
+          "kind": "icon",
+          "color": "#FF0A2A9E",
+          "worst_bg_hex": "#E8F0FE",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 9.97,
+          "passed": true,
+          "rect": [
+            40.0,
+            92.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Alex Mensah",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            88.0,
+            72.0,
+            262.0,
+            24.0
+          ]
+        },
+        {
+          "label": "0245550101 \u00b7 Greater Accra",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            88.0,
+            96.0,
+            262.0,
+            40.0
+          ]
+        },
+        {
+          "label": "Display & Accessibility",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#D3E2FC",
+          "font_size": 14.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 13.67,
+          "passed": true,
+          "rect": [
+            16.0,
+            160.0,
+            358.0,
+            20.0
+          ]
+        },
+        {
+          "label": "Icon(61177)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            204.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Theme",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            72.0,
+            204.0,
+            141.1,
+            24.0
+          ]
+        },
+        {
+          "label": "Light",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            229.1,
+            204.0,
+            80.8,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(57496)",
+          "kind": "icon",
+          "color": "#FF616161",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 6.19,
+          "passed": true,
+          "rect": [
+            326.0,
+            204.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(983582)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            289.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Text size",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            72.0,
+            253.0,
+            60.4,
+            96.0
+          ]
+        },
+        {
+          "label": "Default",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            148.4,
+            289.0,
+            113.1,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(57496)",
+          "kind": "icon",
+          "color": "#FF616161",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 6.19,
+          "passed": true,
+          "rect": [
+            326.0,
+            289.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(61782)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            378.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Reduce transparency",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            72.0,
+            366.0,
+            202.0,
+            48.0
+          ]
+        },
+        {
+          "label": "Icon(61932)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            443.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Reduce motion",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            72.0,
+            431.0,
+            202.0,
+            48.0
+          ]
+        },
+        {
+          "label": "Icon(62624)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            520.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Hide balance when I sign in",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            72.0,
+            496.0,
+            202.0,
+            72.0
+          ]
+        },
+        {
+          "label": "Icon(984622)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            608.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Change PIN",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            72.0,
+            608.0,
+            238.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(57695)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            326.0,
+            608.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(61396)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            32.0,
+            669.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Backend Server URL",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            72.0,
+            657.0,
+            238.0,
+            48.0
+          ]
+        },
+        {
+          "label": "Icon(57695)",
+          "kind": "icon",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            326.0,
+            669.0,
+            24.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Icon(63627)",
+          "kind": "icon",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#F0F4FC",
+          "font_size": 24.0,
+          "is_bold": false,
+          "threshold": 3.0,
+          "ratio": 11.92,
+          "passed": true,
+          "rect": [
+            118.0,
+            748.0,
+            18.0,
+            18.0
+          ]
+        },
+        {
+          "label": "Sign Out",
+          "kind": "text",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#F5EDEA",
+          "font_size": 15.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 11.38,
+          "passed": true,
+          "rect": [
+            144.0,
+            749.5,
+            120.0,
+            15.0
+          ]
+        },
+        {
+          "label": "Sign out from all devices",
+          "kind": "text",
+          "color": "#FFB91C1C",
+          "worst_bg_hex": "#F6E2D5",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 5.16,
+          "passed": true,
+          "rect": [
+            28.0,
+            799.0,
+            334.0,
+            40.0
+          ]
+        },
+        {
+          "label": "Profile",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#EDF3FD",
+          "font_size": 22.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 16.04,
+          "passed": true,
+          "rect": [
+            16.0,
+            14.0,
+            154.0,
+            28.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CHOOSE-BANK",
+      "theme": "light",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/CHOOSE-BANK-light-rebrand.png",
+      "count": 15,
+      "passed": 15,
+      "failed": 0,
+      "min_ratio": 7.21,
+      "items": [
+        {
+          "label": "Bank names are real. Every account in this demo is simulated.",
+          "kind": "text",
+          "color": "#FF334155",
+          "worst_bg_hex": "#E3ECF7",
+          "font_size": 13.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 8.68,
+          "passed": true,
+          "rect": [
+            28.0,
+            80.0,
+            334.0,
+            57.0
+          ]
+        },
+        {
+          "label": "Search banks",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#F7FAFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.21,
+          "passed": true,
+          "rect": [
+            38.0,
+            180.0,
+            198.0,
+            16.0
+          ]
+        },
+        {
+          "label": "Name, official name, or abbreviation (e.g. GCB)",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#F7FAFF",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.21,
+          "passed": true,
+          "rect": [
+            38.0,
+            176.0,
+            314.0,
+            24.0
+          ]
+        },
+        {
+          "label": "Absa Bank Ghana",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#CBE0FC",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 13.29,
+          "passed": true,
+          "rect": [
+            24.0,
+            241.5,
+            243.8,
+            23.0
+          ]
+        },
+        {
+          "label": "Access Bank Ghana",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#D6E6FC",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 14.12,
+          "passed": true,
+          "rect": [
+            24.0,
+            294.5,
+            276.2,
+            23.0
+          ]
+        },
+        {
+          "label": "Agricultural Development Bank",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#D9E2F8",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 13.78,
+          "passed": true,
+          "rect": [
+            24.0,
+            347.0,
+            342.0,
+            46.0
+          ]
+        },
+        {
+          "label": "Bank of Africa Ghana",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#D4DEF7",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 13.27,
+          "passed": true,
+          "rect": [
+            24.0,
+            422.5,
+            325.0,
+            23.0
+          ]
+        },
+        {
+          "label": "CalBank",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#EBF2FD",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 15.88,
+          "passed": true,
+          "rect": [
+            24.0,
+            475.5,
+            113.8,
+            23.0
+          ]
+        },
+        {
+          "label": "Consolidated Bank Ghana",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#DEE5F9",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 14.2,
+          "passed": true,
+          "rect": [
+            24.0,
+            528.0,
+            342.0,
+            46.0
+          ]
+        },
+        {
+          "label": "Ecobank Ghana",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#D9E9FC",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 14.48,
+          "passed": true,
+          "rect": [
+            24.0,
+            603.5,
+            211.2,
+            23.0
+          ]
+        },
+        {
+          "label": "Fidelity Bank Ghana",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#DCEAFC",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 14.66,
+          "passed": true,
+          "rect": [
+            24.0,
+            656.5,
+            308.8,
+            23.0
+          ]
+        },
+        {
+          "label": "First Atlantic Bank",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#F4EAE4",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 15.1,
+          "passed": true,
+          "rect": [
+            24.0,
+            709.5,
+            308.8,
+            23.0
+          ]
+        },
+        {
+          "label": "First Bank Ghana",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#F5EBE5",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 15.23,
+          "passed": true,
+          "rect": [
+            24.0,
+            762.5,
+            260.0,
+            23.0
+          ]
+        },
+        {
+          "label": "First National Bank Ghana",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#F6E4D8",
+          "font_size": 16.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 14.48,
+          "passed": true,
+          "rect": [
+            24.0,
+            815.0,
+            342.0,
+            46.0
+          ]
+        },
+        {
+          "label": "Choose bank",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#DDE9FD",
+          "font_size": 22.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 14.6,
+          "passed": true,
+          "rect": [
+            16.0,
+            14.0,
+            242.0,
+            28.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GALLERY",
+      "theme": "light",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/GALLERY-light-rebrand.png",
+      "count": 7,
+      "passed": 7,
+      "failed": 0,
+      "min_ratio": 5.89,
+      "items": [
+        {
+          "label": "Glass Level 1",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#EBF1F7",
+          "font_size": 18.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 15.71,
+          "passed": true,
+          "rect": [
+            38.0,
+            94.0,
+            237.2,
+            26.0
+          ]
+        },
+        {
+          "label": "Quick tiles, alert panel, info panels \u00b7 Blur 24 \u00b7 Sat 170%",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#E5EEF7",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 6.43,
+          "passed": true,
+          "rect": [
+            38.0,
+            126.0,
+            314.0,
+            60.0
+          ]
+        },
+        {
+          "label": "Glass Level 2",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#EEF3F7",
+          "font_size": 18.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 16.0,
+          "passed": true,
+          "rect": [
+            38.0,
+            240.0,
+            237.2,
+            26.0
+          ]
+        },
+        {
+          "label": "Bottom dock, dialogs, bottom sheets \u00b7 Blur 32 \u00b7 Sat 180%",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#EEF1F7",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 6.66,
+          "passed": true,
+          "rect": [
+            38.0,
+            272.0,
+            314.0,
+            60.0
+          ]
+        },
+        {
+          "label": "Glass Level 3",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#1C4AB5",
+          "font_size": 18.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 7.79,
+          "passed": true,
+          "rect": [
+            40.0,
+            388.0,
+            237.2,
+            26.0
+          ]
+        },
+        {
+          "label": "Balance card, PIN total box \u00b7 Blur 30 \u00b7 Sat 170%",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#3C63AB",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 5.89,
+          "passed": true,
+          "rect": [
+            40.0,
+            420.0,
+            310.0,
+            60.0
+          ]
+        },
+        {
+          "label": "Glass Component Gallery",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#CBDEFC",
+          "font_size": 22.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 13.1,
+          "passed": true,
+          "rect": [
+            16.0,
+            14.0,
+            358.0,
+            28.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GALLERY",
+      "theme": "dark",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/GALLERY-dark-rebrand.png",
+      "count": 7,
+      "passed": 7,
+      "failed": 0,
+      "min_ratio": 7.53,
+      "items": [
+        {
+          "label": "Glass Level 1",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#111F46",
+          "font_size": 18.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 15.34,
+          "passed": true,
+          "rect": [
+            38.0,
+            94.0,
+            237.2,
+            26.0
+          ]
+        },
+        {
+          "label": "Quick tiles, alert panel, info panels \u00b7 Blur 24 \u00b7 Sat 170%",
+          "kind": "text",
+          "color": "#FFA8B7D4",
+          "worst_bg_hex": "#12234F",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.53,
+          "passed": true,
+          "rect": [
+            38.0,
+            126.0,
+            314.0,
+            60.0
+          ]
+        },
+        {
+          "label": "Glass Level 2",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#142043",
+          "font_size": 18.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 15.24,
+          "passed": true,
+          "rect": [
+            38.0,
+            240.0,
+            237.2,
+            26.0
+          ]
+        },
+        {
+          "label": "Bottom dock, dialogs, bottom sheets \u00b7 Blur 32 \u00b7 Sat 180%",
+          "kind": "text",
+          "color": "#FFA8B7D4",
+          "worst_bg_hex": "#152043",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.87,
+          "passed": true,
+          "rect": [
+            38.0,
+            272.0,
+            314.0,
+            60.0
+          ]
+        },
+        {
+          "label": "Glass Level 3",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#0D3697",
+          "font_size": 18.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 10.54,
+          "passed": true,
+          "rect": [
+            40.0,
+            388.0,
+            237.2,
+            26.0
+          ]
+        },
+        {
+          "label": "Balance card, PIN total box \u00b7 Blur 30 \u00b7 Sat 170%",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#305296",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.57,
+          "passed": true,
+          "rect": [
+            40.0,
+            420.0,
+            310.0,
+            60.0
+          ]
+        },
+        {
+          "label": "Glass Component Gallery",
+          "kind": "text",
+          "color": "#FFF8FAFC",
+          "worst_bg_hex": "#052252",
+          "font_size": 22.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 14.79,
+          "passed": true,
+          "rect": [
+            16.0,
+            14.0,
+            358.0,
+            28.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RESULT",
+      "theme": "light",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/RESULT-light-rebrand.png",
+      "count": 8,
+      "passed": 8,
+      "failed": 0,
+      "min_ratio": 4.57,
+      "items": [
+        {
+          "label": "SUCCESSFUL",
+          "kind": "text",
+          "color": "#FF15803D",
+          "worst_bg_hex": "#DCFCE7",
+          "font_size": 11.0,
+          "is_bold": true,
+          "threshold": 4.5,
+          "ratio": 4.57,
+          "passed": true,
+          "rect": [
+            138.8,
+            448.0,
+            112.5,
+            16.0
+          ]
+        },
+        {
+          "label": "Transfer Successful",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#EDF1F7",
+          "font_size": 22.0,
+          "is_bold": true,
+          "threshold": 3.0,
+          "ratio": 15.77,
+          "passed": true,
+          "rect": [
+            24.0,
+            478.0,
+            342.0,
+            56.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 201.00",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#F0F2F7",
+          "font_size": 28.0,
+          "is_bold": true,
+          "threshold": 3.0,
+          "ratio": 15.96,
+          "passed": true,
+          "rect": [
+            24.0,
+            538.0,
+            342.0,
+            36.0
+          ]
+        },
+        {
+          "label": "Reference: NB-TXN-90001",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#F1F3F7",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 6.79,
+          "passed": true,
+          "rect": [
+            24.0,
+            580.0,
+            342.0,
+            20.0
+          ]
+        },
+        {
+          "label": "Your transfer is complete.",
+          "kind": "text",
+          "color": "#FF15803D",
+          "worst_bg_hex": "#DCFCE7",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 4.57,
+          "passed": true,
+          "rect": [
+            36.0,
+            626.0,
+            318.0,
+            40.0
+          ]
+        },
+        {
+          "label": "Money deducted",
+          "kind": "text",
+          "color": "#FF465475",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 7.54,
+          "passed": true,
+          "rect": [
+            38.0,
+            708.0,
+            199.5,
+            20.0
+          ]
+        },
+        {
+          "label": "Yes",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            309.2,
+            708.0,
+            42.8,
+            20.0
+          ]
+        },
+        {
+          "label": "Done",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#0A2A9E",
+          "font_size": 15.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 11.43,
+          "passed": true,
+          "rect": [
+            165.0,
+            787.5,
+            60.0,
+            15.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DIALOG",
+      "theme": "light",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/DIALOG-light-rebrand.png",
+      "count": 4,
+      "passed": 4,
+      "failed": 0,
+      "min_ratio": 6.47,
+      "items": [
+        {
+          "label": "Cancel Transfer?",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#F0F2F7",
+          "font_size": 20.0,
+          "is_bold": true,
+          "threshold": 3.0,
+          "ratio": 15.96,
+          "passed": true,
+          "rect": [
+            48.0,
+            297.0,
+            294.0,
+            58.0
+          ]
+        },
+        {
+          "label": "If you cancel now, this transfer draft will be discarded.",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#EDF1F8",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 15.78,
+          "passed": true,
+          "rect": [
+            48.0,
+            365.0,
+            294.0,
+            60.0
+          ]
+        },
+        {
+          "label": "Keep going",
+          "kind": "text",
+          "color": "#FF0A2484",
+          "worst_bg_hex": "#ECF0F7",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 11.49,
+          "passed": true,
+          "rect": [
+            189.0,
+            457.0,
+            141.0,
+            20.0
+          ]
+        },
+        {
+          "label": "Cancel",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#B91C1C",
+          "font_size": 15.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 6.47,
+          "passed": true,
+          "rect": [
+            228.0,
+            515.5,
+            90.0,
+            15.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "REVIEW",
+      "theme": "light",
+      "screenshot": "C:\\Users\\HP\\Desktop\\HCI/docs/screenshots/REVIEW-light-rebrand.png",
+      "count": 9,
+      "passed": 9,
+      "failed": 0,
+      "min_ratio": 5.72,
+      "items": [
+        {
+          "label": "Confirm Transfer with PIN",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#C4D9FC",
+          "font_size": 22.0,
+          "is_bold": true,
+          "threshold": 3.0,
+          "ratio": 12.49,
+          "passed": true,
+          "rect": [
+            20.0,
+            60.0,
+            350.0,
+            93.0
+          ]
+        },
+        {
+          "label": "Paying Kofi Boateng",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#1B3594",
+          "font_size": 15.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 10.59,
+          "passed": true,
+          "rect": [
+            36.0,
+            189.0,
+            107.5,
+            21.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 201.00",
+          "kind": "text",
+          "color": "#FFFFFFFF",
+          "worst_bg_hex": "#3A65B0",
+          "font_size": 20.0,
+          "is_bold": true,
+          "threshold": 3.0,
+          "ratio": 5.72,
+          "passed": true,
+          "rect": [
+            151.5,
+            185.0,
+            202.5,
+            29.0
+          ]
+        },
+        {
+          "label": "Amount",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            36.0,
+            258.0,
+            85.5,
+            20.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 200.00",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            211.5,
+            258.0,
+            142.5,
+            20.0
+          ]
+        },
+        {
+          "label": "Fee",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            36.0,
+            286.0,
+            42.8,
+            20.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 1.00",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            240.0,
+            286.0,
+            114.0,
+            20.0
+          ]
+        },
+        {
+          "label": "Total",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            36.0,
+            322.0,
+            71.2,
+            20.0
+          ]
+        },
+        {
+          "label": "GH\u20b5 201.00",
+          "kind": "text",
+          "color": "#FF0B1536",
+          "worst_bg_hex": "#FFFFFF",
+          "font_size": 14.0,
+          "is_bold": false,
+          "threshold": 4.5,
+          "ratio": 17.88,
+          "passed": true,
+          "rect": [
+            211.5,
+            322.0,
+            142.5,
+            20.0
+          ]
+        }
+      ]
+    }
+  ]
+}

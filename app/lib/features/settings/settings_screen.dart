@@ -292,7 +292,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           OutlinedButton.icon(
             onPressed: () async {
               await ref.read(authControllerProvider.notifier).signOut();
-              if (context.mounted) context.go('/welcome');
+              if (context.mounted) context.go('/sign-in');
             },
             icon: const Icon(Icons.logout_rounded),
             label: const Text('Sign Out'),
@@ -303,7 +303,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               await ref
                   .read(authControllerProvider.notifier)
                   .signOut(allDevices: true);
-              if (context.mounted) context.go('/welcome');
+              if (context.mounted) context.go('/sign-in');
             },
             child: const Text(
               'Sign out from all devices',

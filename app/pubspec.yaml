@@ -29,5 +29,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/nova-bank-logo.png
+    - assets/images/ember-app-icon.png
+    - assets/images/ember-logo-mark.png
+    - assets/images/ember-mark-on-dark.png
+    - assets/images/ember-logo-lockup.png
     - assets/images/glass-noise.png

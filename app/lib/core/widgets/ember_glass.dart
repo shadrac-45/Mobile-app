@@ -109,26 +109,53 @@ class EmberGlassSurface extends StatelessWidget {
               gradient: EmberGlassTokens.tintGradient(level, isDark: isDark),
             ),
             child: level == GlassLevel.level3
-                ? Align(
-                    alignment: Alignment.topLeft,
-                    child: IgnorePointer(
-                      child: Container(
-                        width: EmberGlassTokens.level3GlareRadius * 1.4,
-                        height: EmberGlassTokens.level3GlareRadius * 1.1,
-                        decoration: BoxDecoration(
-                          gradient: RadialGradient(
-                            center: Alignment.topLeft,
-                            radius: 1.0,
-                            colors: [
-                              Colors.white.withValues(
-                                alpha: EmberGlassTokens.level3GlareAlpha,
+                ? Stack(
+                    children: [
+                      // Soft top-left specular glare
+                      Align(
+                        alignment: Alignment.topLeft,
+                        child: IgnorePointer(
+                          child: Container(
+                            width: EmberGlassTokens.level3GlareRadius * 1.4,
+                            height: EmberGlassTokens.level3GlareRadius * 1.1,
+                            decoration: BoxDecoration(
+                              gradient: RadialGradient(
+                                center: Alignment.topLeft,
+                                radius: 1.0,
+                                colors: [
+                                  Colors.white.withValues(
+                                    alpha: EmberGlassTokens.level3GlareAlpha,
+                                  ),
+                                  Colors.white.withValues(alpha: 0.0),
+                                ],
                               ),
-                              Colors.white.withValues(alpha: 0.0),
-                            ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      // Subtle bottom-right ember glow echoing the official icon badge
+                      Align(
+                        alignment: Alignment.bottomRight,
+                        child: IgnorePointer(
+                          child: Container(
+                            width: 150,
+                            height: 110,
+                            decoration: BoxDecoration(
+                              gradient: RadialGradient(
+                                center: Alignment.bottomRight,
+                                radius: 1.0,
+                                colors: [
+                                  EmberGlassTokens.level3EmberWhisper
+                                      .withValues(alpha: 0.22),
+                                  EmberGlassTokens.level3EmberWhisper
+                                      .withValues(alpha: 0.0),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   )
                 : null,
           ),

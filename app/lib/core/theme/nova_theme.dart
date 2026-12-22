@@ -1,35 +1,53 @@
 import 'package:flutter/material.dart';
 
+/// Official Ember Bank colour system derived directly from the supplied logo
+/// (Deep Royal Navy #02064F–#061666, Royal Banking Blue #0A2A9E,
+/// Electric Cobalt #0162E4, Ember Flame Orange #E8590C–#FF7A00).
 class NovaColors {
   const NovaColors._();
 
-  static const Color brand = Color(0xFFC2410C);
-  static const Color accent = Color(0xFFEA580C);
-  static const Color brandTint = Color(0xFFFFEDD5);
-  static const Color brandInk = Color(0xFF9A3412);
-  static const Color welcomeSage = Color(0xFFDBE3DC);
-  static const Color pendingSlate = Color(0xFF1D4ED8);
+  // Primary Brand — Royal Banking Blue (trust, authority, security)
+  static const Color brand = Color(0xFF0A2A9E);
+  static const Color brandNavy = Color(0xFF061666);
+  static const Color brandDeepest = Color(0xFF02064F);
+  static const Color brandElectric = Color(0xFF0162E4);
+  static const Color brandTint = Color(0xFFE8F0FE);
+  static const Color brandInk = Color(0xFF0A2484);
+  static const Color brandInkDark = Color(0xFF7BB4FF);
 
-  static const Color lightBg = Color(0xFFF5F5F4);
+  // Secondary Brand Accent — Ember Flame Orange (energy, primary CTAs)
+  static const Color accent = Color(0xFFE8590C);
+  static const Color emberBright = Color(0xFFFF7A00);
+  static const Color emberDeep = Color(0xFFD9480F);
+  static const Color emberTint = Color(0xFFFFF3E6);
+  static const Color welcomeSage = Color(0xFFF4F7FC);
+
+  // Semantic status colours (distinct from brand orange/blue)
+  static const Color pendingSlate = Color(0xFF334155);
+
+  // Cool neutral light surfaces
+  static const Color lightBg = Color(0xFFF4F7FC);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurface2 = Color(0xFFEFEDEB);
-  static const Color lightInk = Color(0xFF1C1917);
-  static const Color lightInk2 = Color(0xFF44403C);
-  static const Color lightLine = Color(0xFFE7E5E4);
+  static const Color lightSurface2 = Color(0xFFEEF3FA);
+  static const Color lightInk = Color(0xFF0B1536);
+  static const Color lightInk2 = Color(0xFF465475);
+  static const Color lightLine = Color(0xFFD8E2F0);
 
-  static const Color darkBg = Color(0xFF12100E);
-  static const Color darkSurface = Color(0xFF1C1917);
-  static const Color darkSurface2 = Color(0xFF292524);
-  static const Color darkInk = Color(0xFFFAFAF9);
-  static const Color darkInk2 = Color(0xFFC4BDB7);
-  static const Color darkLine = Color(0xFF2F2A27);
+  // Midnight-navy dark surfaces
+  static const Color darkBg = Color(0xFF070D24);
+  static const Color darkSurface = Color(0xFF0E1736);
+  static const Color darkSurface2 = Color(0xFF17234B);
+  static const Color darkInk = Color(0xFFF8FAFC);
+  static const Color darkInk2 = Color(0xFFA8B7D4);
+  static const Color darkLine = Color(0xFF22315E);
 
-  static const Color successInk = Color(0xFF166534);
+  // Semantic status foreground/background tokens
+  static const Color successInk = Color(0xFF15803D);
   static const Color successInkDark = Color(0xFF86EFAC);
   static const Color successBg = Color(0xFFDCFCE7);
-  static const Color pendingInk = Color(0xFF1D4ED8);
-  static const Color pendingInkDark = Color(0xFF93C5FD);
-  static const Color pendingBg = Color(0xFFDBEAFE);
+  static const Color pendingInk = Color(0xFF334155);
+  static const Color pendingInkDark = Color(0xFFCBD5E1);
+  static const Color pendingBg = Color(0xFFE2E8F0);
   static const Color failedInk = Color(0xFFB91C1C);
   static const Color failedInkDark = Color(0xFFFCA5A5);
   static const Color failedBg = Color(0xFFFEE2E2);
@@ -48,6 +66,8 @@ class NovaTheme {
       onPrimaryContainer: NovaColors.brandInk,
       secondary: NovaColors.accent,
       onSecondary: Colors.white,
+      secondaryContainer: NovaColors.emberTint,
+      onSecondaryContainer: Color(0xFF7C2D12),
       surface: NovaColors.lightSurface,
       onSurface: NovaColors.lightInk,
       onSurfaceVariant: NovaColors.lightInk2,
@@ -57,44 +77,47 @@ class NovaTheme {
     );
     return _buildTheme(
       scheme: scheme,
-      scaffoldBg: NovaColors.lightBg,
       cardColor: NovaColors.lightSurface,
       borderColor: NovaColors.lightLine,
-      fillColor: NovaColors.lightSurface2,
+      fillColor: const Color(0xFFF7FAFF),
+      focusColor: NovaColors.brandElectric,
     );
   }
 
   static ThemeData dark() {
     const scheme = ColorScheme.dark(
-      primary: NovaColors.accent,
+      primary: NovaColors.brandElectric,
       onPrimary: Colors.white,
-      primaryContainer: Color(0xFF431407),
-      onPrimaryContainer: Color(0xFFFDBA74),
-      secondary: NovaColors.brand,
-      onSecondary: Colors.white,
+      primaryContainer: Color(0xFF102A6E),
+      onPrimaryContainer: Color(0xFFD6E6FF),
+      secondary: NovaColors.emberBright,
+      onSecondary: Color(0xFF1A0900),
+      secondaryContainer: Color(0xFF4A2008),
+      onSecondaryContainer: Color(0xFFFFD8A8),
       surface: NovaColors.darkSurface,
       onSurface: NovaColors.darkInk,
       onSurfaceVariant: NovaColors.darkInk2,
       outline: NovaColors.darkLine,
-      error: Color(0xFFFCA5A5),
+      error: NovaColors.failedInkDark,
       onError: Color(0xFF450A0A),
     );
     return _buildTheme(
       scheme: scheme,
-      scaffoldBg: NovaColors.darkBg,
       cardColor: NovaColors.darkSurface,
       borderColor: NovaColors.darkLine,
-      fillColor: NovaColors.darkSurface2,
+      fillColor: const Color(0xFF131E42),
+      focusColor: NovaColors.brandInkDark,
     );
   }
 
   static ThemeData _buildTheme({
     required ColorScheme scheme,
-    required Color scaffoldBg,
     required Color cardColor,
     required Color borderColor,
     required Color fillColor,
+    required Color focusColor,
   }) {
+    final isDark = scheme.brightness == Brightness.dark;
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
@@ -120,18 +143,20 @@ class NovaTheme {
         filled: true,
         fillColor: fillColor,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: borderColor),
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: scheme.primary, width: 1.8),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(
+            color: isDark ? NovaColors.darkLine : const Color(0xFFC7D6EE),
+          ),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: focusColor, width: 1.8),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -139,39 +164,122 @@ class NovaTheme {
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(50),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
           ),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor:
-              scheme.brightness == Brightness.dark ? scheme.onSurface : NovaColors.brandInk,
+          foregroundColor: isDark ? NovaColors.brandInkDark : NovaColors.brandInk,
           minimumSize: const Size.fromHeight(48),
-          side: BorderSide(color: borderColor),
+          side: BorderSide(
+            color: isDark
+                ? NovaColors.brandInkDark.withValues(alpha: 0.45)
+                : const Color(0xFFB7C9E6),
+          ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
           ),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor:
-              scheme.brightness == Brightness.dark
-                  ? const Color(0xFFFB923C)
-                  : NovaColors.brandInk,
+          foregroundColor: isDark ? NovaColors.brandInkDark : NovaColors.brandInk,
         ),
       ),
-      chipTheme: const ChipThemeData(
-        selectedColor: NovaColors.brandInk,
-        secondarySelectedColor: NovaColors.brandInk,
-        secondaryLabelStyle: TextStyle(
+      chipTheme: ChipThemeData(
+        selectedColor: isDark ? NovaColors.brandElectric : NovaColors.brandNavy,
+        secondarySelectedColor:
+            isDark ? NovaColors.brandElectric : NovaColors.brandNavy,
+        secondaryLabelStyle: const TextStyle(
           color: Colors.white,
           fontWeight: FontWeight.w600,
         ),
         checkmarkColor: Colors.white,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: isDark ? NovaColors.brandInkDark : NovaColors.brand,
+      ),
+    );
+  }
+}
+
+/// Pill-shaped Ember Flame Orange gradient button matching the official
+/// Ember Bank login animation reference (`#FF8C1A -> #E04F00`).
+class EmberGradientButton extends StatelessWidget {
+  const EmberGradientButton({
+    super.key,
+    required this.onPressed,
+    required this.child,
+    this.loading = false,
+    this.height = 54,
+  });
+
+  final VoidCallback? onPressed;
+  final Widget child;
+  final bool loading;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null && !loading;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(height / 2),
+        gradient: enabled
+            ? const LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  Color(0xFFF26400),
+                  Color(0xFFD9480F),
+                  Color(0xFFC23B06),
+                ],
+              )
+            : null,
+        color: enabled ? null : Theme.of(context).colorScheme.outline,
+        boxShadow: enabled
+            ? [
+                BoxShadow(
+                  color: const Color(0xFFD9480F).withValues(alpha: 0.24),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(height / 2),
+          onTap: enabled ? onPressed : null,
+          child: SizedBox(
+            height: height,
+            width: double.infinity,
+            child: Center(
+              child: loading
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
+                    )
+                  : DefaultTextStyle.merge(
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.2,
+                      ),
+                      child: child,
+                    ),
+            ),
+          ),
+        ),
       ),
     );
   }

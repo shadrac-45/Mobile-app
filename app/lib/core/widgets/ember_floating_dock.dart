@@ -75,8 +75,8 @@ class EmberFloatingDock extends StatelessWidget {
         : EmberGlassTokens.dockActiveInkLight;
     final inactiveInk = isDark ? NovaColors.darkInk2 : NovaColors.lightInk2;
     final pillColor = isDark
-        ? NovaColors.accent.withValues(alpha: 0.22)
-        : NovaColors.brandTint.withValues(alpha: 0.92);
+        ? NovaColors.brandElectric.withValues(alpha: 0.26)
+        : const Color(0xFFE0ECFF);
 
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final alignX = -1.0 + (selectedIndex * (2.0 / (_items.length - 1)));

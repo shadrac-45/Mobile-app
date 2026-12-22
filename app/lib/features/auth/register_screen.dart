@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:nova_bank/core/widgets/ember_brand_widgets.dart';
 import 'package:nova_bank/features/auth/auth_controller.dart';
 import 'package:nova_bank/features/auth/auth_models.dart';
 
@@ -84,17 +85,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return EmberWaveAuthScaffold(
       appBar: AppBar(title: const Text('Create Account')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Open a demo Everyday Account with GH₵ 1,000.00 welcome balance after OTP verification.',
-              ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const EmberBrandHeader(markHeight: 52, wordmarkSize: 22),
+            const SizedBox(height: 18),
+            const Text(
+              'Open a demo Everyday Account with GH₵ 1,000.00 welcome balance after OTP verification.',
+            ),
               const SizedBox(height: 18),
               TextField(
                 controller: _nameCtrl,
@@ -165,22 +167,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 18),
-              FilledButton(
-                onPressed: _loading ? null : _submit,
-                child: _loading
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text('Continue to OTP Verification'),
-              ),
-            ],
-          ),
+            const SizedBox(height: 18),
+            EmberGradientButton(
+              onPressed: _loading ? null : _submit,
+              loading: _loading,
+              child: const Text('Continue to OTP Verification'),
+            ),
+          ],
         ),
       ),
     );

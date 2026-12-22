@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nova_bank/core/config/app_config.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:nova_bank/core/widgets/ember_brand_widgets.dart';
 import 'package:nova_bank/features/auth/auth_controller.dart';
 import 'package:nova_bank/features/auth/auth_models.dart';
 
@@ -70,17 +71,18 @@ class _PinResetRequestScreenState extends ConsumerState<PinResetRequestScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return EmberWaveAuthScaffold(
       appBar: AppBar(title: const Text('Reset PIN')),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Enter your registered mobile number to request a PIN reset code.',
-              ),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const EmberBrandHeader(markHeight: 52, wordmarkSize: 22),
+            const SizedBox(height: 20),
+            const Text(
+              'Enter your registered mobile number to request a PIN reset code.',
+            ),
               const SizedBox(height: 18),
               TextField(
                 controller: _mobileCtrl,
@@ -118,22 +120,13 @@ class _PinResetRequestScreenState extends ConsumerState<PinResetRequestScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: _loading ? null : _submit,
-                child: _loading
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text('Send Reset Code'),
-              ),
-            ],
-          ),
+            const SizedBox(height: 20),
+            EmberGradientButton(
+              onPressed: _loading ? null : _submit,
+              loading: _loading,
+              child: const Text('Send Reset Code'),
+            ),
+          ],
         ),
       ),
     );
@@ -189,35 +182,36 @@ class _PinResetConfirmScreenState extends ConsumerState<PinResetConfirmScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return EmberWaveAuthScaffold(
       appBar: AppBar(title: const Text('Set New PIN')),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: _pinCtrl,
-                keyboardType: TextInputType.number,
-                obscureText: true,
-                maxLength: 4,
-                decoration: const InputDecoration(
-                  labelText: 'New 4-digit PIN',
-                  counterText: '',
-                ),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const EmberBrandHeader(markHeight: 52, wordmarkSize: 22),
+            const SizedBox(height: 20),
+            TextField(
+              controller: _pinCtrl,
+              keyboardType: TextInputType.number,
+              obscureText: true,
+              maxLength: 4,
+              decoration: const InputDecoration(
+                labelText: 'New 4-digit PIN',
+                counterText: '',
               ),
-              if (_error != null) ...[
-                const SizedBox(height: 12),
-                Text(_error!, style: const TextStyle(color: NovaColors.failedInk)),
-              ],
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: _loading ? null : _submit,
-                child: const Text('Save New PIN'),
-              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(_error!, style: const TextStyle(color: NovaColors.failedInk)),
             ],
-          ),
+            const SizedBox(height: 20),
+            EmberGradientButton(
+              onPressed: _loading ? null : _submit,
+              loading: _loading,
+              child: const Text('Save New PIN'),
+            ),
+          ],
         ),
       ),
     );

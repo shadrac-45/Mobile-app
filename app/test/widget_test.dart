@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nova_bank/app.dart';
 import 'package:nova_bank/core/providers.dart';
 import 'package:nova_bank/core/storage/token_storage.dart';
+import 'package:nova_bank/features/auth/splash_screen.dart';
 
 class _FakeTokenStorage extends TokenStorage {
   String? _access;
@@ -41,7 +42,7 @@ class _FakeTokenStorage extends TokenStorage {
 }
 
 void main() {
-  testWidgets('NovaBankApp renders clean Welcome screen on launch', (tester) async {
+  testWidgets('NovaBankApp launches into SplashScreen then transitions to Sign In', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -51,10 +52,17 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    // Opening splash animation renders immediately with official Ember Bank branding.
+    expect(find.byType(SplashScreen), findsOneWidget);
 
-    expect(find.text('Welcome'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
-    expect(find.text('Create account'), findsOneWidget);
+    // Advance past the 2.7s splash sequence + 120ms auth check + 420ms fade transition.
+    await tester.pump(const Duration(milliseconds: 2800));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Welcome Back'), findsOneWidget);
+    expect(find.text('Sign in to continue'), findsOneWidget);
+    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('Create an Account'), findsOneWidget);
   });
 }

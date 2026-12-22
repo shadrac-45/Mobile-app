@@ -16,6 +16,8 @@ import 'package:nova_bank/core/widgets/ember_glass.dart';
 import 'package:nova_bank/core/widgets/glass_component_gallery.dart';
 import 'package:nova_bank/features/auth/auth_controller.dart';
 import 'package:nova_bank/features/auth/auth_models.dart';
+import 'package:nova_bank/features/auth/sign_in_screen.dart';
+import 'package:nova_bank/features/auth/splash_screen.dart';
 import 'package:nova_bank/features/history/history_screen.dart';
 import 'package:nova_bank/features/home/home_shell.dart';
 import 'package:nova_bank/features/payments/choose_bank_screen.dart';
@@ -344,6 +346,17 @@ void main() {
         });
       }
 
+      await capture(
+        'SPLASH-stage1',
+        'light',
+        const SplashScreen(debugStageProgress: 0.20, autoNavigate: false),
+      );
+      await capture(
+        'SPLASH-stage2',
+        'light',
+        const SplashScreen(debugStageProgress: 0.56, autoNavigate: false),
+      );
+      await capture('LOGIN', 'light', const SignInScreen());
       await capture('HOME', 'light', const HomeShell());
       await capture('HOME', 'dark', const HomeShell());
       await capture('TRANSFERS', 'light', const TransfersTabScreen());

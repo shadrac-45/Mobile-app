@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nova_bank/core/config/app_config.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:nova_bank/core/widgets/ember_brand_widgets.dart';
 import 'package:nova_bank/features/auth/auth_controller.dart';
 import 'package:nova_bank/features/auth/auth_models.dart';
 
@@ -94,18 +95,19 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
       'DEVICE_BIND' => 'Verify New Device',
       _ => 'Verify Reset Code',
     };
-    return Scaffold(
+    return EmberWaveAuthScaffold(
       appBar: AppBar(title: Text(title)),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Enter the 6-digit code sent to ${widget.args.mobileNumber}.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const EmberBrandHeader(markHeight: 52, wordmarkSize: 22),
+            const SizedBox(height: 20),
+            Text(
+              'Enter the 6-digit code sent to ${widget.args.mobileNumber}.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
               const SizedBox(height: 20),
               TextField(
                 controller: _otpCtrl,
@@ -147,22 +149,13 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: _loading ? null : _verify,
-                child: _loading
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text('Verify Code'),
-              ),
-            ],
-          ),
+            const SizedBox(height: 20),
+            EmberGradientButton(
+              onPressed: _loading ? null : _verify,
+              loading: _loading,
+              child: const Text('Verify Code'),
+            ),
+          ],
         ),
       ),
     );
