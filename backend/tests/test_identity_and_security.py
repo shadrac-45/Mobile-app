@@ -153,15 +153,15 @@ def test_registration_creates_account_welcome_credit_and_never_stores_plaintext_
     assert auth_data["user"]["mobile_number"] == mobile
     assert auth_data["user"]["consent_accepted_at"] is not None
 
-    # Welcome credit of GH₵ 1,000.00 (100,000 pesewas) routed via LedgerService.
+    # DEC-009: new accounts open with a zero balance.
     acct_resp = dev_client.get(
         "/v1/accounts", headers=_auth_header(auth_data["access_token"])
     )
     assert acct_resp.status_code == 200
     accts = acct_resp.json()
     assert len(accts) == 1
-    assert accts[0]["posted_balance_pesewas"] == 100_000
-    assert accts[0]["available_balance_pesewas"] == 100_000
+    assert accts[0]["posted_balance_pesewas"] == 0
+    assert accts[0]["available_balance_pesewas"] == 0
     assert accts[0]["account_number_masked"].startswith("•••• ")
 
     with SessionLocal() as db:
@@ -311,11 +311,11 @@ def test_retry_verify_registration_sequential_and_concurrent_single_credit(
                 LedgerJournal.idempotency_ref == f"opening-credit:{user_id}"
             )
         ).scalar_one()
-        assert journal_count == 1
+        assert journal_count == 0
         acct = db.execute(
             select(Account).where(Account.user_id == user_id)
         ).scalar_one()
-        assert acct.cached_available_pesewas == 100_000
+        assert acct.cached_available_pesewas == 0
 
 
 def test_otp_expiry_and_max_attempts(dev_client: TestClient) -> None:

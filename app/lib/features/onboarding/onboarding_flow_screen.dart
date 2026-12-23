@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nova_bank/core/config/app_config.dart';
+import 'package:nova_bank/core/formatters/money_formatter.dart';
 import 'package:nova_bank/core/network/api_client.dart';
 import 'package:nova_bank/core/providers.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
@@ -306,6 +307,8 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
         _draft.generatedAccountMasked =
             (first['account_number_masked'] ?? '••••').toString();
         _draft.generatedAccountNumber = _draft.generatedAccountMasked;
+        _draft.generatedOpeningBalancePesewas =
+            (first['available_balance_pesewas'] as num?)?.toInt() ?? 0;
       } else {
         _draft.generatedAccountNumber =
             '•••• ${_draft.mobileNumber.substring(_draft.mobileNumber.length - 4)}';
@@ -1652,7 +1655,10 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                       ? _draft.generatedAccountNumber
                       : '•••• 0000',
                 ),
-                _summaryRow('Opening demo balance', 'GH₵ 1,000.00'),
+                _summaryRow(
+                  'Opening balance',
+                  formatPesewas(_draft.generatedOpeningBalancePesewas),
+                ),
               ],
             ),
           ),

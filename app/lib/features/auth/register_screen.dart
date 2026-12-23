@@ -95,7 +95,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             const EmberBrandHeader(markHeight: 52, wordmarkSize: 22),
             const SizedBox(height: 18),
             const Text(
-              'Open a demo Everyday Account with GH₵ 1,000.00 welcome balance after OTP verification.',
+              'Open a demo Everyday Account. It opens with a GH₵ 0.00 balance after OTP verification.',
             ),
               const SizedBox(height: 18),
               TextField(

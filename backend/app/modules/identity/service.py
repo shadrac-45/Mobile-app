@@ -50,10 +50,9 @@ from app.modules.identity.schemas import (
     TokenPairResponse,
     VerifyCodeRequest,
 )
-from app.modules.ledger.schemas import JournalLine
 from app.modules.ledger.service import LedgerService
 
-OPENING_CREDIT_PESEWAS = 100_000  # GH₵ 1,000.00 demo welcome credit
+OPENING_CREDIT_PESEWAS = 0  # DEC-009: new accounts open with GH₵ 0.00
 OTP_TTL_SECONDS = 300
 OTP_MAX_ATTEMPTS = 5
 MAX_PIN_ATTEMPTS = 3
@@ -507,42 +506,14 @@ class IdentityService:
                 now=now,
             )
             acct_number = self._generate_unique_account_number(db)
-            everyday = self._accounts.create_account(
+            self._accounts.create_account(
                 db,
                 user_id=user.id,
                 account_number=acct_number,
                 account_name="Everyday Account",
                 account_type="EVERYDAY",
             )
-            funding = self._accounts.get_by_account_number(db, "SYS-FUNDING")
-            if funding is None:
-                raise AppError(
-                    code="INTERNAL_SERVER_ERROR",
-                    title="System account missing",
-                    detail="Funding system account is not initialized.",
-                    status_code=500,
-                )
-            # Unique idempotency_ref enforces at most one opening credit per user in Postgres.
-            self._ledger.post_journal(
-                db,
-                journal_type="OPENING_BALANCE",
-                description="Welcome demo funding",
-                idempotency_ref=f"opening-credit:{user.id}",
-                lines=[
-                    JournalLine(
-                        account_id=funding.id,
-                        entry_type="DEBIT",
-                        amount_pesewas=OPENING_CREDIT_PESEWAS,
-                        description="Welcome demo funding",
-                    ),
-                    JournalLine(
-                        account_id=everyday.id,
-                        entry_type="CREDIT",
-                        amount_pesewas=OPENING_CREDIT_PESEWAS,
-                        description="Welcome GH₵ 1,000.00 balance",
-                    ),
-                ],
-            )
+            # DEC-009: new accounts open with a zero balance (no welcome credit journal).
             device = self._repo.create_device(
                 db,
                 user_id=user.id,

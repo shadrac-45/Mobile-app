@@ -179,6 +179,7 @@ class OnboardingDraft {
   // Stage 9: Generated demo account result
   String generatedAccountNumber = '';
   String generatedAccountMasked = '';
+  int generatedOpeningBalancePesewas = 0;
 
   String get fullName {
     final parts = [

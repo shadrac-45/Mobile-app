@@ -71,4 +71,12 @@ All conflicts and assumptions are recorded here under the **Order of Authority**
   2. **Multi-step onboarding vs. Act 843 data minimisation (Phase 2):**
      - Replaced `/register` with the 10-stage `OnboardingFlowScreen` (Welcome → Personal Info → Contact & Simulated OTPs → Simulated Identity/Ghana Card → Employment & Financial Profile → Security Setup → Account Preferences → Unchecked Terms & Consent → Final Review with per-section Edit → Account Creation Success).
      - All simulated KYC items (Ghana Card / document capture / selfie capture / verification status), simulated OTP codes (`482910` email / `739204` phone), login password, security questions/answers, employment profile, and simulated account type labels remain strictly client-side with clear demonstration disclaimers.
-     - `POST /v1/auth/register` continues to receive **only** minimal required fields (`full_name`, `mobile_number`, `region`, `consent_accepted`, `pin`, `device_fingerprint`, `device_name`) and creates the server-side Everyday Account (`GH₵ 1,000.00` demo opening credit) upon OTP verification.
+     - `POST /v1/auth/register` continues to receive **only** minimal required fields (`full_name`, `mobile_number`, `region`, `consent_accepted`, `pin`, `device_fingerprint`, `device_name`) and creates the server-side Everyday Account upon OTP verification (opening balance changed to `GH₵ 0.00` by DEC-009).
+
+
+## DEC-009: New Accounts Open With a Zero Balance
+- **Status:** Accepted (owner instruction, 22 December 2026)
+- **Change:** `POST /v1/auth/register/verify` no longer posts the `GH₵ 1,000.00` `opening-credit:<user_id>` journal. A new Everyday Account starts at `0` pesewas posted and available. This supersedes the GH₵ 1,000.00 wording in DEC-005, `API_CONTRACT_DRAFT.md`, `DATA_MODEL.md` and earlier phase reviews.
+- **Unchanged safeguards:** retrying verify still creates exactly one user and one account (row-locked `pending_registrations`, `UNIQUE(users.mobile_number)`). With no credit there is nothing to double-post.
+- **Seeded demo customer:** Alex Mensah keeps his seeded balance (`GH₵ 4,827.50` available); only newly registered accounts are affected. Existing registered accounts keep the balance they already have (the ledger is append-only).
+- **Tests:** identity tests now assert `0` balance and `0` opening-credit journals. Payment and history tests that move money fund their test user explicitly through `LedgerService` (`test-funding:<account_id>`) before transacting.

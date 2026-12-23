@@ -21,6 +21,7 @@ from app.modules.accounts.models import Account
 from app.modules.backoffice.models import OpsEscalation
 from app.modules.billing.models import Biller, Network
 from app.modules.ledger.models import LedgerJournal
+from app.modules.ledger.schemas import JournalLine
 from app.modules.ledger.service import LedgerService
 from app.modules.payments.models import Job, OutboxEvent, Quote, Transaction
 from app.modules.payments.service import PaymentService
@@ -87,7 +88,30 @@ def _register_user(client: TestClient, *, pin: str = "7391") -> tuple[str, str, 
     assert ver.status_code == 201, ver.text
     token = str(ver.json()["access_token"])
     acct_id = str(client.get("/v1/accounts", headers=_auth(token)).json()[0]["id"])
+    _fund_test_account(acct_id)
     return token, acct_id, pin
+
+
+TEST_FUNDING_PESEWAS = 100_000
+
+
+def _fund_test_account(acct_id: str, amount: int = TEST_FUNDING_PESEWAS) -> None:
+    """New accounts open at GH₵ 0.00 (DEC-009); fund test users via LedgerService."""
+    with SessionLocal() as db:
+        funding = db.execute(
+            select(Account).where(Account.account_number == "SYS-FUNDING")
+        ).scalar_one()
+        LedgerService().post_journal(
+            db,
+            journal_type="OPENING_BALANCE",
+            description="Test funding",
+            idempotency_ref=f"test-funding:{acct_id}",
+            lines=[
+                JournalLine(funding.id, "DEBIT", amount, "Test funding"),
+                JournalLine(uuid.UUID(acct_id), "CREDIT", amount, "Test funding"),
+            ],
+        )
+        db.commit()
 
 
 def _get_seeded_ids() -> dict[str, str]:

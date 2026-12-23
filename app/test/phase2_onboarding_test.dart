@@ -135,7 +135,7 @@ class _FakeOnboardingApi extends ApiClient {
         {
           'id': 'acct-new',
           'account_number_masked': '•••• 8899',
-          'available_balance_pesewas': 100000,
+          'available_balance_pesewas': 0,
         },
       ];
     }
@@ -435,6 +435,9 @@ void main() {
       // Stage 9: Account Creation Success Screen
       expect(find.text('Welcome, Ama!'), findsOneWidget);
       expect(find.text('•••• 8899'), findsOneWidget);
+      expect(find.text('Opening balance'), findsOneWidget);
+      expect(find.textContaining('0.00'), findsOneWidget);
+      expect(find.textContaining('1,000'), findsNothing);
       expect(find.textContaining('Demonstration Account'), findsOneWidget);
 
       await _tapVisible(tester, find.byKey(const ValueKey('ob-go-dashboard')));
