@@ -54,4 +54,6 @@ class RequestIdAndMetricsMiddleware(BaseHTTPMiddleware):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
+        if request.url.path.startswith("/v1/"):
+            response.headers["Cache-Control"] = "no-store"
         return response

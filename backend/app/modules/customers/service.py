@@ -1,19 +1,23 @@
 import uuid
-from datetime import datetime
-from typing import Any
+from datetime import UTC, datetime
+from typing import Any, cast
 
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.pagination import CursorPage, decode_cursor, encode_cursor
 from app.modules.audit.service import AuditService
-from app.modules.customers.models import User
+from app.modules.customers.models import CustomerOnboardingProfile, User
 from app.modules.customers.repository import CustomerRepository
 from app.modules.customers.schemas import (
     CustomerDTO,
     CustomerPreferencesResponse,
     CustomerProfileResponse,
+    OnboardingProfileResponse,
+    OnboardingStatus,
+    SimulatedKycStatus,
     UpdateSettingsRequest,
+    UpsertOnboardingProfileRequest,
 )
 
 
@@ -151,3 +155,80 @@ class CustomerService:
             db.commit()
             db.refresh(user)
         return _to_profile_response(user)
+
+    def get_onboarding_profile(
+        self, db: Session, user_id: uuid.UUID
+    ) -> OnboardingProfileResponse:
+        user = self._repo.get_by_id(db, user_id)
+        if user is None:
+            raise AppError(
+                code="NOT_FOUND",
+                title="Customer not found",
+                detail="Customer profile was not found.",
+                status_code=404,
+            )
+        row = self._repo.get_onboarding_profile(db, user_id)
+        if row is None:
+            return OnboardingProfileResponse(
+                user_id=user.id,
+                onboarding_status="BASIC",
+                phone_verified_simulated=True,
+                updated_at=user.created_at,
+            )
+        return _to_onboarding_response(row)
+
+    def upsert_onboarding_profile(
+        self,
+        db: Session,
+        user_id: uuid.UUID,
+        payload: UpsertOnboardingProfileRequest,
+    ) -> OnboardingProfileResponse:
+        user = self._repo.get_by_id(db, user_id)
+        if user is None:
+            raise AppError(
+                code="NOT_FOUND",
+                title="Customer not found",
+                detail="Customer profile was not found.",
+                status_code=404,
+            )
+        now = datetime.now(UTC)
+        values = payload.model_dump()
+        row = self._repo.upsert_onboarding_profile(
+            db, user_id=user_id, values=values, now=now
+        )
+        self._audit.record(
+            db,
+            actor_type="CUSTOMER",
+            actor_id=user.id,
+            action="CUSTOMER_ONBOARDING_UPDATED",
+            resource_type="customer_onboarding_profile",
+            resource_id=str(user.id),
+            details={
+                "onboarding_status": row.onboarding_status,
+                "kyc_status_simulated": row.kyc_status_simulated,
+            },
+        )
+        db.commit()
+        return _to_onboarding_response(row)
+
+
+def _to_onboarding_response(
+    row: CustomerOnboardingProfile,
+) -> OnboardingProfileResponse:
+    return OnboardingProfileResponse(
+        user_id=row.user_id,
+        onboarding_status=cast(OnboardingStatus, row.onboarding_status),
+        email_verified_simulated=row.email_verified_simulated,
+        phone_verified_simulated=row.phone_verified_simulated,
+        kyc_status_simulated=cast(SimulatedKycStatus, row.kyc_status_simulated),
+        id_document_type_simulated=row.id_document_type_simulated,
+        employment_status=row.employment_status,
+        monthly_income_band=row.monthly_income_band,
+        source_of_funds=row.source_of_funds,
+        account_purpose=row.account_purpose,
+        preferred_account_label=row.preferred_account_label,
+        communication_channel=row.communication_channel,
+        security_questions_configured=row.security_questions_configured,
+        terms_version=row.terms_version,
+        updated_at=row.updated_at,
+    )

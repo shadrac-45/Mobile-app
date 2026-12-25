@@ -19,6 +19,7 @@ from app.modules.identity.service import IdentityService
 from app.modules.ledger.schemas import JournalLine
 from app.modules.ledger.service import LedgerService
 from app.modules.limits.service import LimitsService
+from app.modules.notifications.service import NotificationsService
 from app.modules.payments.models import Transaction
 from app.modules.payments.repository import PaymentsRepository
 from app.modules.payments.schemas import (
@@ -87,6 +88,7 @@ def _to_status_response(tx: Transaction) -> TransactionStatusResponse:
         reference=tx.reference,
         kind=tx.kind,
         type_label=tx.type_label,
+        spending_category=tx.spending_category,
         counterparty_name=tx.counterparty_name,
         status=to_external_status(internal),
         money_deducted=tx.money_deducted,
@@ -116,6 +118,7 @@ class PaymentService:
         providers: ProvidersService | None = None,
         provider_client: ProviderClient | None = None,
         audit: AuditService | None = None,
+        notifications: NotificationsService | None = None,
     ) -> None:
         self._settings = settings or get_settings()
         self._repo = repo or PaymentsRepository()
@@ -130,6 +133,7 @@ class PaymentService:
             settings=self._settings, client=self._provider_client
         )
         self._audit = audit or AuditService()
+        self._notifications = notifications or NotificationsService()
 
     def _now(self) -> datetime:
         return datetime.now(UTC)
@@ -231,6 +235,7 @@ class PaymentService:
             target = {
                 "counterparty_name": lookup.recipient_name,
                 "type_label": "Transfer",
+                "spending_category": "transfers",
                 "settlement_account": "SYS-EXTERNAL-SETTLEMENT",
                 "auto_outcome": "success",
                 "extra_data": extra,
@@ -272,6 +277,7 @@ class PaymentService:
             target = {
                 "counterparty_name": biller.name,
                 "type_label": f"{biller.category.title()} bill",
+                "spending_category": biller.category.lower(),
                 "settlement_account": "SYS-BILLER-SETTLEMENT",
                 "auto_outcome": auto_outcome,
                 "extra_data": extra,
@@ -310,6 +316,7 @@ class PaymentService:
         target = {
             "counterparty_name": network.name,
             "type_label": "Airtime purchase",
+            "spending_category": "airtime",
             "settlement_account": "SYS-TELECOM-SETTLEMENT",
             "auto_outcome": "success",
             "extra_data": extra,
@@ -425,6 +432,7 @@ class PaymentService:
             idempotency_key=key,
             kind=quote.kind,
             type_label=str(target.get("type_label", quote.kind.title())),
+            spending_category=str(target.get("spending_category") or quote.kind),
             counterparty_name=str(target.get("counterparty_name", "Counterparty")),
             amount_pesewas=quote.amount_pesewas,
             fee_pesewas=quote.fee_pesewas,
@@ -603,6 +611,16 @@ class PaymentService:
             payload={"transaction_id": str(tx.id)},
             run_after=now,
         )
+        self._notifications.create_alert(
+            db,
+            user_id=tx.user_id,
+            transaction_id=tx.id,
+            kind="reversal_pending",
+            category="transaction",
+            severity="warning",
+            title=f"Reversal in progress: {tx.counterparty_name}",
+            subtitle=f"Reference {tx.reference} failed after debit and is being reversed.",
+        )
         resp = _to_status_response(tx)
         self._mark_idempotency_completed(db, tx.id, resp)
         db.commit()
@@ -764,6 +782,7 @@ class PaymentService:
             reference=tx.reference,
             kind=tx.kind,
             type_label=tx.type_label,
+            spending_category=tx.spending_category,
             direction=tx.direction,
             status=to_external_status(internal),
             money_deducted=tx.money_deducted,
@@ -1010,6 +1029,19 @@ class PaymentService:
         )
         tx.money_deducted = False
         tx.failure_reason = "Transaction failed after debit and has been reversed."
+        self._notifications.resolve_alerts_for_transaction(
+            db, user_id=tx.user_id, transaction_id=tx.id
+        )
+        self._notifications.create_alert(
+            db,
+            user_id=tx.user_id,
+            transaction_id=tx.id,
+            kind="reversal_completed",
+            category="transaction",
+            severity="info",
+            title=f"Funds returned: {tx.counterparty_name}",
+            subtitle=f"Reversal completed for {tx.reference}.",
+        )
         resp = _to_status_response(tx)
         self._mark_idempotency_completed(db, tx.id, resp)
         self._finish_job(db, job_id, status="COMPLETED")

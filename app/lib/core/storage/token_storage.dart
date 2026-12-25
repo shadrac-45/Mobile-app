@@ -1,4 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:nova_bank/core/config/app_config.dart';
 import 'package:uuid/uuid.dart';
 
 /// Encrypted binding associating biometric login with one specific Ember Bank account.
@@ -133,11 +134,11 @@ class TokenStorage {
   Future<String?> readCustomApiBaseUrl() => _storage.read(key: _apiBaseUrlKey);
 
   Future<void> saveCustomApiBaseUrl(String url) async {
-    final trimmed = url.trim().replaceAll(RegExp(r'/+$'), '');
-    if (trimmed.isEmpty) {
+    final normalized = AppConfig.normalizeBaseUrl(url);
+    if (normalized.isEmpty) {
       await _storage.delete(key: _apiBaseUrlKey);
     } else {
-      await _storage.write(key: _apiBaseUrlKey, value: trimmed);
+      await _storage.write(key: _apiBaseUrlKey, value: normalized);
     }
   }
 }

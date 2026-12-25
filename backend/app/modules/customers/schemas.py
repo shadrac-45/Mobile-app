@@ -3,7 +3,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+
+OnboardingStatus = Literal["BASIC", "IN_PROGRESS", "COMPLETED"]
+SimulatedKycStatus = Literal["NOT_STARTED", "PENDING", "VERIFIED", "UNSUCCESSFUL"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,3 +52,41 @@ class UpdateSettingsRequest(BaseModel):
     reduce_motion: bool | None = None
     hide_balance_on_signin: bool | None = None
     alerts_enabled: bool | None = None
+
+
+class OnboardingProfileResponse(BaseModel):
+    user_id: uuid.UUID
+    onboarding_status: OnboardingStatus = "BASIC"
+    email_verified_simulated: bool = False
+    phone_verified_simulated: bool = False
+    kyc_status_simulated: SimulatedKycStatus = "NOT_STARTED"
+    id_document_type_simulated: str | None = None
+    employment_status: str | None = None
+    monthly_income_band: str | None = None
+    source_of_funds: str | None = None
+    account_purpose: str | None = None
+    preferred_account_label: str | None = None
+    communication_channel: str = "in_app_and_sms"
+    security_questions_configured: bool = False
+    terms_version: str = "v1.1"
+    updated_at: datetime
+
+
+class UpsertOnboardingProfileRequest(BaseModel):
+    """Act-843 data-minimised update payload (`extra='forbid'` rejects raw ID numbers/secrets)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    onboarding_status: OnboardingStatus = "COMPLETED"
+    email_verified_simulated: bool = False
+    phone_verified_simulated: bool = False
+    kyc_status_simulated: SimulatedKycStatus = "NOT_STARTED"
+    id_document_type_simulated: str | None = Field(default=None, max_length=32)
+    employment_status: str | None = Field(default=None, max_length=48)
+    monthly_income_band: str | None = Field(default=None, max_length=48)
+    source_of_funds: str | None = Field(default=None, max_length=48)
+    account_purpose: str | None = Field(default=None, max_length=64)
+    preferred_account_label: str | None = Field(default=None, max_length=48)
+    communication_channel: str = Field(default="in_app_and_sms", max_length=32)
+    security_questions_configured: bool = False
+    terms_version: str = Field(default="v1.1", max_length=24)

@@ -1,7 +1,12 @@
 from fastapi import APIRouter
 
 from app.core.dependencies import DbSession
-from app.modules.customers.schemas import CustomerProfileResponse, UpdateSettingsRequest
+from app.modules.customers.schemas import (
+    CustomerProfileResponse,
+    OnboardingProfileResponse,
+    UpdateSettingsRequest,
+    UpsertOnboardingProfileRequest,
+)
 from app.modules.customers.service import CustomerService
 from app.modules.identity.dependencies import CurrentPrincipal
 
@@ -20,3 +25,19 @@ def update_settings(
     db: DbSession,
 ) -> CustomerProfileResponse:
     return CustomerService().update_settings(db, principal.user_id, payload)
+
+
+@router.get("/me/onboarding", response_model=OnboardingProfileResponse)
+def get_my_onboarding(
+    principal: CurrentPrincipal, db: DbSession
+) -> OnboardingProfileResponse:
+    return CustomerService().get_onboarding_profile(db, principal.user_id)
+
+
+@router.put("/me/onboarding", response_model=OnboardingProfileResponse)
+def upsert_my_onboarding(
+    payload: UpsertOnboardingProfileRequest,
+    principal: CurrentPrincipal,
+    db: DbSession,
+) -> OnboardingProfileResponse:
+    return CustomerService().upsert_onboarding_profile(db, principal.user_id, payload)

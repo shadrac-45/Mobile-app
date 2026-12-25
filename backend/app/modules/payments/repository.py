@@ -125,6 +125,7 @@ class PaymentsRepository:
         total_pesewas: int,
         currency: str,
         extra_data: dict[str, Any],
+        spending_category: str | None = None,
     ) -> Transaction:
         tx = Transaction(
             reference=reference,
@@ -134,6 +135,7 @@ class PaymentsRepository:
             idempotency_key=idempotency_key,
             kind=kind,
             type_label=type_label,
+            spending_category=spending_category,
             direction="out",
             counterparty_name=counterparty_name,
             internal_status="CREATED",

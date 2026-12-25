@@ -257,6 +257,14 @@ class AuthController extends Notifier<AuthState> {
       mobileNumber: profile.mobileNumber,
       refreshToken: refreshToken,
     );
+    try {
+      await _api.patch(
+        '/v1/auth/devices/current/biometric',
+        data: {'enabled': true},
+      );
+    } catch (_) {
+      // Non-blocking device-preference sync.
+    }
     state = state.copyWith(
       biometricEnabled: true,
       biometricUserId: profile.id,
@@ -269,7 +277,18 @@ class AuthController extends Notifier<AuthState> {
 
   Future<void> disableBiometricLogin() async {
     final storage = ref.read(tokenStorageProvider);
+    final hasSession = (await storage.readAccessToken())?.isNotEmpty == true;
     await storage.clearBiometricConfig();
+    if (hasSession) {
+      try {
+        await _api.patch(
+          '/v1/auth/devices/current/biometric',
+          data: {'enabled': false},
+        );
+      } catch (_) {
+        // Non-blocking device-preference sync.
+      }
+    }
     state = state.copyWith(
       clearBiometricBinding: true,
       shouldPromptEnableBiometrics: false,

@@ -2,6 +2,7 @@ services:
   db:
     image: postgres:16-alpine
     container_name: novabank-db
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-novabank_owner}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-novabank_owner_dev_password}
@@ -21,6 +22,7 @@ services:
       context: ./simulator
       dockerfile: Dockerfile
     container_name: novabank-simulator
+    restart: unless-stopped
     environment:
       WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-only-change-me-32-bytes-minimum-webhook-secret}
       API_WEBHOOK_URL: ${API_WEBHOOK_URL:-http://api:8000/v1/webhooks/provider}
@@ -37,10 +39,11 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: novabank-api
+    restart: unless-stopped
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DEV_TOOLS_ENABLED: ${DEV_TOOLS_ENABLED:-false}
-      SCENARIO_SWITCH_ENABLED: ${SCENARIO_SWITCH_ENABLED:-false}
+      DEV_TOOLS_ENABLED: ${DEV_TOOLS_ENABLED:-true}
+      SCENARIO_SWITCH_ENABLED: ${SCENARIO_SWITCH_ENABLED:-true}
       DEFAULT_SCENARIO: ${DEFAULT_SCENARIO:-auto}
       APP_DB_USER: ${APP_DB_USER:-novabank_app}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:-novabank_app_dev_password}
@@ -69,11 +72,12 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: novabank-worker
+    restart: unless-stopped
     command: ["python", "-m", "app.worker.main"]
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DEV_TOOLS_ENABLED: ${DEV_TOOLS_ENABLED:-false}
-      SCENARIO_SWITCH_ENABLED: ${SCENARIO_SWITCH_ENABLED:-false}
+      DEV_TOOLS_ENABLED: ${DEV_TOOLS_ENABLED:-true}
+      SCENARIO_SWITCH_ENABLED: ${SCENARIO_SWITCH_ENABLED:-true}
       DEFAULT_SCENARIO: ${DEFAULT_SCENARIO:-auto}
       SIMULATOR_BASE_URL: ${SIMULATOR_BASE_URL:-http://simulator:8010}
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://novabank_app:novabank_app_dev_password@db:5432/novabank}

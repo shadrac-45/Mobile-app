@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
-from app.modules.customers.models import User
+from app.modules.customers.models import CustomerOnboardingProfile, User
 
 
 class CustomerRepository:
@@ -86,3 +86,27 @@ class CustomerRepository:
         user.preferences = merged
         db.flush()
         return user
+
+    def get_onboarding_profile(
+        self, db: Session, user_id: uuid.UUID
+    ) -> CustomerOnboardingProfile | None:
+        return db.get(CustomerOnboardingProfile, user_id)
+
+    def upsert_onboarding_profile(
+        self,
+        db: Session,
+        *,
+        user_id: uuid.UUID,
+        values: dict[str, Any],
+        now: datetime,
+    ) -> CustomerOnboardingProfile:
+        profile = db.get(CustomerOnboardingProfile, user_id)
+        if profile is None:
+            profile = CustomerOnboardingProfile(user_id=user_id, updated_at=now, **values)
+            db.add(profile)
+        else:
+            for key, val in values.items():
+                setattr(profile, key, val)
+            profile.updated_at = now
+        db.flush()
+        return profile

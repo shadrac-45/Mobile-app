@@ -2,6 +2,7 @@ import json
 import logging
 
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
 
 from app.core.config import get_settings
 from app.core.errors import PROBLEM_MEDIA_TYPE, AppError
@@ -22,7 +23,7 @@ def test_health_ready_and_metrics(client: TestClient) -> None:
     assert body["status"] == "ready"
     assert body["checks"]["database"] == "connected"
     assert body["checks"]["simulator"] == "connected"
-    assert body["checks"]["migrations"] == "20261220_0002"
+    assert body["checks"]["migrations"] == "20261225_0003"
     assert "X-Request-ID" in r.headers
 
     m = client.get("/metrics")
@@ -60,6 +61,14 @@ def test_problem_details_on_404_app_error_and_unhandled_500() -> None:
     def raise_boom() -> None:
         raise RuntimeError("sensitive internal stack trace detail")
 
+    @app.get("/v1/_test/db-down")
+    def raise_db_down() -> None:
+        raise OperationalError(
+            "SELECT 1",
+            {},
+            Exception("connection to server at db:5432 failed: secret_password"),
+        )
+
     with TestClient(app, raise_server_exceptions=False) as tc:
         r404 = tc.get("/does-not-exist")
         assert r404.status_code == 404
@@ -78,6 +87,13 @@ def test_problem_details_on_404_app_error_and_unhandled_500() -> None:
         assert PROBLEM_MEDIA_TYPE in r500.headers["content-type"]
         assert r500.json()["code"] == "INTERNAL_SERVER_ERROR"
         assert "sensitive internal stack trace" not in r500.text
+
+        r503 = tc.get("/v1/_test/db-down")
+        assert r503.status_code == 503
+        assert r503.headers.get("Cache-Control") == "no-store"
+        assert PROBLEM_MEDIA_TYPE in r503.headers["content-type"]
+        assert r503.json()["code"] == "SERVICE_UNAVAILABLE"
+        assert "secret_password" not in r503.text
 
 
 def test_structured_log_redacts_secrets_and_masks_account_numbers() -> None:

@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
 import 'package:nova_bank/core/widgets/ember_brand_widgets.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
+import 'package:nova_bank/core/widgets/server_url_dialog.dart';
 import 'package:nova_bank/features/auth/auth_controller.dart';
 import 'package:nova_bank/features/auth/auth_models.dart';
 
@@ -24,6 +23,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   bool _bioLoading = false;
   String? _error;
   bool _showBioRetry = false;
+  bool _showServerUrlAction = false;
 
   @override
   void initState() {
@@ -47,6 +47,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       setState(() {
         _error = 'Enter your mobile number and 4-digit PIN.';
         _showBioRetry = false;
+        _showServerUrlAction = false;
       });
       return;
     }
@@ -54,6 +55,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       _loading = true;
       _error = null;
       _showBioRetry = false;
+      _showServerUrlAction = false;
     });
     try {
       final result = await ref
@@ -77,6 +79,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         setState(() {
           _error = e.detail;
           _showBioRetry = false;
+          _showServerUrlAction = e.statusCode == 0;
         });
       }
     } finally {
@@ -89,6 +92,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       _bioLoading = true;
       _error = null;
       _showBioRetry = false;
+      _showServerUrlAction = false;
     });
     final res = await ref
         .read(authControllerProvider.notifier)
@@ -101,69 +105,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       setState(() {
         _error = res.errorMessage ?? 'Biometric authentication failed.';
         _showBioRetry = ref.read(authControllerProvider).canUseBiometricSignIn;
+        _showServerUrlAction =
+            (_error ?? '').toLowerCase().contains('unable to connect') ||
+                (_error ?? '').toLowerCase().contains('timed out');
       });
     }
   }
 
-  Future<void> _editServerUrl() async {
-    final storage = ref.read(tokenStorageProvider);
-    final api = ref.read(apiClientProvider);
-    final current = await api.getBaseUrl();
-    if (!mounted) return;
-    final ctrl = TextEditingController(text: current);
-    final saved = await showEmberGlassDialog<String>(
-      context: context,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Backend Server URL',
-              style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: ctrl,
-              keyboardType: TextInputType.url,
-              decoration: const InputDecoration(
-                hintText: 'http://127.0.0.1:8000',
-                helperText: 'USB: 127.0.0.1:8000 · Emulator: 10.0.2.2:8000',
-              ),
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size(84, 44)),
-                  onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-                  child: const Text('Save'),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-    if (saved != null) {
-      await storage.saveCustomApiBaseUrl(saved);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Server URL set to $saved')),
-        );
-      }
-    }
-  }
+  Future<void> _editServerUrl() => showServerUrlDialog(context, ref);
 
   @override
   Widget build(BuildContext context) {
@@ -315,6 +264,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         onPressed: _bioLoading ? null : _signInWithBiometrics,
                         icon: const Icon(Icons.refresh_rounded, size: 18),
                         label: const Text('Try biometric again'),
+                      ),
+                    ],
+                    if (_showServerUrlAction) ...[
+                      const SizedBox(height: 6),
+                      TextButton.icon(
+                        key: const ValueKey('error-server-url-button'),
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          foregroundColor: NovaColors.failedInk,
+                          minimumSize: const Size(44, 36),
+                        ),
+                        onPressed: _editServerUrl,
+                        icon: const Icon(Icons.dns_outlined, size: 18),
+                        label: const Text('Configure Server URL'),
                       ),
                     ],
                   ],

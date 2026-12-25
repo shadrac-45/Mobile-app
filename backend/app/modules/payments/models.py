@@ -68,6 +68,13 @@ class Transaction(Base):
         ),
         CheckConstraint("direction IN ('in', 'out')", name="ck_transactions_direction"),
         Index("ix_transactions_user_created", "user_id", "created_at"),
+        Index(
+            "ix_transactions_acct_status_dir_created",
+            "account_id",
+            "internal_status",
+            "direction",
+            "created_at",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -87,6 +94,7 @@ class Transaction(Base):
     idempotency_key: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     kind: Mapped[str] = mapped_column(String(24), nullable=False)
     type_label: Mapped[str] = mapped_column(String(64), nullable=False)
+    spending_category: Mapped[str | None] = mapped_column(String(32), nullable=True)
     direction: Mapped[str] = mapped_column(String(8), nullable=False)
     counterparty_name: Mapped[str] = mapped_column(String(120), nullable=False)
     internal_status: Mapped[str] = mapped_column(String(16), nullable=False, default="CREATED")

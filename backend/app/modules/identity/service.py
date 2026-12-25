@@ -48,9 +48,11 @@ from app.modules.identity.schemas import (
     SignInRequest,
     StatusMessageResponse,
     TokenPairResponse,
+    UpdateDeviceBiometricRequest,
     VerifyCodeRequest,
 )
 from app.modules.ledger.service import LedgerService
+from app.modules.notifications.service import NotificationsService
 
 OPENING_CREDIT_PESEWAS = 0  # DEC-009: new accounts open with GH₵ 0.00
 OTP_TTL_SECONDS = 300
@@ -79,6 +81,7 @@ class IdentityService:
         accounts: AccountService | None = None,
         ledger: LedgerService | None = None,
         audit: AuditService | None = None,
+        notifications: NotificationsService | None = None,
         session_factory: Callable[[], Session] = SessionLocal,
     ) -> None:
         self._settings = settings or get_settings()
@@ -87,6 +90,7 @@ class IdentityService:
         self._accounts = accounts or AccountService()
         self._ledger = ledger or LedgerService(account_service=self._accounts)
         self._audit = audit or AuditService()
+        self._notifications = notifications or NotificationsService()
         self._session_factory = session_factory
 
     def _now(self) -> datetime:
@@ -97,6 +101,15 @@ class IdentityService:
         self, bucket_key: str, max_events: int, window_seconds: int
     ) -> None:
         self._enforce_rate_limit(bucket_key, max_events, window_seconds)
+
+    def prune_expired_rate_limits(
+        self, db: Session, *, older_than_seconds: int = 86_400
+    ) -> int:
+        cutoff = self._now() - timedelta(seconds=older_than_seconds)
+        deleted = self._repo.delete_rate_limit_events_older_than(db, cutoff=cutoff)
+        if deleted > 0:
+            db.commit()
+        return deleted
 
     def _enforce_rate_limit(
         self, bucket_key: str, max_events: int, window_seconds: int
@@ -213,6 +226,7 @@ class IdentityService:
         db: Session,
         *,
         user_id: uuid.UUID | None,
+        device_id: uuid.UUID | None = None,
         mobile_number: str,
         purpose: OtpPurpose,
         expose_in_dev_inbox: bool = True,
@@ -226,6 +240,7 @@ class IdentityService:
             db,
             challenge_id=challenge_id,
             user_id=user_id,
+            device_id=device_id,
             mobile_number=mobile_number,
             purpose=purpose,
             code_hash=hash_otp(challenge_id, code, self._settings.pin_pepper),
@@ -242,7 +257,7 @@ class IdentityService:
         otp_code: str,
         allowed_purposes: set[OtpPurpose],
         allow_already_consumed_for_register: bool = False,
-    ) -> tuple[OtpPurpose, uuid.UUID | None, str]:
+    ) -> tuple[OtpPurpose, uuid.UUID | None, str, uuid.UUID | None]:
         now = self._now()
         with self._session_factory() as otp_db:
             challenge = self._repo.get_otp_challenge_for_update(otp_db, challenge_id)
@@ -271,7 +286,12 @@ class IdentityService:
                     )
                 ):
                     purpose_typed: OtpPurpose = "REGISTER"
-                    return purpose_typed, challenge.user_id, challenge.mobile_number
+                    return (
+                        purpose_typed,
+                        challenge.user_id,
+                        challenge.mobile_number,
+                        challenge.device_id,
+                    )
                 raise AppError(
                     code="OTP_EXPIRED",
                     title="Verification code already used",
@@ -312,13 +332,14 @@ class IdentityService:
             purpose_out = challenge.purpose
             user_id_out = challenge.user_id
             mobile_out = challenge.mobile_number
+            device_id_out = challenge.device_id
             otp_db.commit()
 
         if purpose_out == "REGISTER":
-            return "REGISTER", user_id_out, mobile_out
+            return "REGISTER", user_id_out, mobile_out, device_id_out
         if purpose_out == "DEVICE_BIND":
-            return "DEVICE_BIND", user_id_out, mobile_out
-        return "PIN_RESET", user_id_out, mobile_out
+            return "DEVICE_BIND", user_id_out, mobile_out, device_id_out
+        return "PIN_RESET", user_id_out, mobile_out, device_id_out
 
     def _issue_session_tokens(
         self,
@@ -597,6 +618,7 @@ class IdentityService:
             challenge, ttl_seconds = self._issue_otp_challenge(
                 db,
                 user_id=user.id,
+                device_id=device.id,
                 mobile_number=mobile,
                 purpose="DEVICE_BIND",
             )
@@ -643,7 +665,7 @@ class IdentityService:
         )
         self._enforce_rate_limit(f"otp_verify:client:{client_key}", 30, 300)
 
-        purpose, user_id, _mobile = self._verify_and_consume_otp(
+        purpose, user_id, _mobile, challenge_device_id = self._verify_and_consume_otp(
             challenge_id=payload.challenge_id,
             otp_code=payload.otp_code,
             allowed_purposes={"DEVICE_BIND", "PIN_RESET"},
@@ -673,13 +695,20 @@ class IdentityService:
             db.commit()
             return PinResetTokenResponse(reset_token=reset_token, expires_in=expires_in)
 
-        # DEVICE_BIND: trust the most recently seen pending/revoked device for this user.
+        # DEVICE_BIND: trust the exact device bound to this challenge.
         now = self._now()
-        devices = self._repo.list_devices_for_user(db, user_id)
-        target_device = next(
-            (d for d in devices if not d.is_trusted or d.revoked_at is not None),
-            devices[0] if devices else None,
-        )
+        target_device: Device | None = None
+        if challenge_device_id is not None:
+            target_device = self._repo.get_device_for_user(db, user_id, challenge_device_id)
+        if target_device is None:
+            devices = self._repo.list_devices_for_user(db, user_id)
+            target_device = next(
+                (d for d in devices if not d.is_trusted and d.revoked_at is None),
+                next(
+                    (d for d in devices if not d.is_trusted or d.revoked_at is not None),
+                    devices[0] if devices else None,
+                ),
+            )
         if target_device is None:
             raise AppError(
                 code="NOT_FOUND",
@@ -694,6 +723,16 @@ class IdentityService:
             db, user_id=user_id, device_id=target_device.id
         )
         profile = self._customers.get_profile(db, user_id)
+        if profile.preferences.alerts_enabled:
+            self._notifications.create_alert(
+                db,
+                user_id=user_id,
+                kind="new_device",
+                category="login",
+                severity="info",
+                title=f"New device signed in: {target_device.device_name}",
+                subtitle="Verified with one-time security code.",
+            )
         self._audit.record(
             db,
             actor_type="CUSTOMER",
@@ -939,23 +978,62 @@ class IdentityService:
         db.commit()
         return StatusMessageResponse(message="Your PIN has been updated.")
 
+    def _to_device_response(
+        self, d: Device, *, current_device_id: uuid.UUID
+    ) -> DeviceResponse:
+        return DeviceResponse(
+            id=d.id,
+            device_name=d.device_name,
+            is_trusted=d.is_trusted,
+            biometric_enabled=d.biometric_enabled,
+            biometric_enrolled_at=d.biometric_enrolled_at,
+            last_seen_at=d.last_seen_at,
+            revoked_at=d.revoked_at,
+            created_at=d.created_at,
+            is_current=d.id == current_device_id,
+        )
+
     # --- Devices ---
     def list_devices(
         self, db: Session, principal: AuthenticatedPrincipal
     ) -> list[DeviceResponse]:
         devices = self._repo.list_devices_for_user(db, principal.user_id)
         return [
-            DeviceResponse(
-                id=d.id,
-                device_name=d.device_name,
-                is_trusted=d.is_trusted,
-                last_seen_at=d.last_seen_at,
-                revoked_at=d.revoked_at,
-                created_at=d.created_at,
-                is_current=d.id == principal.device_id,
-            )
+            self._to_device_response(d, current_device_id=principal.device_id)
             for d in devices
         ]
+
+    def update_current_device_biometric(
+        self,
+        db: Session,
+        principal: AuthenticatedPrincipal,
+        payload: UpdateDeviceBiometricRequest,
+    ) -> DeviceResponse:
+        device = self._repo.get_device_for_user(
+            db, principal.user_id, principal.device_id
+        )
+        if device is None or device.revoked_at is not None:
+            raise AppError(
+                code="NOT_FOUND",
+                title="Device not found",
+                detail="Current device record was not found.",
+                status_code=404,
+            )
+        now = self._now()
+        device.biometric_enabled = payload.enabled
+        device.biometric_enrolled_at = now if payload.enabled else None
+        device.last_seen_at = now
+        self._audit.record(
+            db,
+            actor_type="CUSTOMER",
+            actor_id=principal.user_id,
+            action="DEVICE_BIOMETRIC_UPDATED",
+            resource_type="device",
+            resource_id=str(device.id),
+            details={"biometric_enabled": payload.enabled},
+        )
+        db.commit()
+        return self._to_device_response(device, current_device_id=principal.device_id)
 
     def revoke_device(
         self,
@@ -976,6 +1054,8 @@ class IdentityService:
         now = self._now()
         device.revoked_at = now
         device.is_trusted = False
+        device.biometric_enabled = False
+        device.biometric_enrolled_at = None
         revoked_sessions = self._repo.revoke_sessions_for_device(db, device.id, now)
         self._audit.record(
             db,

@@ -45,6 +45,10 @@ class Device(Base):
     device_fingerprint: Mapped[str] = mapped_column(String(128), nullable=False)
     device_name: Mapped[str] = mapped_column(String(120), nullable=False, default="Mobile Device")
     is_trusted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    biometric_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    biometric_enrolled_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     last_seen_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow
     )
@@ -91,6 +95,9 @@ class OtpChallenge(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    device_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("devices.id", ondelete="SET NULL"), nullable=True, index=True
     )
     mobile_number: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     purpose: Mapped[str] = mapped_column(String(32), nullable=False)
@@ -148,6 +155,7 @@ class RateLimitEvent(Base):
     __tablename__ = "rate_limit_events"
     __table_args__ = (
         Index("ix_rate_limit_events_bucket_created", "bucket_key", "created_at"),
+        Index("ix_rate_limit_events_created_at", "created_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

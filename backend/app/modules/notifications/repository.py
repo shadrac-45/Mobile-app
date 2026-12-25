@@ -8,6 +8,33 @@ from app.modules.notifications.models import Alert
 
 
 class NotificationsRepository:
+    def create(
+        self,
+        db: Session,
+        *,
+        user_id: uuid.UUID,
+        kind: str,
+        category: str,
+        severity: str,
+        title: str,
+        subtitle: str,
+        transaction_id: uuid.UUID | None = None,
+    ) -> Alert:
+        alert = Alert(
+            user_id=user_id,
+            transaction_id=transaction_id,
+            kind=kind,
+            category=category,
+            severity=severity,
+            title=title[:160],
+            subtitle=subtitle[:200],
+            unread=True,
+            resolved=False,
+        )
+        db.add(alert)
+        db.flush()
+        return alert
+
     def list_paginated(
         self,
         db: Session,

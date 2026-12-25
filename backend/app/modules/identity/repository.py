@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.modules.identity.models import (
@@ -190,6 +190,7 @@ class IdentityRepository:
         *,
         challenge_id: uuid.UUID,
         user_id: uuid.UUID | None,
+        device_id: uuid.UUID | None = None,
         mobile_number: str,
         purpose: str,
         code_hash: str,
@@ -200,6 +201,7 @@ class IdentityRepository:
         challenge = OtpChallenge(
             id=challenge_id,
             user_id=user_id,
+            device_id=device_id,
             mobile_number=mobile_number,
             purpose=purpose,
             code_hash=code_hash,
@@ -301,3 +303,15 @@ class IdentityRepository:
     ) -> None:
         db.add(RateLimitEvent(bucket_key=bucket_key, created_at=now))
         db.flush()
+
+    def delete_rate_limit_events_older_than(
+        self, db: Session, *, cutoff: datetime
+    ) -> int:
+        stmt = (
+            delete(RateLimitEvent)
+            .where(RateLimitEvent.created_at < cutoff)
+            .returning(RateLimitEvent.id)
+        )
+        deleted_ids = list(db.execute(stmt).scalars().all())
+        db.flush()
+        return len(deleted_ids)

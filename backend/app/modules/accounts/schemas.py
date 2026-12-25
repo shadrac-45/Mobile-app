@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 AccountType = Literal["EVERYDAY", "SYSTEM"]
 AccountStatus = Literal["ACTIVE", "FROZEN"]
+VirtualCardStatus = Literal["ACTIVE", "FROZEN", "TERMINATED"]
 
 
 @dataclass(frozen=True, slots=True)

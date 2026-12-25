@@ -122,10 +122,18 @@ class DeviceResponse(BaseModel):
     id: uuid.UUID
     device_name: str
     is_trusted: bool
+    biometric_enabled: bool = False
+    biometric_enrolled_at: datetime | None = None
     last_seen_at: datetime
     revoked_at: datetime | None
     created_at: datetime
     is_current: bool = False
+
+
+class UpdateDeviceBiometricRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: bool
 
 
 class DevOtpInboxItem(BaseModel):

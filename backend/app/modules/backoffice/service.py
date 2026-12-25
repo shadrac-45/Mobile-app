@@ -5,6 +5,7 @@ from typing import Any, cast
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
+from app.core.database import SessionLocal
 from app.core.errors import AppError
 from app.core.pagination import CursorPage
 from app.modules.accounts.service import AccountService
@@ -160,6 +161,16 @@ class BackofficeService:
         if not verify_staff_password(
             payload.password, staff.password_hash, self._settings.pin_pepper
         ):
+            with SessionLocal() as fail_db:
+                self._audit.record(
+                    fail_db,
+                    actor_type="STAFF",
+                    actor_id=staff.id,
+                    action="STAFF_SIGN_IN_FAILED",
+                    resource_type="staff_user",
+                    resource_id=str(staff.id),
+                )
+                fail_db.commit()
             raise AppError(
                 code="INVALID_CREDENTIALS",
                 title="Invalid credentials",

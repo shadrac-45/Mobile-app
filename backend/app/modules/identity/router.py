@@ -21,6 +21,7 @@ from app.modules.identity.schemas import (
     SignOutRequest,
     StatusMessageResponse,
     TokenPairResponse,
+    UpdateDeviceBiometricRequest,
     VerifyCodeRequest,
 )
 from app.modules.identity.service import IdentityService
@@ -167,6 +168,18 @@ def list_devices(
     return IdentityService(settings=settings).list_devices(db, principal)
 
 
+@router.patch("/devices/current/biometric", response_model=DeviceResponse)
+def update_current_device_biometric(
+    payload: UpdateDeviceBiometricRequest,
+    principal: CurrentPrincipal,
+    db: DbSession,
+    settings: AppSettings,
+) -> DeviceResponse:
+    return IdentityService(settings=settings).update_current_device_biometric(
+        db, principal, payload
+    )
+
+
 @router.delete("/devices/{device_id}", status_code=status.HTTP_204_NO_CONTENT)
 def revoke_device(
     device_id: uuid.UUID,
@@ -178,7 +191,11 @@ def revoke_device(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.get("/dev/otp-inbox", response_model=list[DevOtpInboxItem])
+@router.get(
+    "/dev/otp-inbox",
+    response_model=list[DevOtpInboxItem],
+    deprecated=True,
+)
 def dev_otp_inbox(
     db: DbSession,
     settings: AppSettings,

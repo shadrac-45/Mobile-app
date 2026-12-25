@@ -14,6 +14,7 @@ class TransactionReceiptResponse(BaseModel):
     reference: str
     kind: str
     type_label: str
+    spending_category: str | None = None
     direction: str
     status: ExternalStatus
     money_deducted: bool
@@ -38,6 +39,7 @@ class TransactionSnapshotDTO(BaseModel):
     account_id: uuid.UUID
     kind: str
     type_label: str
+    spending_category: str | None = None
     counterparty_name: str
     internal_status: str
     reversal_status: str
@@ -93,6 +95,7 @@ class TransactionStatusResponse(BaseModel):
     reference: str
     kind: str
     type_label: str
+    spending_category: str | None = None
     counterparty_name: str
     status: ExternalStatus
     money_deducted: bool

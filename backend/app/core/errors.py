@@ -1,12 +1,15 @@
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import InterfaceError, OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 PROBLEM_MEDIA_TYPE = "application/problem+json"
 ERROR_TYPE_BASE = "https://novabank.demo/errors/"
+logger = logging.getLogger("novabank.errors")
 
 
 class AppError(Exception):
@@ -116,10 +119,48 @@ def register_error_handlers(app: FastAPI) -> None:
             detail=str(exc.detail),
         )
 
+    @app.exception_handler(OperationalError)
+    async def handle_db_operational_error(
+        request: Request, _exc: OperationalError
+    ) -> JSONResponse:
+        logger.error(
+            "database operational error",
+            extra={"path": str(request.url.path), "method": request.method},
+        )
+        return build_problem_response(
+            request=request,
+            status_code=503,
+            code="SERVICE_UNAVAILABLE",
+            title="Service temporarily unavailable",
+            detail="The banking database is temporarily unavailable. Please try again shortly.",
+            error_type_slug="service-unavailable",
+        )
+
+    @app.exception_handler(InterfaceError)
+    async def handle_db_interface_error(
+        request: Request, _exc: InterfaceError
+    ) -> JSONResponse:
+        logger.error(
+            "database interface error",
+            extra={"path": str(request.url.path), "method": request.method},
+        )
+        return build_problem_response(
+            request=request,
+            status_code=503,
+            code="SERVICE_UNAVAILABLE",
+            title="Service temporarily unavailable",
+            detail="The banking database is temporarily unavailable. Please try again shortly.",
+            error_type_slug="service-unavailable",
+        )
+
     @app.exception_handler(Exception)
     async def handle_unexpected_error(
         request: Request, _exc: Exception
     ) -> JSONResponse:
+        logger.exception(
+            "unhandled server exception",
+            extra={"path": str(request.url.path), "method": request.method},
+        )
         return build_problem_response(
             request=request,
             status_code=500,

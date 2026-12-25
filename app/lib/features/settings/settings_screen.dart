@@ -7,6 +7,7 @@ import 'package:nova_bank/core/providers.dart';
 import 'package:nova_bank/core/theme/glass_tokens.dart';
 import 'package:nova_bank/core/theme/nova_theme.dart';
 import 'package:nova_bank/core/widgets/ember_glass.dart';
+import 'package:nova_bank/core/widgets/server_url_dialog.dart';
 import 'package:nova_bank/features/auth/auth_controller.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -142,57 +143,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  Future<void> _editServerUrl() async {
-    final api = ref.read(apiClientProvider);
-    final storage = ref.read(tokenStorageProvider);
-    final ctrl = TextEditingController(text: await api.getBaseUrl());
-    if (!mounted) return;
-    final saved = await showEmberGlassDialog<String>(
-      context: context,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Backend Server URL',
-              style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: ctrl,
-              keyboardType: TextInputType.url,
-              decoration: const InputDecoration(
-                helperText: 'USB: http://127.0.0.1:8000',
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel'),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size(84, 44)),
-                  onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-                  child: const Text('Save'),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-    if (saved != null) {
-      await storage.saveCustomApiBaseUrl(saved);
-    }
-  }
+  Future<void> _editServerUrl() => showServerUrlDialog(context, ref);
 
   @override
   Widget build(BuildContext context) {

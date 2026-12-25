@@ -1,4 +1,5 @@
 import uuid
+from typing import cast
 
 from sqlalchemy.orm import Session
 
@@ -7,7 +8,12 @@ from app.core.pagination import CursorPage, decode_cursor, encode_cursor
 from app.modules.audit.service import AuditService
 from app.modules.notifications.models import Alert
 from app.modules.notifications.repository import NotificationsRepository
-from app.modules.notifications.schemas import AlertResponse, MarkAlertsReadResponse
+from app.modules.notifications.schemas import (
+    AlertCategory,
+    AlertResponse,
+    AlertSeverity,
+    MarkAlertsReadResponse,
+)
 
 
 def _to_response(alert: Alert) -> AlertResponse:
@@ -15,6 +21,8 @@ def _to_response(alert: Alert) -> AlertResponse:
         id=alert.id,
         transaction_id=alert.transaction_id,
         kind=alert.kind,
+        category=cast(AlertCategory, alert.category),
+        severity=cast(AlertSeverity, alert.severity),
         title=alert.title,
         subtitle=alert.subtitle,
         unread=alert.unread,
@@ -32,6 +40,30 @@ class NotificationsService:
     ) -> None:
         self._repo = repo or NotificationsRepository()
         self._audit = audit or AuditService()
+
+    def create_alert(
+        self,
+        db: Session,
+        *,
+        user_id: uuid.UUID,
+        kind: str,
+        title: str,
+        subtitle: str,
+        category: AlertCategory = "transaction",
+        severity: AlertSeverity = "info",
+        transaction_id: uuid.UUID | None = None,
+    ) -> AlertResponse:
+        row = self._repo.create(
+            db,
+            user_id=user_id,
+            kind=kind,
+            category=category,
+            severity=severity,
+            title=title,
+            subtitle=subtitle,
+            transaction_id=transaction_id,
+        )
+        return _to_response(row)
 
     def list_alerts(
         self,

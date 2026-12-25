@@ -9,6 +9,7 @@ from sqlalchemy import text
 from app.core.config import get_settings, validate_production_safety
 from app.core.database import SessionLocal
 from app.core.logging import configure_logging
+from app.modules.identity.service import IdentityService
 from app.modules.payments.service import PaymentService
 
 logger = logging.getLogger("novabank.worker")
@@ -37,6 +38,7 @@ def poll_once(heartbeat_path: str) -> bool:
         outbox_count = service.process_outbox_batch(db)
         jobs_count = service.process_jobs_batch(db)
         escalated_count = service.escalate_stuck_pending_transactions(db)
+        IdentityService(settings=settings).prune_expired_rate_limits(db)
         if outbox_count or jobs_count or escalated_count:
             logger.info(
                 "worker batch complete",
