@@ -1,11 +1,11 @@
-const CACHE_NAME = "nova-bank-v5";
+const CACHE_NAME = "ember-bank-v5";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css?v=5",
   "./app.js?v=5",
   "./manifest.webmanifest",
-  "./assets/nova-bank-logo.png",
+  "./assets/ember-bank-logo.png",
   "./assets/icon-192.png",
   "./assets/icon-512.png"
 ];

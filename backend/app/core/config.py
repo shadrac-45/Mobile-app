@@ -4,8 +4,8 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DEFAULT_SECRET_MARKERS = ("dev-only", "change-me", "placeholder", "example")
-_DEFAULT_DB_PASSWORDS = ("novabank_app_dev_password", "novabank_dev_password")
-_PRIVILEGED_DB_ROLES = ("novabank_owner", "postgres")
+_DEFAULT_DB_PASSWORDS = ("emberbank_app_dev_password", "emberbank_dev_password")
+_PRIVILEGED_DB_ROLES = ("emberbank_owner", "postgres")
 
 
 class StartupConfigurationError(RuntimeError):
@@ -27,14 +27,14 @@ class Settings(BaseSettings):
 
     # Runtime database connection MUST use the least-privilege non-owner role.
     database_url: str = Field(
-        default="postgresql+psycopg://novabank_app:novabank_app_dev_password@db:5432/novabank"
+        default="postgresql+psycopg://emberbank_app:emberbank_app_dev_password@db:5432/emberbank"
     )
     # Table-owning role used strictly by Alembic migrations.
     migration_database_url: str = Field(
-        default="postgresql+psycopg://novabank_owner:novabank_owner_dev_password@db:5432/novabank"
+        default="postgresql+psycopg://emberbank_owner:emberbank_owner_dev_password@db:5432/emberbank"
     )
-    app_db_user: str = Field(default="novabank_app")
-    app_db_password: str = Field(default="novabank_app_dev_password")
+    app_db_user: str = Field(default="emberbank_app")
+    app_db_password: str = Field(default="emberbank_app_dev_password")
 
     simulator_base_url: str = Field(default="http://simulator:8010")
 

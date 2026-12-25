@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nova_bank/core/formatters/money_formatter.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
-import 'package:nova_bank/features/payments/pin_confirm_sheet.dart';
+import 'package:ember_bank/core/formatters/money_formatter.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/features/payments/pin_confirm_sheet.dart';
 
 class BillsScreen extends ConsumerStatefulWidget {
   const BillsScreen({super.key, this.accountId});
@@ -237,7 +237,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
             Text(
               'Account holder: $_customerName',
               style: const TextStyle(
-                color: NovaColors.successInk,
+                color: EmberColors.successInk,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -254,7 +254,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
-            Text(_error!, style: const TextStyle(color: NovaColors.failedInk)),
+            Text(_error!, style: const TextStyle(color: EmberColors.failedInk)),
           ],
           const SizedBox(height: 20),
           FilledButton(

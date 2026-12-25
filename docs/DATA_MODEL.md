@@ -1,4 +1,4 @@
-# Nova Bank Backend — Data Model Draft (Phase 0)
+# Ember Bank Backend — Data Model Draft (Phase 0)
 
 All monetary amounts are stored as **`BIGINT`** integer **pesewas** (`1 GH₵ = 100 pesewas`) paired with a 3-letter currency code (`GHS`). Zero floating-point columns exist anywhere in the schema. All timestamps are `TIMESTAMPTZ` in UTC.
 

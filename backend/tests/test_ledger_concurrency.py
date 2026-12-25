@@ -25,7 +25,7 @@ def _create_acct_in_own_session(
             user = User(
                 full_name="Concurrent User",
                 mobile_number=f"05{uuid.uuid4().int % 100_000_000:08d}",
-                email=f"conc-{uuid.uuid4().hex[:8]}@novabank.demo",
+                email=f"conc-{uuid.uuid4().hex[:8]}@emberbank.demo",
                 region="Ashanti",
                 consent_accepted=True,
                 consent_accepted_at=datetime.now(UTC),

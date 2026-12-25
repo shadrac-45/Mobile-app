@@ -31,7 +31,7 @@ def _get_http_client(timeout_seconds: float) -> httpx.Client:
 
 
 class ProviderClient:
-    """HTTP client for the standalone Nova Bank provider simulator.
+    """HTTP client for the standalone Ember Bank provider simulator.
 
     Timeouts, network errors, and 5xx responses ALWAYS map to PENDING
     so funds stay held until the outcome is definitively known.

@@ -12,7 +12,7 @@ from app.core.logging import configure_logging
 from app.modules.identity.service import IdentityService
 from app.modules.payments.service import PaymentService
 
-logger = logging.getLogger("novabank.worker")
+logger = logging.getLogger("emberbank.worker")
 _running = True
 
 

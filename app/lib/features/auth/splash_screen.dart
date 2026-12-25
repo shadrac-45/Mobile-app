@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_brand_widgets.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_brand_widgets.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
 
 /// Choreographed Ember Bank opening animation reproducing the 4-stage sequence
 /// from the supplied animation reference (`animation_for_login.mp4`):
@@ -270,7 +270,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     children: [
                       ColoredBox(
                         color: isDark
-                            ? NovaColors.darkBg
+                            ? EmberColors.darkBg
                             : const Color(0xFFF7FAFF),
                       ),
                       CustomPaint(

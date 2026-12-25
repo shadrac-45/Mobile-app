@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nova_bank/core/auth/biometric_service.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/storage/token_storage.dart';
+import 'package:ember_bank/core/auth/biometric_service.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/storage/token_storage.dart';
 
 final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
 

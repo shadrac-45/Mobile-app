@@ -6,24 +6,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/storage/token_storage.dart';
-import 'package:nova_bank/core/theme/glass_tokens.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_backdrop.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
-import 'package:nova_bank/core/widgets/glass_component_gallery.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
-import 'package:nova_bank/features/auth/auth_models.dart';
-import 'package:nova_bank/features/auth/sign_in_screen.dart';
-import 'package:nova_bank/features/auth/splash_screen.dart';
-import 'package:nova_bank/features/history/history_screen.dart';
-import 'package:nova_bank/features/home/home_shell.dart';
-import 'package:nova_bank/features/payments/choose_bank_screen.dart';
-import 'package:nova_bank/features/payments/pin_confirm_sheet.dart';
-import 'package:nova_bank/features/payments/transfers_tab_screen.dart';
-import 'package:nova_bank/features/settings/settings_screen.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/storage/token_storage.dart';
+import 'package:ember_bank/core/theme/glass_tokens.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_backdrop.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/core/widgets/glass_component_gallery.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/features/auth/auth_models.dart';
+import 'package:ember_bank/features/auth/sign_in_screen.dart';
+import 'package:ember_bank/features/auth/splash_screen.dart';
+import 'package:ember_bank/features/history/history_screen.dart';
+import 'package:ember_bank/features/home/home_shell.dart';
+import 'package:ember_bank/features/payments/choose_bank_screen.dart';
+import 'package:ember_bank/features/payments/pin_confirm_sheet.dart';
+import 'package:ember_bank/features/payments/transfers_tab_screen.dart';
+import 'package:ember_bank/features/settings/settings_screen.dart';
 
 const bool _captureEnabled = bool.fromEnvironment('CAPTURE_EVIDENCE');
 const String _phase = String.fromEnvironment('EVIDENCE_PHASE', defaultValue: 'after');
@@ -305,7 +305,7 @@ void main() {
         Widget child,
       ) async {
         final isDark = themeName == 'dark';
-        final baseTheme = isDark ? NovaTheme.dark() : NovaTheme.light();
+        final baseTheme = isDark ? EmberTheme.dark() : EmberTheme.light();
         final boundaryKey = GlobalKey();
         final themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
 
@@ -421,7 +421,7 @@ void main() {
                         TextButton(onPressed: () {}, child: const Text('Keep going')),
                         FilledButton(
                           style: FilledButton.styleFrom(
-                            backgroundColor: NovaColors.failedInk,
+                            backgroundColor: EmberColors.failedInk,
                             minimumSize: const Size(88, 44),
                           ),
                           onPressed: () {},

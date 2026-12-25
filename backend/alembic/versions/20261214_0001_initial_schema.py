@@ -1,4 +1,4 @@
-"""Initial Nova Bank backend schema (36 tables, DB triggers, least-privilege app role).
+"""Initial Ember Bank backend schema (36 tables, DB triggers, least-privilege app role).
 
 Revision ID: 20261214_0001
 Revises:
@@ -1133,8 +1133,8 @@ def upgrade() -> None:
     )
 
     # Least-privilege non-owner runtime database role
-    app_role = os.environ.get("APP_DB_USER", "novabank_app")
-    app_password = os.environ.get("APP_DB_PASSWORD", "novabank_app_dev_password")
+    app_role = os.environ.get("APP_DB_USER", "emberbank_app")
+    app_password = os.environ.get("APP_DB_PASSWORD", "emberbank_app_dev_password")
     q_role = _quote_ident(app_role)
     q_pass = _quote_literal(app_password)
 
@@ -1207,7 +1207,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    app_role = os.environ.get("APP_DB_USER", "novabank_app")
+    app_role = os.environ.get("APP_DB_USER", "emberbank_app")
     q_role = _quote_ident(app_role)
     op.execute(
         f"""

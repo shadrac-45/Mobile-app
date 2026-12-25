@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/storage/token_storage.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_backdrop.dart';
-import 'package:nova_bank/core/widgets/ember_floating_dock.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
-import 'package:nova_bank/features/auth/auth_models.dart';
-import 'package:nova_bank/features/home/home_shell.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/storage/token_storage.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_backdrop.dart';
+import 'package:ember_bank/core/widgets/ember_floating_dock.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/features/auth/auth_models.dart';
+import 'package:ember_bank/features/home/home_shell.dart';
 
 class _FakeStorage extends TokenStorage {}
 
@@ -121,7 +121,7 @@ Widget _wrapHome({
       ),
     ],
     child: MaterialApp(
-      theme: NovaTheme.light(),
+      theme: EmberTheme.light(),
       home: MediaQuery(
         data: MediaQueryData(
           size: const Size(390, 844),

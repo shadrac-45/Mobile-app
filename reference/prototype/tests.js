@@ -31,20 +31,20 @@ function test(name, fn) {
 
 test("PWA installability: manifest, service worker, and 192/512 icons exist", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "manifest.webmanifest"), "utf8"));
-  assert.strictEqual(manifest.name, "Nova Bank");
+  assert.strictEqual(manifest.name, "Ember Bank");
   assert.strictEqual(manifest.display, "standalone");
   assert.ok(manifest.icons.some((i) => i.sizes === "192x192"));
   assert.ok(manifest.icons.some((i) => i.sizes === "512x512"));
 
   assert.ok(fs.statSync(path.join(__dirname, "assets", "icon-192.png")).size > 1000);
   assert.ok(fs.statSync(path.join(__dirname, "assets", "icon-512.png")).size > 5000);
-  assert.ok(fs.statSync(path.join(__dirname, "assets", "nova-bank-logo.png")).size > 10000);
+  assert.ok(fs.statSync(path.join(__dirname, "assets", "ember-bank-logo.png")).size > 10000);
 
   const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
   const sw = fs.readFileSync(path.join(__dirname, "sw.js"), "utf8");
   const css = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
   assert.ok(html.includes('rel="manifest" href="manifest.webmanifest"'));
-  assert.ok(sw.includes("nova-bank-v5"));
+  assert.ok(sw.includes("ember-bank-v5"));
   assert.ok(css.includes("@media (display-mode: standalone)"));
   assert.ok(css.includes("--screen-px: 18px") && css.includes("scrollbar-width: none"));
   assert.ok(css.includes(".phone-frame svg") && css.includes(".detail-row > svg") && css.includes(".alert-row > svg"));
@@ -68,10 +68,10 @@ test("Send Money: bank account & Mobile Money lookup, tiered fees, and validatio
   assert.strictEqual(lookupRecipient("3000400050", "Savannah Rural Bank", "bank").name, "Kwame Mensah");
   assert.strictEqual(lookupRecipient("9999999999", "Accra Trust Bank", "bank").found, false);
 
-  const momoKnown = lookupRecipient("0542871934", "AirtelNova MoMo", "momo", "Alex Mensah");
+  const momoKnown = lookupRecipient("0542871934", "AirtelEmber MoMo", "momo", "Alex Mensah");
   assert.strictEqual(momoKnown.found, true);
   assert.strictEqual(momoKnown.name, "Ama Boateng");
-  assert.strictEqual(lookupRecipient("1234567890", "AirtelNova MoMo", "momo").found, false);
+  assert.strictEqual(lookupRecipient("1234567890", "AirtelEmber MoMo", "momo").found, false);
 
   assert.strictEqual(calculateFee("transfer", 200), 1.0);
   assert.strictEqual(calculateFee("transfer", 500.01), 2.5);
@@ -82,7 +82,7 @@ test("Send Money: bank account & Mobile Money lookup, tiered fees, and validatio
   assert.strictEqual(ok.total, 201.0);
 });
 
-test("Nova Flex Loan offer estimator calculates flat monthly interest accurately", () => {
+test("Ember Flex Loan offer estimator calculates flat monthly interest accurately", () => {
   const q = calculateLoanQuote(1000, 6);
   assert.strictEqual(q.interest, 108);
   assert.strictEqual(q.totalRepay, 1108);
@@ -118,4 +118,4 @@ for (const t of tests) {
   passed += 1;
   console.log(`PASS: ${t.name}`);
 }
-console.log(`\n${passed}/${tests.length} Nova Bank PWA & banking tests passed.`);
+console.log(`\n${passed}/${tests.length} Ember Bank PWA & banking tests passed.`);

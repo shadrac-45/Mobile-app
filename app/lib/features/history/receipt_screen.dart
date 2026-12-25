@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nova_bank/core/formatters/money_formatter.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
-import 'package:nova_bank/features/payments/pin_confirm_sheet.dart';
+import 'package:ember_bank/core/formatters/money_formatter.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/features/payments/pin_confirm_sheet.dart';
 
 class ReceiptScreen extends ConsumerStatefulWidget {
   const ReceiptScreen({super.key, required this.transactionId});

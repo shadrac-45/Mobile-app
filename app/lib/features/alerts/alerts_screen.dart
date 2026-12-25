@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
 
 class AlertsScreen extends ConsumerStatefulWidget {
   const AlertsScreen({super.key});

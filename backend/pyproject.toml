@@ -1,7 +1,7 @@
 [project]
-name = "nova-bank-backend"
+name = "ember-bank-backend"
 version = "0.1.0"
-description = "Nova Bank modular monolith backend (Group 8, GCTU HCI)"
+description = "Ember Bank modular monolith backend (Group 8, GCTU HCI)"
 requires-python = ">=3.12"
 
 [tool.ruff]

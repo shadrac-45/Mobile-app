@@ -51,7 +51,7 @@ def test_random_ledger_sequences_preserve_zero_sum_and_non_negative_customers(
             u = User(
                 full_name=f"Hyp User {idx}",
                 mobile_number=f"05{uuid.uuid4().int % 100_000_000:08d}",
-                email=f"hyp-{uuid.uuid4().hex[:8]}@novabank.demo",
+                email=f"hyp-{uuid.uuid4().hex[:8]}@emberbank.demo",
                 region="Greater Accra",
                 consent_accepted=True,
                 consent_accepted_at=datetime.now(UTC),

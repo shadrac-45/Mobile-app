@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nova_bank/core/widgets/ember_floating_dock.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
-import 'package:nova_bank/features/history/history_screen.dart';
-import 'package:nova_bank/features/home/home_screen.dart';
-import 'package:nova_bank/features/payments/transfers_tab_screen.dart';
-import 'package:nova_bank/features/settings/settings_screen.dart';
+import 'package:ember_bank/core/widgets/ember_floating_dock.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/features/history/history_screen.dart';
+import 'package:ember_bank/features/home/home_screen.dart';
+import 'package:ember_bank/features/payments/transfers_tab_screen.dart';
+import 'package:ember_bank/features/settings/settings_screen.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key, this.initialIndex = 0});

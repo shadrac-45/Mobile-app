@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nova_bank/core/formatters/money_formatter.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/theme/glass_tokens.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/core/formatters/money_formatter.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/theme/glass_tokens.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
 import 'package:uuid/uuid.dart';
 
 /// Canonical flow terminology from the refinement report:
@@ -51,7 +51,7 @@ Future<bool> confirmDiscardDraft(BuildContext context, String kind) async {
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: NovaColors.failedInk,
+                  backgroundColor: EmberColors.failedInk,
                   minimumSize: const Size(88, 44),
                 ),
                 onPressed: () => Navigator.pop(ctx, true),
@@ -239,7 +239,7 @@ class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
             ),
           if (_error != null) ...[
             const SizedBox(height: 10),
-            Text(_error!, style: const TextStyle(color: NovaColors.failedInk)),
+            Text(_error!, style: const TextStyle(color: EmberColors.failedInk)),
           ],
           const SizedBox(height: 16),
           FilledButton(
@@ -336,23 +336,23 @@ class _PaymentResultSheetState extends ConsumerState<PaymentResultSheet> {
     final (String guidance, Color bg, Color fg) = switch (status) {
       'SUCCESSFUL' => (
         'Your ${term.toLowerCase()} is complete.',
-        NovaColors.successBg,
-        NovaColors.successInk,
+        EmberColors.successBg,
+        EmberColors.successInk,
       ),
       'FAILED' when !deducted => (
         'No money has been deducted.',
-        NovaColors.failedBg,
-        NovaColors.failedInk,
+        EmberColors.failedBg,
+        EmberColors.failedInk,
       ),
       'FAILED' => (
         'Your money will be returned within 1 business day (sample).',
-        NovaColors.warnBg,
-        NovaColors.warnInk,
+        EmberColors.warnBg,
+        EmberColors.warnInk,
       ),
       _ => (
         'Do not repeat this ${term.toLowerCase()}. Last updated: ${_formatTime(_lastUpdated)}',
-        NovaColors.pendingBg,
-        NovaColors.pendingSlate,
+        EmberColors.pendingBg,
+        EmberColors.pendingSlate,
       ),
     };
 

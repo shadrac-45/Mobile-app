@@ -50,7 +50,7 @@ def _make_user(db: Session, tag: str) -> User:
     u = User(
         full_name=f"Test User {tag}",
         mobile_number=f"02{uuid.uuid4().int % 100_000_000:08d}",
-        email=f"{tag}-{uuid.uuid4().hex[:6]}@novabank.demo",
+        email=f"{tag}-{uuid.uuid4().hex[:6]}@emberbank.demo",
         region="Greater Accra",
         consent_accepted=True,
         consent_accepted_at=datetime.now(UTC),

@@ -14,8 +14,8 @@ _DATA: dict[str, Any] = json.loads(DATA_FILE.read_text(encoding="utf-8"))
 _USER_CYCLE = itertools.cycle(_DATA["users"])
 
 
-class NovaBankCustomer(HttpUser):
-    """Simulates concurrent Nova Bank customers performing reads and payments."""
+class EmberBankCustomer(HttpUser):
+    """Simulates concurrent Ember Bank customers performing reads and payments."""
 
     wait_time = between(0.2, 0.8)
 

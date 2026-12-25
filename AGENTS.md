@@ -1,6 +1,6 @@
-# AGENTS.md — Standing Engineering Rules for Nova Bank Backend
+# AGENTS.md — Standing Engineering Rules for Ember Bank Backend
 
-These standing rules govern all backend engineering work on **Nova Bank** (Group 8, GCTU HCI). They codify Sections 2, 5, 6, 7, and 13 of the backend build specification.
+These standing rules govern all backend engineering work on **Ember Bank** (Group 8, GCTU HCI). They codify Sections 2, 5, 6, 7, and 13 of the backend build specification.
 
 ---
 
@@ -11,10 +11,10 @@ When sources disagree, follow this strict order and record every conflict and as
 1. **Money-safety and security rules** in the backend build specification (and this file)
 2. **Group 8's proposal** in `reference/`
 3. **The prototype's behaviour and data** in `reference/prototype/`
-4. **The two reference documents** (`nova-bank-ui-recreation-prompt.md`, `nova-bank-refinement-completion-report.md`)
+4. **The two reference documents** (`ember-bank-ui-recreation-prompt.md`, `ember-bank-refinement-completion-report.md`)
 
 If the proposal contradicts this brief, **stop and ask**.
-Nova Bank is fictional. Use demo money and made-up data only; never connect to real banks, mobile money networks, billers, or SMS providers.
+Ember Bank is fictional. Use demo money and made-up data only; never connect to real banks, mobile money networks, billers, or SMS providers.
 
 ---
 

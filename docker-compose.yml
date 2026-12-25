@@ -1,18 +1,18 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: novabank-db
+    container_name: emberbank-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-novabank_owner}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-novabank_owner_dev_password}
-      POSTGRES_DB: ${POSTGRES_DB:-novabank}
+      POSTGRES_USER: ${POSTGRES_USER:-emberbank_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-emberbank_owner_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-emberbank}
     ports:
       - "5432:5432"
     volumes:
-      - novabank_pgdata:/var/lib/postgresql/data
+      - emberbank_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-novabank_owner} -d ${POSTGRES_DB:-novabank}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-emberbank_owner} -d ${POSTGRES_DB:-emberbank}"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -21,7 +21,7 @@ services:
     build:
       context: ./simulator
       dockerfile: Dockerfile
-    container_name: novabank-simulator
+    container_name: emberbank-simulator
     restart: unless-stopped
     environment:
       WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-only-change-me-32-bytes-minimum-webhook-secret}
@@ -38,17 +38,17 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: novabank-api
+    container_name: emberbank-api
     restart: unless-stopped
     environment:
       APP_ENV: ${APP_ENV:-development}
       DEV_TOOLS_ENABLED: ${DEV_TOOLS_ENABLED:-true}
       SCENARIO_SWITCH_ENABLED: ${SCENARIO_SWITCH_ENABLED:-true}
       DEFAULT_SCENARIO: ${DEFAULT_SCENARIO:-auto}
-      APP_DB_USER: ${APP_DB_USER:-novabank_app}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-novabank_app_dev_password}
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://novabank_app:novabank_app_dev_password@db:5432/novabank}
-      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:-postgresql+psycopg://novabank_owner:novabank_owner_dev_password@db:5432/novabank}
+      APP_DB_USER: ${APP_DB_USER:-emberbank_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-emberbank_app_dev_password}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://emberbank_app:emberbank_app_dev_password@db:5432/emberbank}
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:-postgresql+psycopg://emberbank_owner:emberbank_owner_dev_password@db:5432/emberbank}
       SIMULATOR_BASE_URL: ${SIMULATOR_BASE_URL:-http://simulator:8010}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-change-me-32-bytes-minimum-jwt-secret-key}
       PIN_PEPPER: ${PIN_PEPPER:-dev-only-change-me-32-bytes-minimum-pin-pepper-key}
@@ -71,7 +71,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: novabank-worker
+    container_name: emberbank-worker
     restart: unless-stopped
     command: ["python", "-m", "app.worker.main"]
     environment:
@@ -80,7 +80,7 @@ services:
       SCENARIO_SWITCH_ENABLED: ${SCENARIO_SWITCH_ENABLED:-true}
       DEFAULT_SCENARIO: ${DEFAULT_SCENARIO:-auto}
       SIMULATOR_BASE_URL: ${SIMULATOR_BASE_URL:-http://simulator:8010}
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://novabank_app:novabank_app_dev_password@db:5432/novabank}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://emberbank_app:emberbank_app_dev_password@db:5432/emberbank}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-change-me-32-bytes-minimum-jwt-secret-key}
       PIN_PEPPER: ${PIN_PEPPER:-dev-only-change-me-32-bytes-minimum-pin-pepper-key}
       WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-only-change-me-32-bytes-minimum-webhook-secret}
@@ -100,4 +100,4 @@ services:
       retries: 20
 
 volumes:
-  novabank_pgdata:
+  emberbank_pgdata:

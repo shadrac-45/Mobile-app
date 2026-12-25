@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nova_bank/features/alerts/alerts_screen.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
-import 'package:nova_bank/features/auth/auth_models.dart';
-import 'package:nova_bank/features/auth/otp_verify_screen.dart';
-import 'package:nova_bank/features/auth/pin_reset_screen.dart';
-import 'package:nova_bank/features/auth/sign_in_screen.dart';
-import 'package:nova_bank/features/auth/splash_screen.dart';
-import 'package:nova_bank/features/auth/welcome_screen.dart';
-import 'package:nova_bank/features/history/receipt_screen.dart';
-import 'package:nova_bank/features/home/home_shell.dart';
-import 'package:nova_bank/features/home/receive_money_screen.dart';
-import 'package:nova_bank/features/onboarding/onboarding_flow_screen.dart';
-import 'package:nova_bank/features/payments/airtime_screen.dart';
-import 'package:nova_bank/features/payments/bills_screen.dart';
-import 'package:nova_bank/features/payments/transfer_screen.dart';
+import 'package:ember_bank/features/alerts/alerts_screen.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/features/auth/auth_models.dart';
+import 'package:ember_bank/features/auth/otp_verify_screen.dart';
+import 'package:ember_bank/features/auth/pin_reset_screen.dart';
+import 'package:ember_bank/features/auth/sign_in_screen.dart';
+import 'package:ember_bank/features/auth/splash_screen.dart';
+import 'package:ember_bank/features/auth/welcome_screen.dart';
+import 'package:ember_bank/features/history/receipt_screen.dart';
+import 'package:ember_bank/features/home/home_shell.dart';
+import 'package:ember_bank/features/home/receive_money_screen.dart';
+import 'package:ember_bank/features/onboarding/onboarding_flow_screen.dart';
+import 'package:ember_bank/features/payments/airtime_screen.dart';
+import 'package:ember_bank/features/payments/bills_screen.dart';
+import 'package:ember_bank/features/payments/transfer_screen.dart';
 
 GoRouter createAppRouter(Ref ref) {
   return GoRouter(

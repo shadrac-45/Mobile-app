@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nova_bank/core/formatters/money_formatter.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
-import 'package:nova_bank/features/payments/pin_confirm_sheet.dart';
+import 'package:ember_bank/core/formatters/money_formatter.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/features/payments/pin_confirm_sheet.dart';
 
 class AirtimeScreen extends ConsumerStatefulWidget {
   const AirtimeScreen({super.key, this.accountId});
@@ -150,16 +150,16 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
                   decoration: BoxDecoration(
                     color: selected
                         ? (isDark
-                            ? NovaColors.darkSurface2
-                            : NovaColors.brandTint)
+                            ? EmberColors.darkSurface2
+                            : EmberColors.brandTint)
                         : (isDark
-                            ? NovaColors.darkSurface
-                            : NovaColors.lightSurface),
+                            ? EmberColors.darkSurface
+                            : EmberColors.lightSurface),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: selected
-                          ? NovaColors.brand
-                          : (isDark ? NovaColors.darkLine : NovaColors.lightLine),
+                          ? EmberColors.brand
+                          : (isDark ? EmberColors.darkLine : EmberColors.lightLine),
                       width: selected ? 1.5 : 1,
                     ),
                   ),
@@ -173,8 +173,8 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
                           fontWeight:
                               selected ? FontWeight.w700 : FontWeight.w500,
                           color: isDark
-                              ? NovaColors.darkInk
-                              : NovaColors.lightInk,
+                              ? EmberColors.darkInk
+                              : EmberColors.lightInk,
                         ),
                       ),
                       if (helperText != null && helperText.isNotEmpty) ...[
@@ -227,7 +227,7 @@ class _AirtimeScreenState extends ConsumerState<AirtimeScreen> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
-            Text(_error!, style: const TextStyle(color: NovaColors.failedInk)),
+            Text(_error!, style: const TextStyle(color: EmberColors.failedInk)),
           ],
           const SizedBox(height: 20),
           FilledButton(

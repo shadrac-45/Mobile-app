@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nova_bank/core/auth/biometric_service.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/theme/glass_tokens.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
-import 'package:nova_bank/core/widgets/server_url_dialog.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/core/auth/biometric_service.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/theme/glass_tokens.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/core/widgets/server_url_dialog.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -168,8 +168,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Card(
             child: ListTile(
               leading: const CircleAvatar(
-                backgroundColor: NovaColors.brandTint,
-                child: Icon(Icons.person_outline, color: NovaColors.brand),
+                backgroundColor: EmberColors.brandTint,
+                child: Icon(Icons.person_outline, color: EmberColors.brand),
               ),
               title: Text(
                 profile?.fullName ?? 'Ember Bank Customer',
@@ -271,8 +271,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         : Icons.fingerprint_rounded,
                     color: auth.biometricAvailable
                         ? (Theme.of(context).brightness == Brightness.dark
-                            ? NovaColors.brandInkDark
-                            : NovaColors.brand)
+                            ? EmberColors.brandInkDark
+                            : EmberColors.brand)
                         : Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   title: const Text('Biometric Login'),
@@ -321,7 +321,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             },
             child: const Text(
               'Sign out from all devices',
-              style: TextStyle(color: NovaColors.failedInk),
+              style: TextStyle(color: EmberColors.failedInk),
             ),
           ),
         ],

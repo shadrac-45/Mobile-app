@@ -1,1 +1,1 @@
-"""Nova Bank backend Phase 1 test suite."""
+"""Ember Bank backend Phase 1 test suite."""

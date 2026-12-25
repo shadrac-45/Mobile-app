@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nova Bank — Design Tokens & Selective Glassmorphism Stylesheet
+   Ember Bank — Design Tokens & Selective Glassmorphism Stylesheet
    Group 8, GCTU · 393 x 832 px Portrait Phone Prototype (Light & Dark)
    ========================================================================== */
 
@@ -749,10 +749,10 @@ button {
 }
 
 .welcome-logo-wrap--animate {
-  animation: novaLogoSlide 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: emberLogoSlide 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes novaLogoSlide {
+@keyframes emberLogoSlide {
   from {
     opacity: 0;
     transform: translateY(-90px);
@@ -2420,7 +2420,7 @@ button {
   letter-spacing: 0.12em;
 }
 
-/* Horizontal Nova Bank Offers Strip */
+/* Horizontal Ember Bank Offers Strip */
 .offers-scroll {
   display: flex;
   gap: 10px;

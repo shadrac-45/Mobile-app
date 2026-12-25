@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:nova_bank/core/config/app_config.dart';
-import 'package:nova_bank/core/storage/token_storage.dart';
+import 'package:ember_bank/core/config/app_config.dart';
+import 'package:ember_bank/core/storage/token_storage.dart';
 
 class ApiException implements Exception {
   const ApiException({

@@ -1,7 +1,7 @@
 """One-command non-production demo reset.
 
 Uses Alembic downgrade/upgrade (as table owner) so append-only and no-truncate
-triggers remain fully enforced, then re-seeds via LedgerService as novabank_app.
+triggers remain fully enforced, then re-seeds via LedgerService as emberbank_app.
 
 Run with:
     python -m scripts.reset_demo

@@ -1,4 +1,4 @@
-# Nova Bank Backend — Operations Runbook
+# Ember Bank Backend — Operations Runbook
 
 ## 1. Starting & Checking Health
 
@@ -27,15 +27,15 @@ docker compose exec -T api python -m scripts.reset_demo
 
 Expected output:
 ```text
-Nova Bank demo reset complete: {'created_alex': True, 'alex_posted_pesewas': 497950, 'alex_available_pesewas': 482750, 'global_net_sum': 0}
+Ember Bank demo reset complete: {'created_alex': True, 'alex_posted_pesewas': 497950, 'alex_available_pesewas': 482750, 'global_net_sum': 0}
 ```
 
 ### Seeded Demo Accounts (dev/demo only — never use in production)
 - **Customer:** Alex Mensah — mobile `0245550101`, PIN `1234`, account `1029384756` (`•••• 4756`), available `GH₵ 4,827.50`
 - **Staff (`StaffDemo!2026`):**
-  - `support@novabank.demo` (`support`)
-  - `ops@novabank.demo` (`operations`)
-  - `supervisor@novabank.demo` (`supervisor`)
+  - `support@emberbank.demo` (`support`)
+  - `ops@emberbank.demo` (`operations`)
+  - `supervisor@emberbank.demo` (`supervisor`)
 
 ---
 
@@ -46,13 +46,13 @@ Nova Bank demo reset complete: {'created_alex': True, 'alex_posted_pesewas': 497
 2. Inspect open escalations via `GET /v1/backoffice/escalations` (`operations` or `supervisor` JWT).
 3. Query the provider simulator at `GET http://localhost:8010/provider/payments/{reference}`.
 4. If the provider still reports `PROCESSING`, resolve via `POST /provider/payments/{reference}/resolve` (with `status`: `SUCCESSFUL`, `FAILED`, or `FAILED_AFTER_DEBIT` and `send_webhook: true`) or wait for the worker's `POLL_PROVIDER_STATUS` job.
-5. Check `novabank-worker` logs if jobs are not progressing:
+5. Check `emberbank-worker` logs if jobs are not progressing:
    ```bash
    docker compose logs --tail=100 worker
    ```
 
 ### Outbox / API Crash Recovery
-If `novabank-api` crashes between Phase A DB commit and Phase B simulator call, `novabank-worker` automatically picks up the unpublished `PAYMENT_INITIATED` row from `outbox_events`, enqueues `POLL_PROVIDER_STATUS`, submits to the simulator idempotently by `reference`, and settles/releases/reverses the hold.
+If `emberbank-api` crashes between Phase A DB commit and Phase B simulator call, `emberbank-worker` automatically picks up the unpublished `PAYMENT_INITIATED` row from `outbox_events`, enqueues `POLL_PROVIDER_STATUS`, submits to the simulator idempotently by `reference`, and settles/releases/reverses the hold.
 
 ### Manual Adjustments & Reversals (Maker-Checker)
 1. `support`, `operations`, or `supervisor` submits `POST /v1/backoffice/maker-checker` (`REVERSAL`, `CREDIT_ADJUSTMENT`, or `DEBIT_ADJUSTMENT`).
@@ -77,7 +77,7 @@ Run against the running Docker Compose stack:
 sh backend/scripts/backup_restore_test.sh
 ```
 
-The script dumps `novabank` with `pg_dump -Fc`, restores into `novabank_restore_test`, verifies 36 application tables (+ `alembic_version`), Alex Mensah's posted/available balances (`497950` / `482750`), global ledger net sum (`0`), and all immutability/balance triggers (`>= 6`), then drops the temporary database.
+The script dumps `emberbank` with `pg_dump -Fc`, restores into `emberbank_restore_test`, verifies 36 application tables (+ `alembic_version`), Alex Mensah's posted/available balances (`497950` / `482750`), global ledger net sum (`0`), and all immutability/balance triggers (`>= 6`), then drops the temporary database.
 
 ---
 
@@ -88,7 +88,7 @@ When `APP_ENV=production`, both `api` and `worker` refuse to start if:
 - `SCENARIO_SWITCH_ENABLED=true`
 - `DEFAULT_SCENARIO != auto`
 - `JWT_SECRET_KEY`, `PIN_PEPPER`, or `WEBHOOK_SECRET` is empty, `< 32` characters, or contains default markers (`dev-only`, `change-me`, `placeholder`, `example`)
-- `DATABASE_URL` uses a privileged role (`novabank_owner`, `postgres`) or a default dev password.
+- `DATABASE_URL` uses a privileged role (`emberbank_owner`, `postgres`) or a default dev password.
 
 ---
 

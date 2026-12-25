@@ -1,4 +1,4 @@
-# nova_bank
+# ember_bank
 
 A new Flutter project.
 

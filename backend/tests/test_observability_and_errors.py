@@ -28,8 +28,8 @@ def test_health_ready_and_metrics(client: TestClient) -> None:
 
     m = client.get("/metrics")
     assert m.status_code == 200
-    assert "novabank_http_requests_total" in m.text
-    assert "novabank_http_request_duration_seconds" in m.text
+    assert "emberbank_http_requests_total" in m.text
+    assert "emberbank_http_request_duration_seconds" in m.text
 
 
 def test_ready_returns_503_problem_details_when_simulator_unreachable() -> None:
@@ -101,7 +101,7 @@ def test_structured_log_redacts_secrets_and_masks_account_numbers() -> None:
     token = request_id_var.set("req-log-test")
     try:
         record = logging.LogRecord(
-            name="novabank.test",
+            name="emberbank.test",
             level=logging.INFO,
             pathname=__file__,
             lineno=1,

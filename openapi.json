@@ -116,6 +116,18 @@
       },
       "AlertResponse": {
         "properties": {
+          "category": {
+            "default": "transaction",
+            "enum": [
+              "transaction",
+              "security",
+              "login",
+              "account",
+              "announcement"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -133,6 +145,16 @@
           "resolved": {
             "title": "Resolved",
             "type": "boolean"
+          },
+          "severity": {
+            "default": "info",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
           },
           "subtitle": {
             "title": "Subtitle",
@@ -350,6 +372,28 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "official_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Name"
+          },
+          "search_terms": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Terms"
           }
         },
         "required": [
@@ -1046,6 +1090,23 @@
       },
       "DeviceResponse": {
         "properties": {
+          "biometric_enabled": {
+            "default": false,
+            "title": "Biometric Enabled",
+            "type": "boolean"
+          },
+          "biometric_enrolled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Biometric Enrolled At"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -1543,6 +1604,17 @@
             "title": "Code",
             "type": "string"
           },
+          "helper_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Helper Text"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -1551,6 +1623,11 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "sort_order": {
+            "default": 0,
+            "title": "Sort Order",
+            "type": "integer"
           }
         },
         "required": [
@@ -1559,6 +1636,138 @@
           "name"
         ],
         "title": "NetworkResponse",
+        "type": "object"
+      },
+      "OnboardingProfileResponse": {
+        "properties": {
+          "account_purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Purpose"
+          },
+          "communication_channel": {
+            "default": "in_app_and_sms",
+            "title": "Communication Channel",
+            "type": "string"
+          },
+          "email_verified_simulated": {
+            "default": false,
+            "title": "Email Verified Simulated",
+            "type": "boolean"
+          },
+          "employment_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employment Status"
+          },
+          "id_document_type_simulated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Document Type Simulated"
+          },
+          "kyc_status_simulated": {
+            "default": "NOT_STARTED",
+            "enum": [
+              "NOT_STARTED",
+              "PENDING",
+              "VERIFIED",
+              "UNSUCCESSFUL"
+            ],
+            "title": "Kyc Status Simulated",
+            "type": "string"
+          },
+          "monthly_income_band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Income Band"
+          },
+          "onboarding_status": {
+            "default": "BASIC",
+            "enum": [
+              "BASIC",
+              "IN_PROGRESS",
+              "COMPLETED"
+            ],
+            "title": "Onboarding Status",
+            "type": "string"
+          },
+          "phone_verified_simulated": {
+            "default": false,
+            "title": "Phone Verified Simulated",
+            "type": "boolean"
+          },
+          "preferred_account_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Account Label"
+          },
+          "security_questions_configured": {
+            "default": false,
+            "title": "Security Questions Configured",
+            "type": "boolean"
+          },
+          "source_of_funds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Of Funds"
+          },
+          "terms_version": {
+            "default": "v1.1",
+            "title": "Terms Version",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "updated_at"
+        ],
+        "title": "OnboardingProfileResponse",
         "type": "object"
       },
       "OtpChallengeResponse": {
@@ -2477,6 +2686,17 @@
             "title": "Source Account Masked",
             "type": "string"
           },
+          "spending_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spending Category"
+          },
           "status": {
             "enum": [
               "PENDING",
@@ -2583,6 +2803,17 @@
             "title": "Reversal Status",
             "type": "string"
           },
+          "spending_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spending Category"
+          },
           "status": {
             "enum": [
               "PENDING",
@@ -2628,6 +2859,20 @@
           "updated_at"
         ],
         "title": "TransactionStatusResponse",
+        "type": "object"
+      },
+      "UpdateDeviceBiometricRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "UpdateDeviceBiometricRequest",
         "type": "object"
       },
       "UpdateDisputeStageRequest": {
@@ -2741,6 +2986,134 @@
         "title": "UpdateSettingsRequest",
         "type": "object"
       },
+      "UpsertOnboardingProfileRequest": {
+        "additionalProperties": false,
+        "description": "Act-843 data-minimised update payload (`extra='forbid'` rejects raw ID numbers/secrets).",
+        "properties": {
+          "account_purpose": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Purpose"
+          },
+          "communication_channel": {
+            "default": "in_app_and_sms",
+            "maxLength": 32,
+            "title": "Communication Channel",
+            "type": "string"
+          },
+          "email_verified_simulated": {
+            "default": false,
+            "title": "Email Verified Simulated",
+            "type": "boolean"
+          },
+          "employment_status": {
+            "anyOf": [
+              {
+                "maxLength": 48,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employment Status"
+          },
+          "id_document_type_simulated": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Document Type Simulated"
+          },
+          "kyc_status_simulated": {
+            "default": "NOT_STARTED",
+            "enum": [
+              "NOT_STARTED",
+              "PENDING",
+              "VERIFIED",
+              "UNSUCCESSFUL"
+            ],
+            "title": "Kyc Status Simulated",
+            "type": "string"
+          },
+          "monthly_income_band": {
+            "anyOf": [
+              {
+                "maxLength": 48,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Income Band"
+          },
+          "onboarding_status": {
+            "default": "COMPLETED",
+            "enum": [
+              "BASIC",
+              "IN_PROGRESS",
+              "COMPLETED"
+            ],
+            "title": "Onboarding Status",
+            "type": "string"
+          },
+          "phone_verified_simulated": {
+            "default": false,
+            "title": "Phone Verified Simulated",
+            "type": "boolean"
+          },
+          "preferred_account_label": {
+            "anyOf": [
+              {
+                "maxLength": 48,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Account Label"
+          },
+          "security_questions_configured": {
+            "default": false,
+            "title": "Security Questions Configured",
+            "type": "boolean"
+          },
+          "source_of_funds": {
+            "anyOf": [
+              {
+                "maxLength": 48,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Of Funds"
+          },
+          "terms_version": {
+            "default": "v1.1",
+            "maxLength": 24,
+            "title": "Terms Version",
+            "type": "string"
+          }
+        },
+        "title": "UpsertOnboardingProfileRequest",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -2812,7 +3185,7 @@
     }
   },
   "info": {
-    "title": "Nova Bank API",
+    "title": "Ember Bank API",
     "version": "0.1.0"
   },
   "openapi": "3.1.0",
@@ -3162,6 +3535,7 @@
     },
     "/v1/auth/dev/otp-inbox": {
       "get": {
+        "deprecated": true,
         "operationId": "dev_otp_inbox_v1_auth_dev_otp_inbox_get",
         "parameters": [
           {
@@ -3238,6 +3612,52 @@
           }
         ],
         "summary": "List Devices",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/devices/current/biometric": {
+      "patch": {
+        "operationId": "update_current_device_biometric_v1_auth_devices_current_biometric_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDeviceBiometricRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Current Device Biometric",
         "tags": [
           "auth"
         ]
@@ -4580,6 +5000,24 @@
     "/v1/banks": {
       "get": {
         "operationId": "list_banks_v1_banks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -4594,6 +5032,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -5038,6 +5486,76 @@
           }
         ],
         "summary": "Get Me",
+        "tags": [
+          "customers"
+        ]
+      }
+    },
+    "/v1/me/onboarding": {
+      "get": {
+        "operationId": "get_my_onboarding_v1_me_onboarding_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Onboarding",
+        "tags": [
+          "customers"
+        ]
+      },
+      "put": {
+        "operationId": "upsert_my_onboarding_v1_me_onboarding_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertOnboardingProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upsert My Onboarding",
         "tags": [
           "customers"
         ]

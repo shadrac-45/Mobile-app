@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nova_bank/core/theme/glass_tokens.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/core/theme/glass_tokens.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
 
 /// Transfers tab hub shown inside [HomeShell] (keeps dock visible on tab,
 /// hidden during actual payment flows pushed on top).
@@ -32,7 +32,7 @@ class TransfersTabScreen extends ConsumerWidget {
               'Bank names are real. Every account and transfer in this demo is simulated.',
               style: TextStyle(
                 fontSize: 13,
-                color: isDark ? NovaColors.darkInk : NovaColors.lightInk,
+                color: isDark ? EmberColors.darkInk : EmberColors.lightInk,
               ),
             ),
           ),

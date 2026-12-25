@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nova_bank/core/config/app_config.dart';
-import 'package:nova_bank/core/formatters/money_formatter.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_brand_widgets.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
-import 'package:nova_bank/features/onboarding/onboarding_models.dart';
+import 'package:ember_bank/core/config/app_config.dart';
+import 'package:ember_bank/core/formatters/money_formatter.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_brand_widgets.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/features/onboarding/onboarding_models.dart';
 
 /// 10-stage guided customer onboarding flow (Stage 0 Welcome, Stages 1–8
 /// registration steps with progress bar & Edit shortcuts, Stage 9 Success).
@@ -375,8 +375,8 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: isDark
-                              ? NovaColors.brandInkDark
-                              : NovaColors.brandInk,
+                              ? EmberColors.brandInkDark
+                              : EmberColors.brandInk,
                         ),
                       ),
                       Text(
@@ -395,10 +395,10 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                       value: _step / _totalFormSteps,
                       minHeight: 7,
                       backgroundColor: isDark
-                          ? NovaColors.darkSurface2
+                          ? EmberColors.darkSurface2
                           : const Color(0xFFDCE6F7),
                       valueColor: const AlwaysStoppedAnimation<Color>(
-                        NovaColors.accent,
+                        EmberColors.accent,
                       ),
                     ),
                   ),
@@ -420,13 +420,13 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: NovaColors.failedBg,
+                          color: EmberColors.failedBg,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           _stepError!,
                           style: const TextStyle(
-                            color: NovaColors.failedInk,
+                            color: EmberColors.failedInk,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -469,8 +469,8 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
   }
 
   Widget _infoBanner(String text, {bool warning = false}) {
-    final bg = warning ? NovaColors.warnBg : NovaColors.brandTint;
-    final fg = warning ? NovaColors.warnInk : NovaColors.brandInk;
+    final bg = warning ? EmberColors.warnBg : EmberColors.brandTint;
+    final fg = warning ? EmberColors.warnInk : EmberColors.brandInk;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -994,7 +994,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                         ? Icons.check_circle_rounded
                         : Icons.upload_file_outlined,
                     color: _draft.documentCaptured
-                        ? NovaColors.successInk
+                        ? EmberColors.successInk
                         : null,
                   ),
                   label: Text(
@@ -1011,7 +1011,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                     _draft.selfieCaptured
                         ? Icons.check_circle_rounded
                         : Icons.camera_alt_outlined,
-                    color: _draft.selfieCaptured ? NovaColors.successInk : null,
+                    color: _draft.selfieCaptured ? EmberColors.successInk : null,
                   ),
                   label: Text(
                     _draft.selfieCaptured
@@ -1617,13 +1617,13 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
               width: 78,
               height: 78,
               decoration: const BoxDecoration(
-                color: NovaColors.successBg,
+                color: EmberColors.successBg,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.check_rounded,
                 size: 46,
-                color: NovaColors.successInk,
+                color: EmberColors.successInk,
               ),
             ),
           ),
@@ -1714,7 +1714,7 @@ class _IntroItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: NovaColors.brand, size: 22),
+        Icon(icon, color: EmberColors.brand, size: 22),
         const SizedBox(width: 12),
         Expanded(
           child: Text(

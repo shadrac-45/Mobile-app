@@ -1,4 +1,4 @@
-# Runtime dependencies for the Nova Bank API, worker and migrations.
+# Runtime dependencies for the Ember Bank API, worker and migrations.
 # Compile with: scripts/lock.sh  (writes requirements.lock with hashes)
 fastapi==0.168.0
 uvicorn==0.56.0

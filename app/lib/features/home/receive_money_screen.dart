@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/theme/glass_tokens.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
-import 'package:nova_bank/features/auth/auth_models.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/theme/glass_tokens.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/features/auth/auth_models.dart';
 
 class ReceiveMoneyScreen extends ConsumerStatefulWidget {
   const ReceiveMoneyScreen({super.key, this.accountId});
@@ -201,7 +201,7 @@ class _ReceiveMoneyScreenState extends ConsumerState<ReceiveMoneyScreen> {
                                   'Auto-hiding in ${_secondsLeft}s for privacy.',
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    color: NovaColors.brandInk,
+                                    color: EmberColors.brandInk,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:nova_bank/core/theme/glass_tokens.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/core/theme/glass_tokens.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
 
 /// Searchable, text-only list of licensed banks in Ghana (NB-UI-1.0 §2.2, TRF-13).
 /// No bank logos, icons, or brand colours are used anywhere in this screen.
@@ -67,7 +67,7 @@ class _ChooseBankScreenState extends State<ChooseBankScreen> {
                 'Bank names are real. Every account in this demo is simulated.',
                 style: TextStyle(
                   fontSize: 13,
-                  color: isDark ? NovaColors.darkInk : NovaColors.pendingInk,
+                  color: isDark ? EmberColors.darkInk : EmberColors.pendingInk,
                 ),
               ),
             ),
@@ -123,8 +123,8 @@ class _ChooseBankScreenState extends State<ChooseBankScreen> {
                           ),
                           color: isSelected
                               ? (isDark
-                                  ? NovaColors.darkSurface2
-                                  : NovaColors.brandTint)
+                                  ? EmberColors.darkSurface2
+                                  : EmberColors.brandTint)
                               : null,
                           alignment: Alignment.centerLeft,
                           child: Text(
@@ -135,8 +135,8 @@ class _ChooseBankScreenState extends State<ChooseBankScreen> {
                                   ? FontWeight.w700
                                   : FontWeight.w400,
                               color: isDark
-                                  ? NovaColors.darkInk
-                                  : NovaColors.lightInk,
+                                  ? EmberColors.darkInk
+                                  : EmberColors.lightInk,
                             ),
                           ),
                         ),

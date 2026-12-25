@@ -1,11 +1,11 @@
 {
-    "name": "nova_bank",
-    "short_name": "nova_bank",
+    "name": "Ember Bank",
+    "short_name": "Ember Bank",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Ember Bank mobile banking application.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

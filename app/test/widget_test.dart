@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nova_bank/app.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/storage/token_storage.dart';
-import 'package:nova_bank/features/auth/splash_screen.dart';
+import 'package:ember_bank/app.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/storage/token_storage.dart';
+import 'package:ember_bank/features/auth/splash_screen.dart';
 
 class _FakeTokenStorage extends TokenStorage {
   String? _access;
@@ -42,13 +42,13 @@ class _FakeTokenStorage extends TokenStorage {
 }
 
 void main() {
-  testWidgets('NovaBankApp launches into SplashScreen then transitions to Sign In', (tester) async {
+  testWidgets('EmberBankApp launches into SplashScreen then transitions to Sign In', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           tokenStorageProvider.overrideWithValue(_FakeTokenStorage()),
         ],
-        child: const NovaBankApp(),
+        child: const EmberBankApp(),
       ),
     );
     await tester.pump();

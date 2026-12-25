@@ -1,5 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:nova_bank/core/config/app_config.dart';
+import 'package:ember_bank/core/config/app_config.dart';
 import 'package:uuid/uuid.dart';
 
 /// Encrypted binding associating biometric login with one specific Ember Bank account.
@@ -30,10 +30,10 @@ class TokenStorage {
   TokenStorage([FlutterSecureStorage? storage])
       : _storage = storage ?? const FlutterSecureStorage();
 
-  static const _accessKey = 'nova_access_token';
-  static const _refreshKey = 'nova_refresh_token';
-  static const _deviceFpKey = 'nova_device_fingerprint';
-  static const _apiBaseUrlKey = 'nova_api_base_url';
+  static const _accessKey = 'ember_access_token';
+  static const _refreshKey = 'ember_refresh_token';
+  static const _deviceFpKey = 'ember_device_fingerprint';
+  static const _apiBaseUrlKey = 'ember_api_base_url';
 
   static const _bioEnabledKey = 'ember_bio_enabled';
   static const _bioUserIdKey = 'ember_bio_user_id';

@@ -16,7 +16,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="Nova Bank Provider Simulator", version="0.2.0")
+app = FastAPI(title="Ember Bank Provider Simulator", version="0.2.0")
 
 WEBHOOK_SECRET = os.environ.get(
     "WEBHOOK_SECRET", "dev-only-change-me-32-bytes-minimum-webhook-secret"

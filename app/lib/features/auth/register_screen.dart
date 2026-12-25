@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_brand_widgets.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
-import 'package:nova_bank/features/auth/auth_models.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_brand_widgets.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/features/auth/auth_models.dart';
 
 const _ghanaRegions = [
   'Greater Accra',
@@ -158,12 +158,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: NovaColors.failedBg,
+                    color: EmberColors.failedBg,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     _error!,
-                    style: const TextStyle(color: NovaColors.failedInk),
+                    style: const TextStyle(color: EmberColors.failedInk),
                   ),
                 ),
               ],

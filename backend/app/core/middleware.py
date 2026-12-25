@@ -9,7 +9,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from app.core.logging import request_id_var
 from app.core.metrics import HTTP_REQUEST_DURATION_SECONDS, HTTP_REQUESTS_TOTAL
 
-logger = logging.getLogger("novabank.http")
+logger = logging.getLogger("emberbank.http")
 
 
 class RequestIdAndMetricsMiddleware(BaseHTTPMiddleware):

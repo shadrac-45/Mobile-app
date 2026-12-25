@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
 
 /// Official Ember Bank emblem + wordmark + tagline header.
 /// Preserves the supplied official logo assets without redesign or distortion.
@@ -23,11 +23,11 @@ class EmberBrandHeader extends StatelessWidget {
     final markAsset = isDark
         ? 'assets/images/ember-mark-on-dark.png'
         : 'assets/images/ember-logo-mark.png';
-    final emberColor = isDark ? Colors.white : NovaColors.brandNavy;
+    final emberColor = isDark ? Colors.white : EmberColors.brandNavy;
     final bankColor = isDark ? const Color(0xFFFF8C1A) : const Color(0xFFF05A00);
     final taglineColor = isDark
         ? Colors.white.withValues(alpha: 0.90)
-        : NovaColors.brandNavy;
+        : EmberColors.brandNavy;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -101,7 +101,7 @@ class EmberWaveAuthScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: isDark ? NovaColors.darkBg : const Color(0xFFF7FAFF),
+      backgroundColor: isDark ? EmberColors.darkBg : const Color(0xFFF7FAFF),
       extendBodyBehindAppBar: true,
       appBar: appBar,
       body: Stack(

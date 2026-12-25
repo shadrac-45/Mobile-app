@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:nova_bank/core/theme/glass_tokens.dart';
+import 'package:ember_bank/core/theme/glass_tokens.dart';
 
 /// Fixed multi-orb radial-gradient backdrop behind every Ember Bank screen (VIS-01).
 /// Uses pure RadialGradients (no blur filters). Stops drift and hides orbs when

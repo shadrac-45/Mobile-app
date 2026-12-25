@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nova_bank/core/config/app_config.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/core/config/app_config.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
 
 /// Shared dialog for viewing, testing, resetting, and saving the backend URL.
 Future<void> showServerUrlDialog(BuildContext context, WidgetRef ref) async {
@@ -75,7 +75,7 @@ Future<void> showServerUrlDialog(BuildContext context, WidgetRef ref) async {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: statusOk ? NovaColors.successBg : NovaColors.failedBg,
+                    color: statusOk ? EmberColors.successBg : EmberColors.failedBg,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -84,8 +84,8 @@ Future<void> showServerUrlDialog(BuildContext context, WidgetRef ref) async {
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                       color: statusOk
-                          ? NovaColors.successInk
-                          : NovaColors.failedInk,
+                          ? EmberColors.successInk
+                          : EmberColors.failedInk,
                     ),
                   ),
                 ),

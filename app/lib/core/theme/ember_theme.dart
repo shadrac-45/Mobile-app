@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 /// Official Ember Bank colour system derived directly from the supplied logo
 /// (Deep Royal Navy #02064F–#061666, Royal Banking Blue #0A2A9E,
 /// Electric Cobalt #0162E4, Ember Flame Orange #E8590C–#FF7A00).
-class NovaColors {
-  const NovaColors._();
+class EmberColors {
+  const EmberColors._();
 
   // Primary Brand — Royal Banking Blue (trust, authority, security)
   static const Color brand = Color(0xFF0A2A9E);
@@ -55,58 +55,58 @@ class NovaColors {
   static const Color warnBg = Color(0xFFFEF3C7);
 }
 
-class NovaTheme {
-  const NovaTheme._();
+class EmberTheme {
+  const EmberTheme._();
 
   static ThemeData light() {
     const scheme = ColorScheme.light(
-      primary: NovaColors.brand,
+      primary: EmberColors.brand,
       onPrimary: Colors.white,
-      primaryContainer: NovaColors.brandTint,
-      onPrimaryContainer: NovaColors.brandInk,
-      secondary: NovaColors.accent,
+      primaryContainer: EmberColors.brandTint,
+      onPrimaryContainer: EmberColors.brandInk,
+      secondary: EmberColors.accent,
       onSecondary: Colors.white,
-      secondaryContainer: NovaColors.emberTint,
+      secondaryContainer: EmberColors.emberTint,
       onSecondaryContainer: Color(0xFF7C2D12),
-      surface: NovaColors.lightSurface,
-      onSurface: NovaColors.lightInk,
-      onSurfaceVariant: NovaColors.lightInk2,
-      outline: NovaColors.lightLine,
-      error: NovaColors.failedInk,
+      surface: EmberColors.lightSurface,
+      onSurface: EmberColors.lightInk,
+      onSurfaceVariant: EmberColors.lightInk2,
+      outline: EmberColors.lightLine,
+      error: EmberColors.failedInk,
       onError: Colors.white,
     );
     return _buildTheme(
       scheme: scheme,
-      cardColor: NovaColors.lightSurface,
-      borderColor: NovaColors.lightLine,
+      cardColor: EmberColors.lightSurface,
+      borderColor: EmberColors.lightLine,
       fillColor: const Color(0xFFF7FAFF),
-      focusColor: NovaColors.brandElectric,
+      focusColor: EmberColors.brandElectric,
     );
   }
 
   static ThemeData dark() {
     const scheme = ColorScheme.dark(
-      primary: NovaColors.brandElectric,
+      primary: EmberColors.brandElectric,
       onPrimary: Colors.white,
       primaryContainer: Color(0xFF102A6E),
       onPrimaryContainer: Color(0xFFD6E6FF),
-      secondary: NovaColors.emberBright,
+      secondary: EmberColors.emberBright,
       onSecondary: Color(0xFF1A0900),
       secondaryContainer: Color(0xFF4A2008),
       onSecondaryContainer: Color(0xFFFFD8A8),
-      surface: NovaColors.darkSurface,
-      onSurface: NovaColors.darkInk,
-      onSurfaceVariant: NovaColors.darkInk2,
-      outline: NovaColors.darkLine,
-      error: NovaColors.failedInkDark,
+      surface: EmberColors.darkSurface,
+      onSurface: EmberColors.darkInk,
+      onSurfaceVariant: EmberColors.darkInk2,
+      outline: EmberColors.darkLine,
+      error: EmberColors.failedInkDark,
       onError: Color(0xFF450A0A),
     );
     return _buildTheme(
       scheme: scheme,
-      cardColor: NovaColors.darkSurface,
-      borderColor: NovaColors.darkLine,
+      cardColor: EmberColors.darkSurface,
+      borderColor: EmberColors.darkLine,
       fillColor: const Color(0xFF131E42),
-      focusColor: NovaColors.brandInkDark,
+      focusColor: EmberColors.brandInkDark,
     );
   }
 
@@ -149,7 +149,7 @@ class NovaTheme {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(
-            color: isDark ? NovaColors.darkLine : const Color(0xFFC7D6EE),
+            color: isDark ? EmberColors.darkLine : const Color(0xFFC7D6EE),
           ),
         ),
         focusedBorder: OutlineInputBorder(
@@ -171,11 +171,11 @@ class NovaTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: isDark ? NovaColors.brandInkDark : NovaColors.brandInk,
+          foregroundColor: isDark ? EmberColors.brandInkDark : EmberColors.brandInk,
           minimumSize: const Size.fromHeight(48),
           side: BorderSide(
             color: isDark
-                ? NovaColors.brandInkDark.withValues(alpha: 0.45)
+                ? EmberColors.brandInkDark.withValues(alpha: 0.45)
                 : const Color(0xFFB7C9E6),
           ),
           shape: RoundedRectangleBorder(
@@ -186,13 +186,13 @@ class NovaTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: isDark ? NovaColors.brandInkDark : NovaColors.brandInk,
+          foregroundColor: isDark ? EmberColors.brandInkDark : EmberColors.brandInk,
         ),
       ),
       chipTheme: ChipThemeData(
-        selectedColor: isDark ? NovaColors.brandElectric : NovaColors.brandNavy,
+        selectedColor: isDark ? EmberColors.brandElectric : EmberColors.brandNavy,
         secondarySelectedColor:
-            isDark ? NovaColors.brandElectric : NovaColors.brandNavy,
+            isDark ? EmberColors.brandElectric : EmberColors.brandNavy,
         secondaryLabelStyle: const TextStyle(
           color: Colors.white,
           fontWeight: FontWeight.w600,
@@ -200,7 +200,7 @@ class NovaTheme {
         checkmarkColor: Colors.white,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: isDark ? NovaColors.brandInkDark : NovaColors.brand,
+        color: isDark ? EmberColors.brandInkDark : EmberColors.brand,
       ),
     );
   }
@@ -295,23 +295,23 @@ class StatusBadge extends StatelessWidget {
     final normalized = status.toUpperCase();
     final (Color bg, Color fg, String label) = switch (normalized) {
       'SUCCESSFUL' || 'COMPLETED' || 'RESOLVED' || 'ACTIVE' => (
-        NovaColors.successBg,
-        NovaColors.successInk,
+        EmberColors.successBg,
+        EmberColors.successInk,
         normalized,
       ),
       'PENDING' || 'PROCESSING' || 'IN_PROGRESS' || 'UNDER_REVIEW' => (
-        NovaColors.pendingBg,
-        NovaColors.pendingInk,
+        EmberColors.pendingBg,
+        EmberColors.pendingInk,
         normalized.replaceAll('_', ' '),
       ),
       'FAILED' || 'FROZEN' || 'REJECTED' => (
-        NovaColors.failedBg,
-        NovaColors.failedInk,
+        EmberColors.failedBg,
+        EmberColors.failedInk,
         normalized,
       ),
       _ => (
-        NovaColors.warnBg,
-        NovaColors.warnInk,
+        EmberColors.warnBg,
+        EmberColors.warnInk,
         normalized.replaceAll('_', ' '),
       ),
     };

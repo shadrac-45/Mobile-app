@@ -110,7 +110,7 @@ class CustomerService:
             db,
             full_name=full_name,
             mobile_number=mobile_number,
-            email=email or f"{mobile_number}@novabank.demo",
+            email=email or f"{mobile_number}@emberbank.demo",
             region=region,
             consent_accepted=consent_accepted,
             consent_accepted_at=consent_accepted_at,

@@ -1,6 +1,6 @@
-# Nova Bank Backend — Implementation Plan (Phases 0–6)
+# Ember Bank Backend — Implementation Plan (Phases 0–6)
 
-This plan covers building **the Nova Bank backend only** as a production-grade modular monolith (`Python 3.12+`, `FastAPI`, `Pydantic v2`, `PostgreSQL 16`, `SQLAlchemy 2`, `Alembic`, separate `worker`, separate `simulator`), following Sections 1–13 of the backend build specification.
+This plan covers building **the Ember Bank backend only** as a production-grade modular monolith (`Python 3.12+`, `FastAPI`, `Pydantic v2`, `PostgreSQL 16`, `SQLAlchemy 2`, `Alembic`, separate `worker`, separate `simulator`), following Sections 1–13 of the backend build specification.
 
 ---
 

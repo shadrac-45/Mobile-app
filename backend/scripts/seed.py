@@ -31,9 +31,9 @@ from app.modules.recipients.models import Bank, ExternalDirectoryAccount, Recipi
 DEMO_PIN = "1234"
 DEMO_STAFF_PASSWORD = "StaffDemo!2026"  # noqa: S105
 STAFF_USERS_DATA = [
-    ("support@novabank.demo", "Ama Support", "support"),
-    ("ops@novabank.demo", "Kojo Operations", "operations"),
-    ("supervisor@novabank.demo", "Esi Supervisor", "supervisor"),
+    ("support@emberbank.demo", "Ama Support", "support"),
+    ("ops@emberbank.demo", "Kojo Operations", "operations"),
+    ("supervisor@emberbank.demo", "Esi Supervisor", "supervisor"),
 ]
 ALEX_MOBILE = "0245550101"
 ALEX_ACCOUNT_NUMBER = "1029384756"
@@ -154,7 +154,7 @@ BILLERS_DATA = [
         {"ref_label": "Customer reference", "chips": [], "auto_outcome": "success"},
     ),
     (
-        "novatv",
+        "embertv",
         "other",
         "EmberTV Cable",
         "Monthly digital television packages",
@@ -320,7 +320,7 @@ def seed_database(db: Session, settings: Settings | None = None) -> dict[str, ob
         alex = User(
             full_name="Alex Mensah",
             mobile_number=ALEX_MOBILE,
-            email="alex.mensah@novabank.demo",
+            email="alex.mensah@emberbank.demo",
             region="Greater Accra",
             consent_accepted=True,
             consent_accepted_at=now - timedelta(days=30),

@@ -13,7 +13,7 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 settings = get_settings()
-# Migrations MUST run as the table-owning role (novabank_owner), never novabank_app.
+# Migrations MUST run as the table-owning role (emberbank_owner), never emberbank_app.
 config.set_main_option("sqlalchemy.url", settings.migration_database_url)
 
 target_metadata = Base.metadata

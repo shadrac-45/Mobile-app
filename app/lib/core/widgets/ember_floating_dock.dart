@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:nova_bank/core/theme/glass_tokens.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_backdrop.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/core/theme/glass_tokens.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_backdrop.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
 
 class _DockItem {
   const _DockItem({
@@ -73,9 +73,9 @@ class EmberFloatingDock extends StatelessWidget {
     final activeInk = isDark
         ? EmberGlassTokens.dockActiveInkDark
         : EmberGlassTokens.dockActiveInkLight;
-    final inactiveInk = isDark ? NovaColors.darkInk2 : NovaColors.lightInk2;
+    final inactiveInk = isDark ? EmberColors.darkInk2 : EmberColors.lightInk2;
     final pillColor = isDark
-        ? NovaColors.brandElectric.withValues(alpha: 0.26)
+        ? EmberColors.brandElectric.withValues(alpha: 0.26)
         : const Color(0xFFE0ECFF);
 
     final bottomInset = MediaQuery.paddingOf(context).bottom;

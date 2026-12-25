@@ -1,4 +1,4 @@
-"""AST-based import boundary checker for the Nova Bank 13-module monolith.
+"""AST-based import boundary checker for the Ember Bank 13-module monolith.
 
 Enforces:
 1. A module may NEVER import another module's `repository` or `models`.

@@ -8,8 +8,8 @@ from sqlalchemy.exc import InterfaceError, OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 PROBLEM_MEDIA_TYPE = "application/problem+json"
-ERROR_TYPE_BASE = "https://novabank.demo/errors/"
-logger = logging.getLogger("novabank.errors")
+ERROR_TYPE_BASE = "https://emberbank.demo/errors/"
+logger = logging.getLogger("emberbank.errors")
 
 
 class AppError(Exception):

@@ -301,7 +301,7 @@ def test_staff_failed_signin_audited_and_rate_limit_pruning(
 ) -> None:
     res = found_client.post(
         "/v1/backoffice/auth/sign-in",
-        json={"email": "support@novabank.demo", "password": "WrongPassword!123"},
+        json={"email": "support@emberbank.demo", "password": "WrongPassword!123"},
     )
     assert res.status_code == 401
 

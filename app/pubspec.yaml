@@ -1,5 +1,5 @@
-name: nova_bank
-description: "Nova Bank mobile banking application (Group 8, GCTU HCI)."
+name: ember_bank
+description: "Ember Bank mobile banking application (Group 8, GCTU HCI)."
 publish_to: 'none'
 version: 1.0.0+1
 

@@ -1,1 +1,1 @@
-"""Nova Bank modular monolith backend package."""
+"""Ember Bank modular monolith backend package."""

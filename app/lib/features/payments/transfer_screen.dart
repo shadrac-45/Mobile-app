@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nova_bank/core/formatters/money_formatter.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
-import 'package:nova_bank/features/payments/choose_bank_screen.dart';
-import 'package:nova_bank/features/payments/pin_confirm_sheet.dart';
+import 'package:ember_bank/core/formatters/money_formatter.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/features/payments/choose_bank_screen.dart';
+import 'package:ember_bank/features/payments/pin_confirm_sheet.dart';
 
 class TransferScreen extends ConsumerStatefulWidget {
   const TransferScreen({super.key, this.accountId});
@@ -281,10 +281,10 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: NovaColors.successBg,
+                color: EmberColors.successBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: NovaColors.successInk.withValues(alpha: 0.25),
+                  color: EmberColors.successInk.withValues(alpha: 0.25),
                 ),
               ),
               child: Column(
@@ -293,7 +293,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   const Text(
                     'Account found',
                     style: TextStyle(
-                      color: NovaColors.successInk,
+                      color: EmberColors.successInk,
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
                     ),
@@ -302,7 +302,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   Text(
                     '$_verifiedName · ${_selectedBankName ?? ''}',
                     style: const TextStyle(
-                      color: NovaColors.successInk,
+                      color: EmberColors.successInk,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -310,7 +310,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   Text(
                     'Account number: $_cleanedAccountNumber',
                     style: const TextStyle(
-                      color: NovaColors.successInk,
+                      color: EmberColors.successInk,
                       fontSize: 13,
                     ),
                   ),
@@ -332,10 +332,10 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: NovaColors.failedBg,
+                color: EmberColors.failedBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: NovaColors.failedInk.withValues(alpha: 0.25),
+                  color: EmberColors.failedInk.withValues(alpha: 0.25),
                 ),
               ),
               child: Column(
@@ -344,7 +344,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   const Text(
                     'We could not find this account',
                     style: TextStyle(
-                      color: NovaColors.failedInk,
+                      color: EmberColors.failedInk,
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
                     ),
@@ -352,7 +352,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   const SizedBox(height: 4),
                   const Text(
                     'No money has been deducted.',
-                    style: TextStyle(color: NovaColors.failedInk),
+                    style: TextStyle(color: EmberColors.failedInk),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -389,7 +389,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
-            Text(_error!, style: const TextStyle(color: NovaColors.failedInk)),
+            Text(_error!, style: const TextStyle(color: EmberColors.failedInk)),
           ],
           const SizedBox(height: 20),
           FilledButton(

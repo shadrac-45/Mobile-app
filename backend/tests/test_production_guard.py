@@ -10,7 +10,7 @@ def _valid_prod_settings(**overrides: object) -> Settings:
         "dev_tools_enabled": False,
         "scenario_switch_enabled": False,
         "default_scenario": "auto",
-        "database_url": "postgresql+psycopg://novabank_runtime:s3cureR4nd0mPass99!@db.prod:5432/nova",
+        "database_url": "postgresql+psycopg://emberbank_runtime:s3cureR4nd0mPass99!@db.prod:5432/ember",
         "jwt_secret_key": "a" * 40,
         "pin_pepper": "b" * 40,
         "webhook_secret": "c" * 40,
@@ -42,13 +42,13 @@ def test_production_guard_accepts_safe_config() -> None:
         ({"pin_pepper": "placeholder-secret-value-at-least-32-bytes"}, "PIN_PEPPER"),
         ({"webhook_secret": ""}, "WEBHOOK_SECRET"),
         (
-            {"database_url": "postgresql+psycopg://novabank_owner:strongpass@db:5432/nova"},
+            {"database_url": "postgresql+psycopg://emberbank_owner:strongpass@db:5432/ember"},
             "privileged/owner role",
         ),
         (
             {
                 "database_url": (
-                    "postgresql+psycopg://novabank_app:novabank_app_dev_password@db:5432/nova"
+                    "postgresql+psycopg://emberbank_app:emberbank_app_dev_password@db:5432/ember"
                 )
             },
             "default dev password",

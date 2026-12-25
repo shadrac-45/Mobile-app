@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nova_bank/core/auth/biometric_service.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/features/auth/auth_models.dart';
+import 'package:ember_bank/core/auth/biometric_service.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/features/auth/auth_models.dart';
 
 class BiometricSignInResult {
   const BiometricSignInResult({

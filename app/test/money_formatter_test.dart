@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nova_bank/core/formatters/money_formatter.dart';
+import 'package:ember_bank/core/formatters/money_formatter.dart';
 
 void main() {
   test('formatPesewas formats GHS integer minor units without floats', () {

@@ -1,4 +1,4 @@
-# Nova Bank Backend — API Contract Draft (Phase 0)
+# Ember Bank Backend — API Contract Draft (Phase 0)
 
 All customer and staff endpoints are versioned under `/v1`, documented via FastAPI OpenAPI (`openapi.json`), and return `X-Request-ID` on every response.
 
@@ -10,7 +10,7 @@ All customer and staff endpoints are versioned under `/v1`, documented via FastA
 Every `4xx`/`5xx` error returns:
 ```json
 {
-  "type": "https://novabank.demo/errors/insufficient-funds",
+  "type": "https://emberbank.demo/errors/insufficient-funds",
   "title": "Insufficient available balance",
   "status": 422,
   "detail": "That is more than your available balance once the fee is added.",
@@ -101,7 +101,7 @@ Always integer pesewas + currency code:
 | `DELETE /v1/recipients/{recipient_id}` | Bearer | Delete customer's saved recipient |
 | `GET /v1/billers` | Bearer | List billers (filterable by `?category=` and `?q=`) |
 | `POST /v1/billers/{biller_id}/lookup` | Bearer (rate-limited) | Body `{ customer_ref }` -> returns `{ found, customer_name, ref_masked }` |
-| `GET /v1/networks` | Bearer | List telecom networks (`AirtelNova`, `GoldTel Mobile`) |
+| `GET /v1/networks` | Bearer | List telecom networks (`AirtelEmber`, `GoldTel Mobile`) |
 
 ---
 

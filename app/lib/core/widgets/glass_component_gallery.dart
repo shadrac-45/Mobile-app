@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:nova_bank/core/theme/glass_tokens.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_backdrop.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/core/theme/glass_tokens.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_backdrop.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
 
 /// Component gallery showcasing all three Ember Bank glass levels over the
 /// multi-orb backdrop (used for Part B evidence screenshots).
@@ -19,8 +19,8 @@ class GlassComponentGallery extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final ink = isDark ? NovaColors.darkInk : NovaColors.lightInk;
-    final ink2 = isDark ? NovaColors.darkInk2 : NovaColors.lightInk2;
+    final ink = isDark ? EmberColors.darkInk : EmberColors.lightInk;
+    final ink2 = isDark ? EmberColors.darkInk2 : EmberColors.lightInk2;
 
     return EmberBackdrop(
       reduceTransparency: reduceTransparency,

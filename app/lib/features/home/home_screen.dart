@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nova_bank/core/auth/biometric_service.dart';
-import 'package:nova_bank/core/formatters/money_formatter.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/theme/glass_tokens.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_glass.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
-import 'package:nova_bank/features/auth/auth_models.dart';
+import 'package:ember_bank/core/auth/biometric_service.dart';
+import 'package:ember_bank/core/formatters/money_formatter.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/theme/glass_tokens.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_glass.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/features/auth/auth_models.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key, this.onSelectTab});
@@ -59,12 +59,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: NovaColors.brandTint,
+                  color: EmberColors.brandTint,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.fingerprint_rounded,
-                  color: NovaColors.brand,
+                  color: EmberColors.brand,
                   size: 30,
                 ),
               ),
@@ -246,7 +246,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               onPressed: () => context.push('/alerts').then((_) => _load()),
               icon: Badge(
                 isLabelVisible: unreadCount > 0,
-                backgroundColor: NovaColors.brandInk,
+                backgroundColor: EmberColors.brandInk,
                 textColor: Colors.white,
                 label: Text('$unreadCount'),
                 child: const Icon(Icons.notifications_outlined),
@@ -277,12 +277,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: NovaColors.failedBg,
+                    color: EmberColors.failedBg,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     _error!,
-                    style: const TextStyle(color: NovaColors.failedInk),
+                    style: const TextStyle(color: EmberColors.failedInk),
                   ),
                 ),
               ),
@@ -443,11 +443,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   final isUnfamiliar = firstAlert['kind'] == 'unfamiliar';
                   final alertFg = isUnfamiliar
                       ? (isDark
-                          ? NovaColors.failedInkDark
-                          : NovaColors.failedInk)
+                          ? EmberColors.failedInkDark
+                          : EmberColors.failedInk)
                       : (isDark
-                          ? NovaColors.pendingInkDark
-                          : NovaColors.pendingSlate);
+                          ? EmberColors.pendingInkDark
+                          : EmberColors.pendingSlate);
                   return InkWell(
                     borderRadius: BorderRadius.circular(16),
                     onTap: () => context.push('/alerts').then((_) => _load()),
@@ -500,7 +500,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     foregroundColor:
                         Theme.of(context).brightness == Brightness.dark
                             ? EmberGlassTokens.dockActiveInkDark
-                            : NovaColors.brandInk,
+                            : EmberColors.brandInk,
                   ),
                   onPressed: () => widget.onSelectTab?.call(2),
                   child: const Text(
@@ -612,17 +612,17 @@ class _CompactTxRow extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final (Color color, IconData icon, String stateWord) = switch (status) {
       'SUCCESSFUL' => (
-        isDark ? NovaColors.successInkDark : NovaColors.successInk,
+        isDark ? EmberColors.successInkDark : EmberColors.successInk,
         Icons.check_circle_outline_rounded,
         'Successful',
       ),
       'FAILED' => (
-        isDark ? NovaColors.failedInkDark : NovaColors.failedInk,
+        isDark ? EmberColors.failedInkDark : EmberColors.failedInk,
         Icons.cancel_outlined,
         'Failed',
       ),
       _ => (
-        isDark ? NovaColors.pendingInkDark : NovaColors.pendingSlate,
+        isDark ? EmberColors.pendingInkDark : EmberColors.pendingSlate,
         Icons.schedule_rounded,
         'Pending',
       ),

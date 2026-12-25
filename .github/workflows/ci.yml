@@ -1,4 +1,4 @@
-name: Nova Bank Backend CI
+name: Ember Bank Backend CI
 
 on:
   push:
@@ -14,13 +14,13 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: novabank_owner
-          POSTGRES_PASSWORD: novabank_owner_ci_password
-          POSTGRES_DB: novabank_test
+          POSTGRES_USER: emberbank_owner
+          POSTGRES_PASSWORD: emberbank_owner_ci_password
+          POSTGRES_DB: emberbank_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U novabank_owner -d novabank_test"
+          --health-cmd "pg_isready -U emberbank_owner -d emberbank_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -29,14 +29,14 @@ jobs:
       DEV_TOOLS_ENABLED: "false"
       SCENARIO_SWITCH_ENABLED: "false"
       DEFAULT_SCENARIO: auto
-      APP_DB_USER: novabank_app
-      APP_DB_PASSWORD: novabank_app_ci_password
-      MIGRATION_DATABASE_URL: postgresql+psycopg://novabank_owner:novabank_owner_ci_password@localhost:5432/novabank_test
-      DATABASE_URL: postgresql+psycopg://novabank_app:novabank_app_ci_password@localhost:5432/novabank_test
+      APP_DB_USER: emberbank_app
+      APP_DB_PASSWORD: emberbank_app_ci_password
+      MIGRATION_DATABASE_URL: postgresql+psycopg://emberbank_owner:emberbank_owner_ci_password@localhost:5432/emberbank_test
+      DATABASE_URL: postgresql+psycopg://emberbank_app:emberbank_app_ci_password@localhost:5432/emberbank_test
       SIMULATOR_BASE_URL: http://127.0.0.1:8010
-      JWT_SECRET_KEY: ci-only-secret-key-at-least-32-bytes-long-novabank
-      PIN_PEPPER: ci-only-pin-pepper-at-least-32-bytes-long-novabank
-      WEBHOOK_SECRET: ci-only-webhook-secret-at-least-32-bytes-long-novabank
+      JWT_SECRET_KEY: ci-only-secret-key-at-least-32-bytes-long-emberbank
+      PIN_PEPPER: ci-only-pin-pepper-at-least-32-bytes-long-emberbank
+      WEBHOOK_SECRET: ci-only-webhook-secret-at-least-32-bytes-long-emberbank
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

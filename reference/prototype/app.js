@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nova Bank — Installable Mobile Banking Prototype (Group 8, GCTU)
+   Ember Bank — Installable Mobile Banking Prototype (Group 8, GCTU)
    Fictional HCI course prototype. No real backend, credentials, or funds.
    ========================================================================== */
 
@@ -13,8 +13,8 @@
   const ACCOUNT_NUMBER = "1029384756";
   const SAVINGS_NUMBER = "2088449102";
   const ACCOUNT_NAME = "Everyday Account";
-  const SAVINGS_NAME = "Nova Savings Vault";
-  const BANK_NAME = "Nova Bank";
+  const SAVINGS_NAME = "Ember Savings Vault";
+  const BANK_NAME = "Ember Bank";
 
   const FICTIONAL_BANKS = [
     "Accra Trust Bank",
@@ -51,12 +51,12 @@
     other: [
       { id: "gctu-tuition", name: "GCTU Tuition Portal", desc: "Semester fees & academic dues", category: "other" },
       { id: "accra-council", name: "Accra City Council", desc: "Property rates & municipal permits", category: "other" },
-      { id: "novatv", name: "NovaTV Cable", desc: "Monthly digital television packages", category: "other" },
+      { id: "embertv", name: "EmberTV Cable", desc: "Monthly digital television packages", category: "other" },
     ],
   };
 
-  const NETWORKS = ["AirtelNova", "GoldTel Mobile"];
-  const MOMO_WALLETS = ["AirtelNova MoMo", "GoldTel Cash"];
+  const NETWORKS = ["AirtelEmber", "GoldTel Mobile"];
+  const MOMO_WALLETS = ["AirtelEmber MoMo", "GoldTel Cash"];
 
   const DATA_BUNDLES = [
     { id: "b1", label: "1.5 GB", validity: "7 days", price: 12 },
@@ -451,11 +451,11 @@
       e.preventDefault();
       deferredInstallPrompt = e;
       const btn = document.getElementById("installAppBtn");
-      if (btn) btn.textContent = "Install Nova Bank App";
+      if (btn) btn.textContent = "Install Ember Bank App";
     });
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
-      showToast("Nova Bank installed on your device");
+      showToast("Ember Bank installed on your device");
     });
 
     function createInitialState() {
@@ -468,14 +468,14 @@
         user: {
           fullName: "Alex Mensah",
           mobile: "0245550101",
-          email: "alex.mensah@novabank.demo",
+          email: "alex.mensah@emberbank.demo",
           region: "Greater Accra",
           accountName: ACCOUNT_NAME,
           accountNumber: ACCOUNT_NUMBER,
           pin: DEMO_PIN,
         },
 
-        // Accounts (Everyday + Nova Savings Vault)
+        // Accounts (Everyday + Ember Savings Vault)
         activeAccountTab: "everyday", // everyday | savings
         balance: OPENING_BALANCE,
         savingsBalance: OPENING_SAVINGS,
@@ -711,16 +711,16 @@
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         deferredInstallPrompt.userChoice.then((choice) => {
-          if (choice.outcome === "accepted") showToast("Installing Nova Bank…");
+          if (choice.outcome === "accepted") showToast("Installing Ember Bank…");
           deferredInstallPrompt = null;
         });
         return;
       }
       openSheet({
-        title: "Install Nova Bank app",
+        title: "Install Ember Bank app",
         bodyHtml: `
           <div class="stack">
-            <p class="caption">Install Nova Bank as a temporary standalone app for your class presentation. You can uninstall it anytime after presenting.</p>
+            <p class="caption">Install Ember Bank as a temporary standalone app for your class presentation. You can uninstall it anytime after presenting.</p>
             <div class="summary-card">
               <div class="summary-row"><span class="summary-label">Chrome / Edge (Desktop)</span><span class="summary-val">Click the install icon in the address bar</span></div>
               <div class="summary-row"><span class="summary-label">Android (Chrome)</span><span class="summary-val">Menu (⋮) → Install app</span></div>
@@ -854,12 +854,12 @@
     function openCardControlsSheet() {
       const c = state.card;
       openSheet({
-        title: "Nova Virtual Card",
+        title: "Ember Virtual Card",
         bodyHtml: `
           <div class="stack">
             <div class="virtual-card ${c.frozen ? "virtual-card--frozen" : ""}">
               <div class="row-between">
-                <span style="font-weight:600; font-size:0.95em;">Nova Bank</span>
+                <span style="font-weight:600; font-size:0.95em;">Ember Bank</span>
                 <span class="status-chip ${c.frozen ? "status-chip--failed" : "status-chip--success"}">
                   ${c.frozen ? ICONS.lock : ICONS.tick}
                   <span>${c.frozen ? "Frozen" : "Active"}</span>
@@ -946,7 +946,7 @@
       const l = state.loanDraft;
       const q = calculateLoanQuote(l.amount, l.months);
       openSheet({
-        title: "Nova Flex Loan",
+        title: "Ember Flex Loan",
         bodyHtml: `
           <div class="stack">
             <p class="caption">Pre-approved personal credit with transparent interest shown before you accept (demo).</p>
@@ -1004,7 +1004,7 @@
             state.transactions.unshift({
               id: `tx-${Date.now()}`,
               ref,
-              name: "Nova Flex Loan",
+              name: "Ember Flex Loan",
               type: "received",
               typeLabel: `${q.months}-month loan credit`,
               direction: "in",
@@ -1028,7 +1028,7 @@
       const sd = state.savingsDraft;
       const canSave = sd.amount > 0 && sd.amount <= state.balance;
       openSheet({
-        title: "Nova Savings Vault (14.5% p.a.)",
+        title: "Ember Savings Vault (14.5% p.a.)",
         bodyHtml: `
           <div class="stack">
             <div class="summary-card">
@@ -1472,7 +1472,7 @@
         case "profile-help":
           return { title: "Help centre", subtitle: "" };
         default:
-          return { title: "Nova Bank", subtitle: "" };
+          return { title: "Ember Bank", subtitle: "" };
       }
     }
 
@@ -1487,7 +1487,7 @@
       els.screenMain.innerHTML = `
         <div class="welcome-top">
           <div class="welcome-logo-wrap ${animateCls}">
-            <img src="assets/nova-bank-logo.png" alt="Nova Bank, est. 2026" class="welcome-logo-img" />
+            <img src="assets/ember-bank-logo.png" alt="Ember Bank, est. 2026" class="welcome-logo-img" />
           </div>
         </div>
         <div class="welcome-body">
@@ -1792,7 +1792,7 @@
           const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, ".");
           state.user.fullName = cleanName;
           state.user.mobile = c.mobile.replace(/\D/g, "");
-          state.user.email = `${slug || "customer"}@novabank.demo`;
+          state.user.email = `${slug || "customer"}@emberbank.demo`;
           state.user.region = c.region;
           state.user.pin = c.pin1;
           completeSignIn();
@@ -2059,11 +2059,11 @@
           <!-- Compact Virtual Debit Card Strip (opens Glass Card Sheet) -->
           <button type="button" class="card-strip" id="homeCardStripBtn">
             <span class="mini-card-art ${state.card.frozen ? "mini-card-art--frozen" : ""}" aria-hidden="true">
-              <span>NOVA</span>
+              <span>EMBER</span>
               <span class="tabular">4756</span>
             </span>
             <div class="detail-main">
-              <p class="detail-name">Nova Virtual Card</p>
+              <p class="detail-name">Ember Virtual Card</p>
               <p class="detail-sub">${state.card.frozen ? "Frozen · Tap to unfreeze" : `Active · Limit ${formatMoney(state.card.dailyLimit)}/day`}</p>
             </div>
             <span class="status-chip ${state.card.frozen ? "status-chip--failed" : "status-chip--success"}">
@@ -2072,13 +2072,13 @@
             </span>
           </button>
 
-          <!-- Nova Bank Offers Strip (opens interactive Glass Sheets, no extra screens) -->
+          <!-- Ember Bank Offers Strip (opens interactive Glass Sheets, no extra screens) -->
           <section class="stack-sm" aria-labelledby="homeOffersHeading">
-            <h2 class="section-title" id="homeOffersHeading">Nova Bank offers</h2>
+            <h2 class="section-title" id="homeOffersHeading">Ember Bank offers</h2>
             <div class="offers-scroll">
               <button type="button" class="offer-card" id="offerLoanBtn">
                 <span class="offer-badge">Pre-approved</span>
-                <p class="offer-title">Nova Flex Loan</p>
+                <p class="offer-title">Ember Flex Loan</p>
                 <p class="offer-sub">Up to GH₵ 2,500 · 1.8%/mo · instant decision</p>
               </button>
               <button type="button" class="offer-card" id="offerSavingsBtn">
@@ -2261,11 +2261,11 @@
               </div>
 
               <div class="qr-card">
-                <div class="qr-grid" aria-label="Nova Pay QR code">
+                <div class="qr-grid" aria-label="Ember Pay QR code">
                   ${qrPattern.map((bit) => `<span class="qr-cell ${bit ? "qr-cell--on" : ""}"></span>`).join("")}
                 </div>
                 <strong class="tabular">${state.requestAmount ? escapeHtml(formatMoney(state.requestAmount)) : "Open amount"} · ${escapeHtml(state.user.fullName)}</strong>
-                <span class="caption">Scan with Nova Bank or share payment link</span>
+                <span class="caption">Scan with Ember Bank or share payment link</span>
                 <button type="button" class="btn btn--primary" id="reqShareBtn">${ICONS.share}<span>Share payment link</span></button>
               </div>
               `
@@ -3536,7 +3536,7 @@
 
             ${
               state.autoSaveRoundUp
-                ? `<div class="notice notice--success">${ICONS.tick}<span>Auto-save round-up moved GH₵ 2.00 into your Nova Savings Vault.</span></div>`
+                ? `<div class="notice notice--success">${ICONS.tick}<span>Auto-save round-up moved GH₵ 2.00 into your Ember Savings Vault.</span></div>`
                 : ""
             }
 
@@ -3833,7 +3833,7 @@
 
       document.getElementById("histDownloadStmtBtn")?.addEventListener("click", () => {
         const lines = [
-          "NOVA BANK — ACCOUNT STATEMENT (DEMO)",
+          "EMBER BANK — ACCOUNT STATEMENT (DEMO)",
           `Customer: ${state.user.fullName}`,
           `Account:  ${state.user.accountName} ${maskAccount(state.user.accountNumber)}`,
           `Balance:  ${formatMoney(state.balance)}`,
@@ -3847,7 +3847,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "NovaBank-Statement-Demo.txt";
+        a.download = "EmberBank-Statement-Demo.txt";
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -3867,10 +3867,10 @@
       return `
         <div class="receipt-head">
           <div class="receipt-mark">
-            <img src="assets/nova-bank-logo.png" alt="Nova Bank" />
+            <img src="assets/ember-bank-logo.png" alt="Ember Bank" />
           </div>
           <div class="detail-main">
-            <p class="detail-name">Nova Bank, ${
+            <p class="detail-name">Ember Bank, ${
               tx.type === "transfer" ? "Transfer Receipt" : tx.type === "airtime" ? "Purchase Receipt" : "Payment Receipt"
             }</p>
             <p class="detail-sub tabular">${escapeHtml(tx.ref)} · ${escapeHtml(tx.date)}</p>
@@ -3963,7 +3963,7 @@
 
       document.getElementById("rcptDownloadBtn")?.addEventListener("click", () => {
         const text = [
-          "NOVA BANK — SIMULATED RECEIPT",
+          "EMBER BANK — SIMULATED RECEIPT",
           `Reference: ${tx.ref}`,
           `Date:      ${tx.date}`,
           `Counterparty: ${tx.name}`,
@@ -4266,7 +4266,7 @@
               ${ICONS.chevron}
             </button>
             <button type="button" class="detail-row" id="profInstallBtn">
-              <div class="detail-main"><p class="detail-name">Install Nova Bank app</p><p class="detail-sub">Add temporary standalone app for class demo</p></div>
+              <div class="detail-main"><p class="detail-name">Install Ember Bank app</p><p class="detail-sub">Add temporary standalone app for class demo</p></div>
               ${ICONS.chevron}
             </button>
           </div>
@@ -4283,7 +4283,7 @@
 
       document.getElementById("profileSignoutBtn")?.addEventListener("click", () => {
         openDialog({
-          title: "Sign out of Nova Bank?",
+          title: "Sign out of Ember Bank?",
           desc: "You will return to the welcome screen.",
           buttons: [
             {
@@ -4827,6 +4827,6 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = exported;
   } else if (root) {
-    root.NovaBankDemo = exported;
+    root.EmberBankDemo = exported;
   }
 })(typeof window !== "undefined" ? window : globalThis);

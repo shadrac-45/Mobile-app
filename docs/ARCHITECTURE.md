@@ -1,6 +1,6 @@
-# Nova Bank Backend — Architecture
+# Ember Bank Backend — Architecture
 
-This document describes the shipped **Nova Bank** backend (Group 8, GCTU HCI). All money is simulated in integer Ghana pesewas (`GHS`); no real banks, mobile money networks, billers, or SMS gateways are connected.
+This document describes the shipped **Ember Bank** backend (Group 8, GCTU HCI). All money is simulated in integer Ghana pesewas (`GHS`); no real banks, mobile money networks, billers, or SMS gateways are connected.
 
 ---
 
@@ -8,9 +8,9 @@ This document describes the shipped **Nova Bank** backend (Group 8, GCTU HCI). A
 
 ```mermaid
 flowchart LR
-    Client["Mobile / Web Client (paused app/)"] -->|HTTPS / REST + Bearer JWT| API["Nova Bank API (FastAPI, :8000)"]
+    Client["Mobile / Web Client (paused app/)"] -->|HTTPS / REST + Bearer JWT| API["Ember Bank API (FastAPI, :8000)"]
     Staff["Back Office Client"] -->|HTTPS / REST + Staff JWT| API
-    API -->|SQL / Least-Privilege novabank_app| DB["PostgreSQL 16 (:5432)"]
+    API -->|SQL / Least-Privilege emberbank_app| DB["PostgreSQL 16 (:5432)"]
     Worker["Background Worker"] -->|SQL / Outbox + Jobs| DB
     API -->|HTTP POST/GET| Sim["Provider Simulator (FastAPI, :8010)"]
     Worker -->|HTTP Poll / Recovery| Sim
@@ -23,10 +23,10 @@ flowchart LR
 
 | Service | Container | Port | Database Role | Health Check |
 | --- | --- | --- | --- | --- |
-| PostgreSQL 16 | `novabank-db` | `5432` | `novabank_owner` (init/migrations) | `pg_isready` |
-| Provider Simulator | `novabank-simulator` | `8010` | None (in-memory demo store) | `GET /health` |
-| API Server | `novabank-api` | `8000` | Migrates as `novabank_owner`, runs as `novabank_app` (`--workers 2`, pool `15+15` per worker) | `GET /ready` (DB + Alembic head + simulator `/health`) |
-| Background Worker | `novabank-worker` | internal | `novabank_app` | Fresh `/tmp/worker_heartbeat` + `SELECT 1` |
+| PostgreSQL 16 | `emberbank-db` | `5432` | `emberbank_owner` (init/migrations) | `pg_isready` |
+| Provider Simulator | `emberbank-simulator` | `8010` | None (in-memory demo store) | `GET /health` |
+| API Server | `emberbank-api` | `8000` | Migrates as `emberbank_owner`, runs as `emberbank_app` (`--workers 2`, pool `15+15` per worker) | `GET /ready` (DB + Alembic head + simulator `/health`) |
+| Background Worker | `emberbank-worker` | internal | `emberbank_app` | Fresh `/tmp/worker_heartbeat` + `SELECT 1` |
 
 ---
 
@@ -89,9 +89,9 @@ flowchart TD
 ## 4. Data Model Summary (36 Application Tables + `alembic_version`)
 
 Key database-enforced invariants (`backend/alembic/versions/20261214_0001_initial_schema.py`):
-- **Append-only immutability:** `forbid_mutation()` triggers block `UPDATE`, `DELETE`, and `TRUNCATE` on `ledger_entries`, `ledger_journals`, and `audit_log` (blocking even `novabank_owner`).
+- **Append-only immutability:** `forbid_mutation()` triggers block `UPDATE`, `DELETE`, and `TRUNCATE` on `ledger_entries`, `ledger_journals`, and `audit_log` (blocking even `emberbank_owner`).
 - **Zero-sum journals at commit:** `DEFERRABLE INITIALLY DEFERRED` constraint triggers verify every modified `journal_id` has `>= 2` entries and `SUM(signed_amount_pesewas) = 0`.
-- **Least-privilege runtime role (`novabank_app`):** `NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT`; `SELECT, INSERT` only on `ledger_journals`, `ledger_entries`, `audit_log`; `SELECT` only on `alembic_version`.
+- **Least-privilege runtime role (`emberbank_app`):** `NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT`; `SELECT, INSERT` only on `ledger_journals`, `ledger_entries`, `audit_log`; `SELECT` only on `alembic_version`.
 - **Integer minor units only:** All money columns are `BIGINT` pesewas with explicit `currency` (`GHS`).
 - **Maker-checker DB guard:** `ck_maker_checker_distinct_staff` forbids `checker_staff_id = maker_staff_id`.
 - **Unique idempotency & deduplication:** `(user_id, scope, key)` on `idempotency_keys`, `idempotency_ref` on `ledger_journals`, `dedupe_key` on `jobs`, `provider_event_id` on `webhook_receipts`, `transaction_id` on `ops_escalations`.

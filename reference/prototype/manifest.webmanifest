@@ -1,7 +1,7 @@
 {
-  "name": "Nova Bank",
-  "short_name": "Nova Bank",
-  "description": "Nova Bank mobile banking prototype (Group 8, GCTU)",
+  "name": "Ember Bank",
+  "short_name": "Ember Bank",
+  "description": "Ember Bank mobile banking prototype (Group 8, GCTU)",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -22,7 +22,7 @@
       "purpose": "any maskable"
     },
     {
-      "src": "assets/nova-bank-logo.png",
+      "src": "assets/ember-bank-logo.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"

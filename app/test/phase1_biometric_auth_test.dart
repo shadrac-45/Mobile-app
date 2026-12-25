@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:nova_bank/core/auth/biometric_service.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/storage/token_storage.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
-import 'package:nova_bank/features/auth/sign_in_screen.dart';
-import 'package:nova_bank/features/home/home_screen.dart';
-import 'package:nova_bank/features/settings/settings_screen.dart';
+import 'package:ember_bank/core/auth/biometric_service.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/storage/token_storage.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/features/auth/sign_in_screen.dart';
+import 'package:ember_bank/features/home/home_screen.dart';
+import 'package:ember_bank/features/settings/settings_screen.dart';
 
 class _MemStorage extends TokenStorage {
   String? access;
@@ -114,7 +114,7 @@ class _FakeApi extends ApiClient {
         'id': meUserId,
         'full_name': meName,
         'mobile_number': '0245550101',
-        'email': 'alex@novabank.demo',
+        'email': 'alex@emberbank.demo',
         'region': 'Greater Accra',
         'preferences': {
           'theme': 'light',
@@ -305,7 +305,7 @@ void main() {
           apiClientProvider.overrideWithValue(api),
         ],
         child: MaterialApp(
-          theme: NovaTheme.light(),
+          theme: EmberTheme.light(),
           home: const SignInScreen(),
         ),
       ),
@@ -324,7 +324,7 @@ void main() {
           apiClientProvider.overrideWithValue(api),
         ],
         child: MaterialApp(
-          theme: NovaTheme.light(),
+          theme: EmberTheme.light(),
           home: const SettingsScreen(),
         ),
       ),
@@ -361,7 +361,7 @@ void main() {
           apiClientProvider.overrideWithValue(api),
         ],
         child: MaterialApp(
-          theme: NovaTheme.light(),
+          theme: EmberTheme.light(),
           home: const SignInScreen(),
         ),
       ),
@@ -397,7 +397,7 @@ void main() {
           authControllerProvider.overrideWith(() => _PromptAuthController()),
         ],
         child: MaterialApp(
-          theme: NovaTheme.light(),
+          theme: EmberTheme.light(),
           home: const HomeScreen(),
         ),
       ),

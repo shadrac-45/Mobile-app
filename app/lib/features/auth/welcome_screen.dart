@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_brand_widgets.dart';
-import 'package:nova_bank/core/widgets/server_url_dialog.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_brand_widgets.dart';
+import 'package:ember_bank/core/widgets/server_url_dialog.dart';
 
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
@@ -18,8 +18,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final inkColor = isDark ? NovaColors.darkInk : NovaColors.brandNavy;
-    final subColor = isDark ? NovaColors.darkInk2 : NovaColors.lightInk2;
+    final inkColor = isDark ? EmberColors.darkInk : EmberColors.brandNavy;
+    final subColor = isDark ? EmberColors.darkInk2 : EmberColors.lightInk2;
 
     return EmberWaveAuthScaffold(
       appBar: AppBar(

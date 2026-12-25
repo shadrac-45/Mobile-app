@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_brand_widgets.dart';
-import 'package:nova_bank/core/widgets/server_url_dialog.dart';
-import 'package:nova_bank/features/auth/auth_controller.dart';
-import 'package:nova_bank/features/auth/auth_models.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_brand_widgets.dart';
+import 'package:ember_bank/core/widgets/server_url_dialog.dart';
+import 'package:ember_bank/features/auth/auth_controller.dart';
+import 'package:ember_bank/features/auth/auth_models.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -118,10 +118,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final headingColor = isDark ? Colors.white : NovaColors.brandNavy;
-    final subColor = isDark ? NovaColors.darkInk2 : NovaColors.lightInk2;
+    final headingColor = isDark ? Colors.white : EmberColors.brandNavy;
+    final subColor = isDark ? EmberColors.darkInk2 : EmberColors.lightInk2;
     final borderColor =
-        isDark ? NovaColors.darkLine : const Color(0xFFC4D4EC);
+        isDark ? EmberColors.darkLine : const Color(0xFFC4D4EC);
     final fillColor = isDark ? const Color(0xFF131E42) : const Color(0xFFF3F7FD);
 
     final bioCaps = auth.biometricCapabilities;
@@ -181,7 +181,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(28),
                   borderSide: const BorderSide(
-                    color: NovaColors.brandElectric,
+                    color: EmberColors.brandElectric,
                     width: 1.8,
                   ),
                 ),
@@ -216,7 +216,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(28),
                   borderSide: const BorderSide(
-                    color: NovaColors.brandElectric,
+                    color: EmberColors.brandElectric,
                     width: 1.8,
                   ),
                 ),
@@ -237,10 +237,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: NovaColors.failedBg,
+                  color: EmberColors.failedBg,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: NovaColors.failedInk.withValues(alpha: 0.25),
+                    color: EmberColors.failedInk.withValues(alpha: 0.25),
                   ),
                 ),
                 child: Column(
@@ -249,7 +249,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     Text(
                       _error!,
                       style: const TextStyle(
-                        color: NovaColors.failedInk,
+                        color: EmberColors.failedInk,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -258,7 +258,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       TextButton.icon(
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
-                          foregroundColor: NovaColors.failedInk,
+                          foregroundColor: EmberColors.failedInk,
                           minimumSize: const Size(44, 36),
                         ),
                         onPressed: _bioLoading ? null : _signInWithBiometrics,
@@ -272,7 +272,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         key: const ValueKey('error-server-url-button'),
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
-                          foregroundColor: NovaColors.failedInk,
+                          foregroundColor: EmberColors.failedInk,
                           minimumSize: const Size(44, 36),
                         ),
                         onPressed: _editServerUrl,
@@ -294,7 +294,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             if (auth.canUseBiometricSignIn) ...[
               const SizedBox(height: 14),
               Material(
-                color: isDark ? const Color(0xFF10204A) : NovaColors.brandTint,
+                color: isDark ? const Color(0xFF10204A) : EmberColors.brandTint,
                 borderRadius: BorderRadius.circular(18),
                 child: InkWell(
                   key: const ValueKey('biometric-login-button'),
@@ -309,8 +309,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
                         color: isDark
-                            ? NovaColors.brandInkDark.withValues(alpha: 0.35)
-                            : NovaColors.brand.withValues(alpha: 0.25),
+                            ? EmberColors.brandInkDark.withValues(alpha: 0.35)
+                            : EmberColors.brand.withValues(alpha: 0.25),
                       ),
                     ),
                     child: Row(
@@ -320,8 +320,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           height: 44,
                           decoration: BoxDecoration(
                             color: isDark
-                                ? NovaColors.brandElectric
-                                : NovaColors.brand,
+                                ? EmberColors.brandElectric
+                                : EmberColors.brand,
                             shape: BoxShape.circle,
                           ),
                           child: _bioLoading
@@ -391,7 +391,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             const SizedBox(height: 14),
             Card(
               color: isDark
-                  ? NovaColors.darkSurface.withValues(alpha: 0.90)
+                  ? EmberColors.darkSurface.withValues(alpha: 0.90)
                   : Colors.white.withValues(alpha: 0.92),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -400,8 +400,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     Icon(
                       Icons.info_outline_rounded,
                       color: isDark
-                          ? NovaColors.brandInkDark
-                          : NovaColors.brand,
+                          ? EmberColors.brandInkDark
+                          : EmberColors.brand,
                     ),
                     const SizedBox(width: 10),
                     const Expanded(

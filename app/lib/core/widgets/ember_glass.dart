@@ -1,9 +1,9 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:nova_bank/core/theme/glass_tokens.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/core/widgets/ember_backdrop.dart';
+import 'package:ember_bank/core/theme/glass_tokens.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/ember_backdrop.dart';
 
 /// Builds a 4x5 RGB saturation color matrix matching standard luminance weights.
 List<double> _saturationMatrix(double s) {
@@ -67,7 +67,7 @@ class EmberGlassSurface extends StatelessWidget {
             borderRadius: radius,
             color: isLevel3
                 ? null
-                : (isDark ? NovaColors.darkSurface : NovaColors.lightSurface),
+                : (isDark ? EmberColors.darkSurface : EmberColors.lightSurface),
             gradient: isLevel3
                 ? const LinearGradient(
                     begin: Alignment.topLeft,
@@ -81,7 +81,7 @@ class EmberGlassSurface extends StatelessWidget {
             border: Border.all(
               color: isLevel3
                   ? Colors.white.withValues(alpha: 0.20)
-                  : (isDark ? NovaColors.darkLine : NovaColors.lightLine),
+                  : (isDark ? EmberColors.darkLine : EmberColors.lightLine),
               width: 1,
             ),
           ),

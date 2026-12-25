@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:nova_bank/core/auth/biometric_service.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/storage/token_storage.dart';
-import 'package:nova_bank/core/theme/nova_theme.dart';
-import 'package:nova_bank/features/onboarding/onboarding_flow_screen.dart';
-import 'package:nova_bank/features/onboarding/onboarding_models.dart';
+import 'package:ember_bank/core/auth/biometric_service.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/storage/token_storage.dart';
+import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/features/onboarding/onboarding_flow_screen.dart';
+import 'package:ember_bank/features/onboarding/onboarding_models.dart';
 
 class _MemStorage extends TokenStorage {
   String? access;
@@ -168,7 +168,7 @@ Widget _wrapWithRouter({
       biometricServiceProvider.overrideWithValue(_FakeBiometricService()),
       apiClientProvider.overrideWithValue(api),
     ],
-    child: MaterialApp.router(theme: NovaTheme.light(), routerConfig: router),
+    child: MaterialApp.router(theme: EmberTheme.light(), routerConfig: router),
   );
 }
 

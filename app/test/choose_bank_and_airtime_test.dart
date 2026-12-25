@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nova_bank/core/network/api_client.dart';
-import 'package:nova_bank/core/providers.dart';
-import 'package:nova_bank/core/storage/token_storage.dart';
-import 'package:nova_bank/features/payments/airtime_screen.dart';
-import 'package:nova_bank/features/payments/choose_bank_screen.dart';
+import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
+import 'package:ember_bank/core/storage/token_storage.dart';
+import 'package:ember_bank/features/payments/airtime_screen.dart';
+import 'package:ember_bank/features/payments/choose_bank_screen.dart';
 
 const _allBanks = <Map<String, dynamic>>[
   {'id': '1', 'code': 'ABSA', 'name': 'Absa Bank Ghana', 'official_name': 'Absa Bank Ghana LTD', 'search_terms': 'absa'},

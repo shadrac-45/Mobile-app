@@ -214,7 +214,7 @@ def upgrade() -> None:
     )
 
     # 6. Grant operational DML on new tables to least-privilege app role
-    app_role = os.environ.get("APP_DB_USER", "novabank_app")
+    app_role = os.environ.get("APP_DB_USER", "emberbank_app")
     q_role = _quote_ident(app_role)
     op.execute(
         f"""
@@ -231,7 +231,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    app_role = os.environ.get("APP_DB_USER", "novabank_app")
+    app_role = os.environ.get("APP_DB_USER", "emberbank_app")
     q_role = _quote_ident(app_role)
     op.execute(
         f"""

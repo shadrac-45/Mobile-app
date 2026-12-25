@@ -282,9 +282,9 @@ def test_alerts_and_disputes_lifecycle_and_idor(client: TestClient) -> None:
 
 def test_backoffice_auth_rbac_freeze_disputes_and_audit(client: TestClient) -> None:
     cust_token, acct_id, _ = _register_user(client)
-    sup_auth = _staff_sign_in(client, "support@novabank.demo")
-    ops_auth = _staff_sign_in(client, "ops@novabank.demo")
-    mgr_auth = _staff_sign_in(client, "supervisor@novabank.demo")
+    sup_auth = _staff_sign_in(client, "support@emberbank.demo")
+    ops_auth = _staff_sign_in(client, "ops@emberbank.demo")
+    mgr_auth = _staff_sign_in(client, "supervisor@emberbank.demo")
 
     sup_tok = sup_auth["access_token"]
     ops_tok = ops_auth["access_token"]
@@ -394,8 +394,8 @@ def test_backoffice_auth_rbac_freeze_disputes_and_audit(client: TestClient) -> N
 
 def test_maker_checker_dual_control_and_reconciliation(client: TestClient) -> None:
     cust_token, acct_id, _ = _register_user(client)
-    ops_tok = _staff_sign_in(client, "ops@novabank.demo")["access_token"]
-    mgr_tok = _staff_sign_in(client, "supervisor@novabank.demo")["access_token"]
+    ops_tok = _staff_sign_in(client, "ops@emberbank.demo")["access_token"]
+    mgr_tok = _staff_sign_in(client, "supervisor@emberbank.demo")["access_token"]
 
     # 1. Maker-checker self-approval forbidden (403); checker approves -> executes balanced journal.
     mc = client.post(

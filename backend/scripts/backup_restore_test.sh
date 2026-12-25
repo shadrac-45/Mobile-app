@@ -6,10 +6,10 @@
 #   sh backend/scripts/backup_restore_test.sh
 set -eu
 
-DB_USER="${POSTGRES_USER:-novabank_owner}"
-DB_NAME="${POSTGRES_DB:-novabank}"
-RESTORE_DB="novabank_restore_test"
-DUMP_FILE="/tmp/novabank_backup_test.dump"
+DB_USER="${POSTGRES_USER:-emberbank_owner}"
+DB_NAME="${POSTGRES_DB:-emberbank}"
+RESTORE_DB="emberbank_restore_test"
+DUMP_FILE="/tmp/emberbank_backup_test.dump"
 
 cleanup() {
   docker compose exec -T db psql -U "$DB_USER" -d postgres -v ON_ERROR_STOP=1 \

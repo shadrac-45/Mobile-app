@@ -1,6 +1,6 @@
-# Nova Bank Backend (Group 8, GCTU HCI)
+# Ember Bank Backend (Group 8, GCTU HCI)
 
-Backend-only modular monolith for **Nova Bank** (fictional retail mobile banking app for Group 8, GCTU HCI). Built with Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, PostgreSQL 16, a separate background worker, and a standalone provider simulator.
+Backend-only modular monolith for **Ember Bank** (fictional retail mobile banking app for Group 8, GCTU HCI). Built with Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, PostgreSQL 16, a separate background worker, and a standalone provider simulator.
 
 > `app/` (earlier Flutter scaffold) is **paused and untouched** per `docs/DECISIONS.md` (`DEC-002`). `reference/` is read-only. All money/data is simulated; no real banks, networks, billers, or SMS providers are connected.
 
@@ -31,10 +31,10 @@ docker compose ps
 ```
 
 All 4 services report `(healthy)`:
-- **`db`** — PostgreSQL 16 on `localhost:5432` (tables owned by `novabank_owner`; runtime connects as non-owner `novabank_app`)
+- **`db`** — PostgreSQL 16 on `localhost:5432` (tables owned by `emberbank_owner`; runtime connects as non-owner `emberbank_app`)
 - **`simulator`** — Provider simulator on `http://localhost:8010/health`
-- **`api`** — Runs `alembic upgrade head` as `novabank_owner`, then serves FastAPI (`--workers 2`) as `novabank_app` on `http://localhost:8000` (`/health`, `/ready`, `/metrics`)
-- **`worker`** — Background worker connecting as `novabank_app` processing outbox events, pending polls, reversals, and stuck escalations
+- **`api`** — Runs `alembic upgrade head` as `emberbank_owner`, then serves FastAPI (`--workers 2`) as `emberbank_app` on `http://localhost:8000` (`/health`, `/ready`, `/metrics`)
+- **`worker`** — Background worker connecting as `emberbank_app` processing outbox events, pending polls, reversals, and stuck escalations
 
 ### Reset & Seed Demo Data
 
@@ -44,7 +44,7 @@ docker compose exec -T api python -m scripts.reset_demo
 
 Seeded demo accounts (dev/demo only):
 - Customer: Alex Mensah — mobile `0245550101`, PIN `1234`, balance `GH₵ 4,827.50` available (`482750` pesewas)
-- Staff (`StaffDemo!2026`): `support@novabank.demo`, `ops@novabank.demo`, `supervisor@novabank.demo`
+- Staff (`StaffDemo!2026`): `support@emberbank.demo`, `ops@emberbank.demo`, `supervisor@emberbank.demo`
 
 ---
 
