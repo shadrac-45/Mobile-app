@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-emberbank_owner_dev_password}
       POSTGRES_DB: ${POSTGRES_DB:-emberbank}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - emberbank_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -27,7 +27,7 @@ services:
       WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-only-change-me-32-bytes-minimum-webhook-secret}
       API_WEBHOOK_URL: ${API_WEBHOOK_URL:-http://api:8000/v1/webhooks/provider}
     ports:
-      - "8010:8010"
+      - "127.0.0.1:8010:8010"
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/health', timeout=2)\""]
       interval: 5s
@@ -54,8 +54,9 @@ services:
       PIN_PEPPER: ${PIN_PEPPER:-dev-only-change-me-32-bytes-minimum-pin-pepper-key}
       WEBHOOK_SECRET: ${WEBHOOK_SECRET:-dev-only-change-me-32-bytes-minimum-webhook-secret}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:8080}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-127.0.0.1/32,::1/128,172.16.0.0/12}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -95,6 +96,25 @@ services:
           "CMD-SHELL",
           "python -c \"import os, time; from pathlib import Path; from sqlalchemy import create_engine, text; p = Path('/tmp/worker_heartbeat'); assert p.exists() and (time.time() - float(p.read_text().strip())) < 15; e = create_engine(os.environ['DATABASE_URL']); c = e.connect(); c.execute(text('SELECT 1')); c.close()\""
         ]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  tunnel:
+    build:
+      context: ./infra/tunnel
+      dockerfile: Dockerfile
+    container_name: emberbank-tunnel
+    restart: unless-stopped
+    environment:
+      TUNNEL_TARGET_URL: http://api:8000
+      TUNNEL_METRICS_ADDR: 127.0.0.1:2000
+      CLOUDFLARE_TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:2000/ready', timeout=3)\""]
       interval: 5s
       timeout: 4s
       retries: 20

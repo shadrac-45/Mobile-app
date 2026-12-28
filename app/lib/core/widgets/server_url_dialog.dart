@@ -21,12 +21,20 @@ Future<void> showServerUrlDialog(BuildContext context, WidgetRef ref) async {
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setDialogState) {
-        Future<void> runTest() async {
+    Future<void> runTest() async {
           final normalized = AppConfig.normalizeBaseUrl(ctrl.text);
           if (normalized.isEmpty) {
             setDialogState(() {
               statusOk = false;
               statusText = 'Enter a server URL first.';
+            });
+            return;
+          }
+          final envError = AppConfig.validateBaseUrlForEnvironment(normalized);
+          if (envError != null) {
+            setDialogState(() {
+              statusOk = false;
+              statusText = envError;
             });
             return;
           }
@@ -36,11 +44,14 @@ Future<void> showServerUrlDialog(BuildContext context, WidgetRef ref) async {
           });
           final ok = await api.probeHealth(normalized);
           if (!ctx.mounted) return;
+          final tlsBadge = AppConfig.isHttpsUrl(normalized)
+              ? 'HTTPS TLS verified'
+              : 'Local HTTP';
           setDialogState(() {
             testing = false;
             statusOk = ok;
             statusText = ok
-                ? 'Connected to Ember Bank API ($normalized).'
+                ? 'Connected to Ember Bank API ($normalized · $tlsBadge).'
                 : 'Could not reach Ember Bank API at $normalized.';
           });
         }
@@ -64,9 +75,9 @@ Future<void> showServerUrlDialog(BuildContext context, WidgetRef ref) async {
                 keyboardType: TextInputType.url,
                 autocorrect: false,
                 decoration: const InputDecoration(
-                  hintText: 'http://192.168.x.x:8000',
+                  hintText: 'https://<your-tunnel>.trycloudflare.com',
                   helperText:
-                      'Wi-Fi: http://<PC-IP>:8000 · USB: 127.0.0.1:8000 · Emulator: 10.0.2.2:8000',
+                      'Any network (HTTPS): https://*.trycloudflare.com · USB: 127.0.0.1:8000',
                   helperMaxLines: 2,
                 ),
               ),
@@ -160,6 +171,15 @@ Future<void> showServerUrlDialog(BuildContext context, WidgetRef ref) async {
     return;
   }
 
+  final envError = AppConfig.validateBaseUrlForEnvironment(action.url);
+  if (envError != null) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(envError)),
+      );
+    }
+    return;
+  }
   await storage.saveCustomApiBaseUrl(action.url);
   api.resetBaseUrlCache();
   if (context.mounted) {

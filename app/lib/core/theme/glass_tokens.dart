@@ -33,7 +33,9 @@ class EmberGlassTokens {
   static const double orbDriftAmplitude = 8.0;
 
   // Noise overlay (VIS-02)
-  static const double noiseOpacity = 0.035;
+  static const double noiseOpacity = 0.018;
+  static const double noiseOpacityLight = 0.014;
+  static const double noiseOpacityDark = 0.024;
   static const String noiseAsset = 'assets/images/glass-noise.png';
 
   // Top inner highlight (VIS-02)
@@ -97,11 +99,14 @@ class EmberGlassTokens {
     );
   }
 
-  static LinearGradient edgeGradient(GlassLevel level) {
-    final (double startAlpha, double endAlpha) = switch (level) {
-      GlassLevel.level1 => (0.85, 0.22),
-      GlassLevel.level2 => (0.90, 0.26),
-      GlassLevel.level3 => (0.42, 0.12),
+  static LinearGradient edgeGradient(GlassLevel level, {bool isDark = false}) {
+    final (double startAlpha, double endAlpha) = switch ((level, isDark)) {
+      (GlassLevel.level1, false) => (0.85, 0.24),
+      (GlassLevel.level2, false) => (0.90, 0.28),
+      (GlassLevel.level3, false) => (0.38, 0.12),
+      (GlassLevel.level1, true) => (0.22, 0.06),
+      (GlassLevel.level2, true) => (0.26, 0.08),
+      (GlassLevel.level3, true) => (0.28, 0.08),
     };
     return LinearGradient(
       begin: Alignment.topLeft,

@@ -27,6 +27,8 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
   String? _selectedBankId;
   String? _selectedBankName;
   String? _accountId;
+  String? _accountMasked;
+  int? _availablePesewas;
   String? _verifiedName;
   bool _notFound = false;
   bool _loading = false;
@@ -72,19 +74,49 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     final api = ref.read(apiClientProvider);
     try {
       final banks = await api.get('/v1/banks') as List<dynamic>;
-      if (_accountId == null) {
-        final accts = await api.get('/v1/accounts') as List<dynamic>;
-        if (accts.isNotEmpty) {
-          _accountId = (accts.first as Map<String, dynamic>)['id'].toString();
+      final accts = await api.get('/v1/accounts') as List<dynamic>;
+      Map<String, dynamic>? matchedAcct;
+      for (final raw in accts) {
+        final m = raw as Map<String, dynamic>;
+        if (_accountId == null || m['id'].toString() == _accountId) {
+          matchedAcct = m;
+          break;
         }
       }
       if (!mounted) return;
       setState(() {
         _banks = banks.map((e) => e as Map<String, dynamic>).toList();
+        if (matchedAcct != null) {
+          _accountId ??= matchedAcct['id'].toString();
+          _accountMasked = matchedAcct['account_number_masked']?.toString();
+          _availablePesewas =
+              (matchedAcct['available_balance_pesewas'] as num?)?.toInt();
+        }
       });
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.detail);
     }
+  }
+
+  void _fillDemoRecipient() {
+    Map<String, dynamic>? gcb;
+    for (final b in _banks) {
+      final name = (b['name'] ?? '').toString().toLowerCase();
+      if (name.contains('gcb')) {
+        gcb = b;
+        break;
+      }
+    }
+    setState(() {
+      if (gcb != null) {
+        _selectedBankId = gcb['id']?.toString();
+        _selectedBankName = gcb['name']?.toString();
+      }
+      _acctCtrl.text = '1000200030';
+      _verifiedName = null;
+      _notFound = false;
+      _error = null;
+    });
   }
 
   Future<void> _openChooseBank() async {
@@ -215,188 +247,389 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
   Widget build(BuildContext context) {
     final checkReason = _checkDisabledReason;
     final reason = _disabledReason;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final enteredPesewas = parseCedisToPesewas(_amountCtrl.text);
+    final feePesewas = enteredPesewas == null
+        ? null
+        : (enteredPesewas <= 50000 ? 100 : 250);
+
     return Scaffold(
       appBar: AppBar(title: const Text('Send Money')),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          InkWell(
-            onTap: _banks.isEmpty ? null : _openChooseBank,
-            borderRadius: BorderRadius.circular(12),
-            child: InputDecorator(
-              decoration: const InputDecoration(
-                labelText: 'Destination bank',
-                suffixIcon: Icon(Icons.chevron_right),
-              ),
-              child: Text(
-                _selectedBankName ?? 'Choose bank',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: _selectedBankName == null
-                      ? Theme.of(context).colorScheme.onSurfaceVariant
-                      : Theme.of(context).colorScheme.onSurface,
+          if (_availablePesewas != null) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? EmberColors.darkSurface
+                      : EmberColors.lightSurface,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: isDark
+                        ? EmberColors.darkLine
+                        : EmberColors.lightLine,
+                  ),
+                ),
+                child: Text(
+                  'From: Everyday (${_accountMasked ?? '••••'})  ·  ${formatPesewas(_availablePesewas!)}',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _acctCtrl,
-            focusNode: _acctFocus,
-            keyboardType: TextInputType.number,
-            maxLength: 10,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            onChanged: (_) => setState(() {
-              _verifiedName = null;
-              _notFound = false;
-              _error = null;
-            }),
-            decoration: const InputDecoration(
-              labelText: 'Account number',
-              hintText: '1000200030',
-              helperText: 'Example for the demo: GCB Bank, 1000200030',
-            ),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-            ),
-            onPressed: (_loading || checkReason != null) ? null : _lookup,
-            child: const Text('Check recipient'),
-          ),
-          if (checkReason != null && _verifiedName == null && !_notFound)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                checkReason,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          if (_verifiedName != null) ...[
             const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: EmberColors.successBg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: EmberColors.successInk.withValues(alpha: 0.25),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Account found',
-                    style: TextStyle(
-                      color: EmberColors.successInk,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '$_verifiedName · ${_selectedBankName ?? ''}',
-                    style: const TextStyle(
-                      color: EmberColors.successInk,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Account number: $_cleanedAccountNumber',
-                    style: const TextStyle(
-                      color: EmberColors.successInk,
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(44, 44),
-                    ),
-                    onPressed: _editRecipientDetails,
-                    child: const Text('Edit recipient details'),
-                  ),
-                ],
-              ),
-            ),
           ],
-          if (_notFound) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: EmberColors.failedBg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: EmberColors.failedInk.withValues(alpha: 0.25),
-                ),
-              ),
+          // Card 1: Recipient Lookup & Verification
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'We could not find this account',
-                    style: TextStyle(
-                      color: EmberColors.failedInk,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'No money has been deducted.',
-                    style: TextStyle(color: EmberColors.failedInk),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      OutlinedButton(
-                        onPressed: _editRecipientDetails,
-                        child: const Text('Edit recipient details'),
+                      Text(
+                        'Recipient',
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
                       ),
-                      TextButton(
-                        onPressed: _showHelpDialog,
-                        child: const Text('Get help'),
-                      ),
+                      if (_verifiedName != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: EmberColors.successBg,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.check_circle_rounded,
+                                size: 14,
+                                color: EmberColors.successInk,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Verified',
+                                style: TextStyle(
+                                  color: EmberColors.successInk,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: _banks.isEmpty ? null : _openChooseBank,
+                    borderRadius: BorderRadius.circular(16),
+                    child: InputDecorator(
+                      decoration: const InputDecoration(
+                        labelText: 'Destination bank',
+                        suffixIcon: Icon(Icons.chevron_right_rounded),
+                      ),
+                      child: Text(
+                        _selectedBankName ?? 'Choose bank',
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: _selectedBankName == null
+                              ? FontWeight.w400
+                              : FontWeight.w600,
+                          color: _selectedBankName == null
+                              ? Theme.of(context).colorScheme.onSurfaceVariant
+                              : Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _acctCtrl,
+                    focusNode: _acctFocus,
+                    keyboardType: TextInputType.number,
+                    maxLength: 10,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: (_) => setState(() {
+                      _verifiedName = null;
+                      _notFound = false;
+                      _error = null;
+                    }),
+                    decoration: const InputDecoration(
+                      labelText: 'Account number',
+                      hintText: '1000200030',
+                      counterText: '',
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // Non-truncating interactive demo sample pill (fits 360dp cleanly)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: _fillDemoRecipient,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? EmberColors.darkSurface2
+                              : EmberColors.lightSurface2,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'Example for the demo: GCB Bank, 1000200030',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (_verifiedName == null) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                      onPressed:
+                          (_loading || checkReason != null) ? null : _lookup,
+                      child: const Text('Check recipient'),
+                    ),
+                    if (checkReason != null && !_notFound)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          checkReason,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                  ],
+                  if (_verifiedName != null) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: EmberColors.successBg,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: EmberColors.successInk.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: EmberColors.successInk,
+                            size: 22,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Account found',
+                                  style: TextStyle(
+                                    color: EmberColors.successInk,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                Text(
+                                  _verifiedName!,
+                                  style: const TextStyle(
+                                    color: EmberColors.successInk,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                Text(
+                                  '${_selectedBankName ?? ''} · $_cleanedAccountNumber',
+                                  style: const TextStyle(
+                                    color: EmberColors.successInk,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(52, 44),
+                            ),
+                            onPressed: _editRecipientDetails,
+                            child: const Text('Edit'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (_notFound) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: EmberColors.failedBg,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: EmberColors.failedInk.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'We could not find this account',
+                            style: TextStyle(
+                              color: EmberColors.failedInk,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'No money has been deducted.',
+                            style: TextStyle(color: EmberColors.failedInk),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              OutlinedButton(
+                                onPressed: _editRecipientDetails,
+                                child: const Text('Edit recipient details'),
+                              ),
+                              TextButton(
+                                onPressed: _showHelpDialog,
+                                child: const Text('Get help'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
-          ],
-          const SizedBox(height: 14),
-          TextField(
-            controller: _amountCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              labelText: 'Amount (GH₵)',
-              hintText: '50.00',
-            ),
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _noteCtrl,
-            decoration: const InputDecoration(labelText: 'Note (optional)'),
+          const SizedBox(height: 14),
+          // Card 2: Transfer Amount & Note
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Amount & Note',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _amountCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onChanged: (_) => setState(() {}),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'Amount (GH₵)',
+                      hintText: '200.00',
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: ['50', '100', '200', '500'].map((amt) {
+                      final selected = _amountCtrl.text.trim() == amt ||
+                          _amountCtrl.text.trim() == '$amt.00';
+                      return ChoiceChip(
+                        label: Text('GH₵ $amt'),
+                        selected: selected,
+                        onSelected: (_) =>
+                            setState(() => _amountCtrl.text = amt),
+                      );
+                    }).toList(),
+                  ),
+                  if (enteredPesewas != null && feePesewas != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? EmberColors.darkSurface2
+                            : EmberColors.lightSurface2,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        'Transfer fee: ${formatPesewas(feePesewas)}  ·  Total debit: ${formatPesewas(enteredPesewas + feePesewas)}',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _noteCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Note (optional)',
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
             Text(_error!, style: const TextStyle(color: EmberColors.failedInk)),
           ],
-          const SizedBox(height: 20),
-          FilledButton(
+          const SizedBox(height: 18),
+          EmberGradientButton(
             onPressed: (_loading || reason != null) ? null : _quoteAndConfirm,
+            loading: _loading && _verifiedName != null,
             child: const Text('Review Transfer'),
           ),
-          if (reason != null)
+          if (reason != null && _verifiedName != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(

@@ -64,7 +64,10 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       appBar: AppBar(
         title: const Text('Alerts & Disputes'),
         actions: [
-          TextButton(onPressed: _markAllRead, child: const Text('Mark read')),
+          TextButton(
+            onPressed: _markAllRead,
+            child: const Text('Mark all read'),
+          ),
         ],
       ),
       body: RefreshIndicator(
@@ -73,7 +76,9 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Active Alerts',
+              _alerts.isEmpty
+                  ? 'Active Alerts'
+                  : 'Active Alerts (${_alerts.length})',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -88,43 +93,98 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               )
             else
               for (final alert in _alerts)
-                Card(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Builder(
+                  builder: (context) {
+                    final isDark =
+                        Theme.of(context).brightness == Brightness.dark;
+                    final kind = (alert['kind'] ?? '').toString().toLowerCase();
+                    final isUnfamiliar = kind == 'unfamiliar';
+                    final badgeBg = isUnfamiliar
+                        ? (isDark
+                            ? EmberColors.failedInk.withValues(alpha: 0.24)
+                            : EmberColors.failedBg)
+                        : (isDark
+                            ? EmberColors.darkSurface2
+                            : EmberColors.brandTint);
+                    final badgeFg = isUnfamiliar
+                        ? (isDark
+                            ? EmberColors.failedInkDark
+                            : EmberColors.failedInk)
+                        : (isDark
+                            ? EmberColors.brandInkDark
+                            : EmberColors.brand);
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Text(
-                                alert['title'].toString(),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  decoration: BoxDecoration(
+                                    color: badgeBg,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    isUnfamiliar
+                                        ? Icons.warning_amber_rounded
+                                        : Icons.shield_outlined,
+                                    color: badgeFg,
+                                    size: 20,
+                                  ),
                                 ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        alert['title'].toString(),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 14.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        alert['subtitle'].toString(),
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                StatusBadge(status: alert['kind'].toString()),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(140, 40),
+                                ),
+                                onPressed: () =>
+                                    _recognise(alert['id'].toString()),
+                                child: const Text('I recognise this'),
                               ),
                             ),
-                            StatusBadge(status: alert['kind'].toString()),
                           ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(alert['subtitle'].toString()),
-                        const SizedBox(height: 10),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(120, 38),
-                            ),
-                            onPressed: () => _recognise(alert['id'].toString()),
-                            child: const Text('I recognise this'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                      ),
+                    );
+                  },
                 ),
             const SizedBox(height: 20),
             Text(
@@ -145,10 +205,62 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               for (final d in _disputes)
                 Card(
                   margin: const EdgeInsets.only(bottom: 10),
-                  child: ListTile(
-                    title: Text(d['title'].toString()),
-                    subtitle: Text('${d['reference']} · ${d['reason']}'),
-                    trailing: StatusBadge(status: d['status'].toString()),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                d['title'].toString(),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14.5,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? EmberColors.darkSurface2
+                                    : EmberColors.lightSurface2,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                d['reference'].toString(),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Reason: ${d['reason']}',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        StatusBadge(status: d['status'].toString()),
+                      ],
+                    ),
                   ),
                 ),
           ],

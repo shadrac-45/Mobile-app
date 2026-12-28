@@ -6,8 +6,10 @@ from collections.abc import Awaitable, Callable
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from app.core.config import Settings, get_settings
 from app.core.logging import request_id_var
 from app.core.metrics import HTTP_REQUEST_DURATION_SECONDS, HTTP_REQUESTS_TOTAL
+from app.core.network import is_effectively_https, resolve_client_ip
 
 logger = logging.getLogger("emberbank.http")
 
@@ -20,6 +22,9 @@ class RequestIdAndMetricsMiddleware(BaseHTTPMiddleware):
     ) -> Response:
         req_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
         request.state.request_id = req_id
+        cfg: Settings = getattr(request.app.state, "settings", None) or get_settings()
+        client_ip = resolve_client_ip(request, cfg)
+        https_effective = is_effectively_https(request, cfg)
         token = request_id_var.set(req_id)
         start = time.perf_counter()
         status_code = 500
@@ -46,6 +51,8 @@ class RequestIdAndMetricsMiddleware(BaseHTTPMiddleware):
                     "path": request.url.path,
                     "status_code": status_code,
                     "duration_ms": round(duration * 1000, 2),
+                    "client_ip": client_ip,
+                    "scheme": "https" if https_effective else request.url.scheme,
                 },
             )
             request_id_var.reset(token)
@@ -54,6 +61,10 @@ class RequestIdAndMetricsMiddleware(BaseHTTPMiddleware):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
+        if https_effective:
+            response.headers["Strict-Transport-Security"] = (
+                "max-age=31536000; includeSubDomains"
+            )
         if request.url.path.startswith("/v1/"):
             response.headers["Cache-Control"] = "no-store"
         return response

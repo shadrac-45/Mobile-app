@@ -44,6 +44,9 @@ class TokenStorage {
   static const _selectedAccountTypeKey = 'ember_selected_account_type';
 
   final FlutterSecureStorage _storage;
+  String? _cachedDeviceFingerprint;
+  String? _cachedCustomApiBaseUrl;
+  bool _customUrlLoaded = false;
 
   Future<String?> readAccessToken() => _storage.read(key: _accessKey);
 
@@ -53,23 +56,33 @@ class TokenStorage {
     required String accessToken,
     required String refreshToken,
   }) async {
-    await _storage.write(key: _accessKey, value: accessToken);
-    await _storage.write(key: _refreshKey, value: refreshToken);
+    await Future.wait([
+      _storage.write(key: _accessKey, value: accessToken),
+      _storage.write(key: _refreshKey, value: refreshToken),
+    ]);
   }
 
   Future<void> clearTokens() async {
-    await _storage.delete(key: _accessKey);
-    await _storage.delete(key: _refreshKey);
+    await Future.wait([
+      _storage.delete(key: _accessKey),
+      _storage.delete(key: _refreshKey),
+    ]);
   }
 
   Future<BiometricAccountConfig?> readBiometricConfig() async {
     final enabled = (await _storage.read(key: _bioEnabledKey)) == 'true';
-    final userId = await _storage.read(key: _bioUserIdKey);
-    final fullName = await _storage.read(key: _bioFullNameKey);
-    final mobile = await _storage.read(key: _bioMobileKey);
-    final refresh = await _storage.read(key: _bioRefreshKey);
-    if (!enabled ||
-        userId == null ||
+    if (!enabled) return null;
+    final values = await Future.wait([
+      _storage.read(key: _bioUserIdKey),
+      _storage.read(key: _bioFullNameKey),
+      _storage.read(key: _bioMobileKey),
+      _storage.read(key: _bioRefreshKey),
+    ]);
+    final userId = values[0];
+    final fullName = values[1];
+    final mobile = values[2];
+    final refresh = values[3];
+    if (userId == null ||
         userId.isEmpty ||
         refresh == null ||
         refresh.isEmpty) {
@@ -90,19 +103,23 @@ class TokenStorage {
     required String mobileNumber,
     required String refreshToken,
   }) async {
-    await _storage.write(key: _bioEnabledKey, value: 'true');
-    await _storage.write(key: _bioUserIdKey, value: userId);
-    await _storage.write(key: _bioFullNameKey, value: fullName);
-    await _storage.write(key: _bioMobileKey, value: mobileNumber);
-    await _storage.write(key: _bioRefreshKey, value: refreshToken);
+    await Future.wait([
+      _storage.write(key: _bioEnabledKey, value: 'true'),
+      _storage.write(key: _bioUserIdKey, value: userId),
+      _storage.write(key: _bioFullNameKey, value: fullName),
+      _storage.write(key: _bioMobileKey, value: mobileNumber),
+      _storage.write(key: _bioRefreshKey, value: refreshToken),
+    ]);
   }
 
   Future<void> clearBiometricConfig() async {
-    await _storage.delete(key: _bioEnabledKey);
-    await _storage.delete(key: _bioUserIdKey);
-    await _storage.delete(key: _bioFullNameKey);
-    await _storage.delete(key: _bioMobileKey);
-    await _storage.delete(key: _bioRefreshKey);
+    await Future.wait([
+      _storage.delete(key: _bioEnabledKey),
+      _storage.delete(key: _bioUserIdKey),
+      _storage.delete(key: _bioFullNameKey),
+      _storage.delete(key: _bioMobileKey),
+      _storage.delete(key: _bioRefreshKey),
+    ]);
   }
 
   Future<void> markBiometricPromptDismissed(String userId) async {
@@ -122,22 +139,35 @@ class TokenStorage {
       _storage.read(key: _selectedAccountTypeKey);
 
   Future<String> getOrCreateDeviceFingerprint() async {
+    final cached = _cachedDeviceFingerprint;
+    if (cached != null && cached.isNotEmpty) return cached;
     final existing = await _storage.read(key: _deviceFpKey);
     if (existing != null && existing.isNotEmpty) {
+      _cachedDeviceFingerprint = existing;
       return existing;
     }
     final generated = 'android-${const Uuid().v4()}';
     await _storage.write(key: _deviceFpKey, value: generated);
+    _cachedDeviceFingerprint = generated;
     return generated;
   }
 
-  Future<String?> readCustomApiBaseUrl() => _storage.read(key: _apiBaseUrlKey);
+  Future<String?> readCustomApiBaseUrl() async {
+    if (_customUrlLoaded) return _cachedCustomApiBaseUrl;
+    _cachedCustomApiBaseUrl = await _storage.read(key: _apiBaseUrlKey);
+    _customUrlLoaded = true;
+    return _cachedCustomApiBaseUrl;
+  }
 
   Future<void> saveCustomApiBaseUrl(String url) async {
     final normalized = AppConfig.normalizeBaseUrl(url);
     if (normalized.isEmpty) {
+      _cachedCustomApiBaseUrl = null;
+      _customUrlLoaded = true;
       await _storage.delete(key: _apiBaseUrlKey);
     } else {
+      _cachedCustomApiBaseUrl = normalized;
+      _customUrlLoaded = true;
       await _storage.write(key: _apiBaseUrlKey, value: normalized);
     }
   }

@@ -1,3 +1,4 @@
+import ipaddress
 from functools import lru_cache
 
 from pydantic import Field
@@ -54,6 +55,9 @@ class Settings(BaseSettings):
     session_inactivity_timeout_seconds: int = Field(default=600)
 
     cors_origins: str = Field(default="http://localhost:3000,http://localhost:8080")
+    trusted_proxy_cidrs: str = Field(
+        default="127.0.0.1/32,::1/128,172.16.0.0/12"
+    )
     worker_poll_interval_seconds: float = Field(default=2.0)
     worker_heartbeat_path: str = Field(default="/tmp/worker_heartbeat")  # noqa: S108
     pending_escalation_age_seconds: int = Field(default=300)
@@ -98,6 +102,24 @@ def validate_production_safety(settings: Settings) -> None:
         errors.append("DATABASE_URL must not use a privileged/owner role in production.")
     if any(pwd in db_url_lower for pwd in _DEFAULT_DB_PASSWORDS):
         errors.append("DATABASE_URL must not use a default dev password in production.")
+
+    for raw_cidr in settings.trusted_proxy_cidrs.split(","):
+        cidr = raw_cidr.strip()
+        if not cidr:
+            continue
+        if cidr == "*":
+            errors.append(
+                "TRUSTED_PROXY_CIDRS must not use wildcard '*' in production."
+            )
+            continue
+        try:
+            net = ipaddress.ip_network(cidr, strict=False)
+            if net.prefixlen == 0:
+                errors.append(
+                    "TRUSTED_PROXY_CIDRS must not trust wildcard 0.0.0.0/0 or ::/0 in production."
+                )
+        except ValueError:
+            errors.append(f"TRUSTED_PROXY_CIDRS contains invalid CIDR '{cidr}'.")
 
     if errors:
         raise StartupConfigurationError(

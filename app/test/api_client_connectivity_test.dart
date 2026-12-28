@@ -15,6 +15,7 @@ import 'package:ember_bank/core/storage/token_storage.dart';
 import 'package:ember_bank/core/theme/ember_theme.dart';
 import 'package:ember_bank/features/auth/auth_controller.dart';
 import 'package:ember_bank/features/auth/sign_in_screen.dart';
+import 'package:ember_bank/features/payments/pin_confirm_sheet.dart';
 
 class _MemStorage extends TokenStorage {
   String? customUrl;
@@ -73,6 +74,9 @@ class _NoopBiometricService extends BiometricAuthService {
 
 class _NetworkFailApi extends ApiClient {
   _NetworkFailApi({required super.storage});
+
+  @override
+  Future<String?> warmUp() async => null;
 
   @override
   Future<dynamic> get(
@@ -486,5 +490,288 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Configure Server URL'), findsOneWidget);
+  });
+
+  test(
+      '9. discoverReachableBaseUrl resolves on first healthy server without waiting for hanging candidate',
+      () async {
+    final prevOverrides = HttpOverrides.current;
+    HttpOverrides.global = null;
+    addTearDown(() => HttpOverrides.global = prevOverrides);
+
+    final hangCompleter = Completer<void>();
+    addTearDown(() {
+      if (!hangCompleter.isCompleted) hangCompleter.complete();
+    });
+
+    final slowServer = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => slowServer.close(force: true));
+    slowServer.listen((_) async {
+      await hangCompleter.future;
+    });
+
+    final fastServer = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(fastServer.close);
+    fastServer.listen((req) async {
+      req.response.statusCode = 200;
+      req.response.headers.contentType = ContentType.json;
+      req.response.write(jsonEncode({'status': 'ok', 'service': 'api'}));
+      await req.response.close();
+    });
+
+    final slowUrl = 'http://127.0.0.1:${slowServer.port}';
+    final fastUrl = 'http://127.0.0.1:${fastServer.port}';
+    final api = ApiClient(storage: _MemStorage());
+
+    final sw = Stopwatch()..start();
+    final found = await api.discoverReachableBaseUrl(
+      candidates: [slowUrl, fastUrl],
+    );
+    sw.stop();
+
+    expect(found, fastUrl);
+    // Must complete well under the 1500ms slow-probe timeout!
+    expect(sw.elapsedMilliseconds, lessThan(600));
+  });
+
+  test(
+      '10. AppConfig enforces HTTPS and rejects temporary tunnels in production',
+      () {
+    expect(
+      AppConfig.normalizeBaseUrl('ember-demo.trycloudflare.com/'),
+      'https://ember-demo.trycloudflare.com',
+    );
+    expect(
+      AppConfig.validateBaseUrlForEnvironment(
+        'http://api.emberbank.com',
+        env: AppEnvironment.production,
+      ),
+      contains('HTTPS is mandatory'),
+    );
+    expect(
+      AppConfig.validateBaseUrlForEnvironment(
+        'https://192.168.100.23:8000',
+        env: AppEnvironment.staging,
+      ),
+      contains('Private or loopback'),
+    );
+    expect(
+      AppConfig.validateBaseUrlForEnvironment(
+        'https://ember-demo.trycloudflare.com',
+        env: AppEnvironment.production,
+      ),
+      contains('Temporary development tunnel'),
+    );
+    expect(
+      AppConfig.validateBaseUrlForEnvironment(
+        'https://ember-demo.trycloudflare.com',
+        env: AppEnvironment.remoteDev,
+      ),
+      isNull,
+    );
+    expect(
+      AppConfig.validateBaseUrlForEnvironment(
+        'https://api.emberbank.com',
+        env: AppEnvironment.production,
+      ),
+      isNull,
+    );
+  });
+
+  test(
+      '11. Token refresh preserves stored session tokens on transient network/503 drops and only clears on 401',
+      () async {
+    final prevOverrides = HttpOverrides.current;
+    HttpOverrides.global = null;
+    addTearDown(() => HttpOverrides.global = prevOverrides);
+
+    var refreshMode = '503_restart';
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    server.listen((req) async {
+      req.response.headers.contentType = ContentType.json;
+      if (req.uri.path == '/v1/me') {
+        final auth = req.headers.value('Authorization');
+        if (auth == 'Bearer fresh-access') {
+          req.response.statusCode = 200;
+          req.response.write(jsonEncode({'id': 'u-alex'}));
+        } else {
+          req.response.statusCode = 401;
+          req.response.write(jsonEncode({'code': 'SESSION_EXPIRED'}));
+        }
+      } else if (req.uri.path == '/v1/auth/refresh') {
+        if (refreshMode == '503_restart') {
+          req.response.statusCode = 503;
+          req.response.write(jsonEncode({'code': 'SERVICE_UNAVAILABLE'}));
+        } else if (refreshMode == '200_ok') {
+          req.response.statusCode = 200;
+          req.response.write(jsonEncode({
+            'access_token': 'fresh-access',
+            'refresh_token': 'fresh-refresh',
+          }));
+        } else {
+          req.response.statusCode = 401;
+          req.response.write(jsonEncode({'code': 'INVALID_REFRESH'}));
+        }
+      }
+      await req.response.close();
+    });
+
+    final storage = _MemStorage()
+      ..customUrl = 'http://127.0.0.1:${server.port}'
+      ..access = 'expired-access'
+      ..refresh = 'valid-7d-refresh';
+    final api = ApiClient(storage: storage, maxIdempotentGetRetries: 0);
+
+    // 503 during token refresh must NOT wipe stored refresh token!
+    await expectLater(
+      () => api.get('/v1/me'),
+      throwsA(
+        isA<ApiException>().having((e) => e.statusCode, 'statusCode', 503),
+      ),
+    );
+    expect(storage.refresh, 'valid-7d-refresh');
+
+    // Once server recovers, the preserved refresh token seamlessly rotates and succeeds!
+    refreshMode = '200_ok';
+    final me = await api.get('/v1/me') as Map<String, dynamic>;
+    expect(me['id'], 'u-alex');
+    expect(storage.access, 'fresh-access');
+    expect(storage.refresh, 'fresh-refresh');
+
+    // Genuine 401 on refresh DOES clear tokens
+    storage.access = 'expired-2';
+    refreshMode = '401_revoked';
+    await expectLater(
+      () => api.get('/v1/me'),
+      throwsA(
+        isA<ApiException>().having((e) => e.statusCode, 'statusCode', 401),
+      ),
+    );
+    expect(storage.refresh, isNull);
+  });
+
+  test(
+      '12. Idempotent GET retries transient 503 handover while auth POST never auto-loops',
+      () async {
+    final prevOverrides = HttpOverrides.current;
+    HttpOverrides.global = null;
+    addTearDown(() => HttpOverrides.global = prevOverrides);
+
+    var getCalls = 0;
+    var postCalls = 0;
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    server.listen((req) async {
+      req.response.headers.contentType = ContentType.json;
+      if (req.uri.path == '/v1/accounts') {
+        getCalls++;
+        if (getCalls == 1) {
+          req.response.statusCode = 503;
+          req.response.write(jsonEncode({'detail': 'restarting'}));
+        } else {
+          req.response.statusCode = 200;
+          req.response.write(jsonEncode([{'id': 'acct-1'}]));
+        }
+      } else if (req.uri.path == '/v1/auth/sign-in') {
+        postCalls++;
+        req.response.statusCode = 503;
+        req.response.write(jsonEncode({'detail': 'restarting'}));
+      }
+      await req.response.close();
+    });
+
+    final storage = _MemStorage()
+      ..customUrl = 'http://127.0.0.1:${server.port}';
+    final api = ApiClient(storage: storage, maxIdempotentGetRetries: 2);
+
+    final accts = await api.get('/v1/accounts', auth: false) as List<dynamic>;
+    expect(accts.length, 1);
+    expect(getCalls, 2);
+
+    // POST /v1/auth/sign-in must execute ONCE with zero background retry loops
+    await expectLater(
+      () => api.postWithStatus('/v1/auth/sign-in', data: {}),
+      throwsA(isA<ApiException>()),
+    );
+    expect(postCalls, 1);
+  });
+
+  test(
+      '13. confirmPaymentSafely reconciles interrupted confirmations via by-idempotency without duplicate debits',
+      () async {
+    final prevOverrides = HttpOverrides.current;
+    HttpOverrides.global = null;
+    addTearDown(() => HttpOverrides.global = prevOverrides);
+
+    var confirmCalls = 0;
+    var scenario = 'dropped_after_debit';
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    server.listen((req) async {
+      req.response.headers.contentType = ContentType.json;
+      if (req.uri.path == '/v1/payments/confirm') {
+        confirmCalls++;
+        // Simulate gateway 502 / connection drop after request left device
+        req.response.statusCode = 502;
+        req.response.write('Bad Gateway');
+      } else if (req.uri.path.startsWith('/v1/transactions/by-idempotency/')) {
+        if (scenario == 'dropped_after_debit') {
+          req.response.statusCode = 200;
+          req.response.write(jsonEncode({
+            'found': true,
+            'voided': false,
+            'money_deducted': true,
+            'message': 'Transaction already recorded.',
+            'transaction': {
+              'transaction_id': 'tx-reconciled-1',
+              'reference': 'NB-TXN-99901',
+              'status': 'SUCCESSFUL',
+              'money_deducted': true,
+            },
+          }));
+        } else {
+          req.response.statusCode = 200;
+          req.response.write(jsonEncode({
+            'found': false,
+            'voided': true,
+            'money_deducted': false,
+            'message': 'Key voided before execution.',
+            'transaction': null,
+          }));
+        }
+      }
+      await req.response.close();
+    });
+
+    final storage = _MemStorage()
+      ..customUrl = 'http://127.0.0.1:${server.port}'
+      ..access = 'tok-1';
+    final api = ApiClient(storage: storage, maxIdempotentGetRetries: 0);
+
+    // Case A: server processed debit before network dropped -> recovered without second POST!
+    final resA = await confirmPaymentSafely(
+      api: api,
+      quoteId: 'q-1',
+      pin: '1234',
+      idempotencyKey: 'idem-1',
+    );
+    expect(confirmCalls, 1);
+    expect(resA.transaction?['reference'], 'NB-TXN-99901');
+    expect(resA.rotateIdempotencyKey, isFalse);
+    expect(resA.error, isNull);
+
+    // Case B: server never received debit and voided key -> rotates key safely & confirms zero money deducted!
+    scenario = 'dropped_before_server_voided';
+    final resB = await confirmPaymentSafely(
+      api: api,
+      quoteId: 'q-1',
+      pin: '1234',
+      idempotencyKey: 'idem-2',
+    );
+    expect(confirmCalls, 2);
+    expect(resB.transaction, isNull);
+    expect(resB.rotateIdempotencyKey, isTrue);
+    expect(resB.error?.code, 'CONFIRM_NOT_RECEIVED_VOIDED');
   });
 }

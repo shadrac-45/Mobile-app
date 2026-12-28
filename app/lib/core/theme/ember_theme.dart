@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Official Ember Bank colour system derived directly from the supplied logo
 /// (Deep Royal Navy #02064F–#061666, Royal Banking Blue #0A2A9E,
@@ -32,6 +33,7 @@ class EmberColors {
   static const Color lightInk = Color(0xFF0B1536);
   static const Color lightInk2 = Color(0xFF465475);
   static const Color lightLine = Color(0xFFD8E2F0);
+  static const Color lightDivider = Color(0xFFE3ECF7);
 
   // Midnight-navy dark surfaces
   static const Color darkBg = Color(0xFF070D24);
@@ -40,6 +42,7 @@ class EmberColors {
   static const Color darkInk = Color(0xFFF8FAFC);
   static const Color darkInk2 = Color(0xFFA8B7D4);
   static const Color darkLine = Color(0xFF22315E);
+  static const Color darkDivider = Color(0xFF1D2B54);
 
   // Semantic status foreground/background tokens
   static const Color successInk = Color(0xFF15803D);
@@ -58,6 +61,22 @@ class EmberColors {
 class EmberTheme {
   const EmberTheme._();
 
+  static const SystemUiOverlayStyle lightOverlayStyle = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarIconBrightness: Brightness.dark,
+  );
+
+  static const SystemUiOverlayStyle darkOverlayStyle = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarIconBrightness: Brightness.light,
+  );
+
   static ThemeData light() {
     const scheme = ColorScheme.light(
       primary: EmberColors.brand,
@@ -72,6 +91,7 @@ class EmberTheme {
       onSurface: EmberColors.lightInk,
       onSurfaceVariant: EmberColors.lightInk2,
       outline: EmberColors.lightLine,
+      outlineVariant: EmberColors.lightDivider,
       error: EmberColors.failedInk,
       onError: Colors.white,
     );
@@ -98,6 +118,7 @@ class EmberTheme {
       onSurface: EmberColors.darkInk,
       onSurfaceVariant: EmberColors.darkInk2,
       outline: EmberColors.darkLine,
+      outlineVariant: EmberColors.darkDivider,
       error: EmberColors.failedInkDark,
       onError: Color(0xFF450A0A),
     );
@@ -129,6 +150,12 @@ class EmberTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        systemOverlayStyle: isDark ? darkOverlayStyle : lightOverlayStyle,
+      ),
+      dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant,
+        thickness: 1,
+        space: 1,
       ),
       cardTheme: CardThemeData(
         color: cardColor,
@@ -190,9 +217,16 @@ class EmberTheme {
         ),
       ),
       chipTheme: ChipThemeData(
+        backgroundColor: isDark ? EmberColors.darkSurface : EmberColors.lightSurface,
         selectedColor: isDark ? EmberColors.brandElectric : EmberColors.brandNavy,
         secondarySelectedColor:
             isDark ? EmberColors.brandElectric : EmberColors.brandNavy,
+        side: BorderSide(
+          color: isDark ? EmberColors.darkLine : EmberColors.lightLine,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(999),
+        ),
         secondaryLabelStyle: const TextStyle(
           color: Colors.white,
           fontWeight: FontWeight.w600,
@@ -225,22 +259,25 @@ class EmberGradientButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
+    final showBrandGradient = enabled || loading;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(height / 2),
-        gradient: enabled
-            ? const LinearGradient(
+        gradient: showBrandGradient
+            ? LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  Color(0xFFF26400),
-                  Color(0xFFD9480F),
-                  Color(0xFFC23B06),
+                  const Color(0xFFF26400).withValues(alpha: loading ? 0.90 : 1.0),
+                  const Color(0xFFD9480F).withValues(alpha: loading ? 0.90 : 1.0),
+                  const Color(0xFFC23B06).withValues(alpha: loading ? 0.90 : 1.0),
                 ],
               )
             : null,
-        color: enabled ? null : Theme.of(context).colorScheme.outline,
-        boxShadow: enabled
+        color: showBrandGradient
+            ? null
+            : Theme.of(context).colorScheme.outline.withValues(alpha: 0.65),
+        boxShadow: showBrandGradient
             ? [
                 BoxShadow(
                   color: const Color(0xFFD9480F).withValues(alpha: 0.24),

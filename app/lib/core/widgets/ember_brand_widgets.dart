@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:ember_bank/core/theme/ember_theme.dart';
 
 /// Official Ember Bank emblem + wordmark + tagline header.
@@ -100,21 +101,26 @@ class EmberWaveAuthScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
-      backgroundColor: isDark ? EmberColors.darkBg : const Color(0xFFF7FAFF),
-      extendBodyBehindAppBar: true,
-      appBar: appBar,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          IgnorePointer(
-            child: CustomPaint(
-              painter: EmberAuthWavePainter(isDark: isDark),
-              child: const SizedBox.expand(),
+    final overlay =
+        isDark ? EmberTheme.darkOverlayStyle : EmberTheme.lightOverlayStyle;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlay,
+      child: Scaffold(
+        backgroundColor: isDark ? EmberColors.darkBg : const Color(0xFFF7FAFF),
+        extendBodyBehindAppBar: true,
+        appBar: appBar,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            IgnorePointer(
+              child: CustomPaint(
+                painter: EmberAuthWavePainter(isDark: isDark),
+                child: const SizedBox.expand(),
+              ),
             ),
-          ),
-          SafeArea(child: child),
-        ],
+            SafeArea(child: child),
+          ],
+        ),
       ),
     );
   }
@@ -134,25 +140,28 @@ class EmberAuthWavePainter extends CustomPainter {
     final h = size.height;
 
     // Subtle soft sky-blue ribbon behind the primary top-left curve
+    // (starts below the top status-bar band in light mode so dark status-bar
+    // clock & carrier icons remain 100% legible on frost-white #F7FAFF).
+    final topStartY = isDark ? 0.0 : 34.0;
     final topRibbon = Path()
-      ..moveTo(0, 0)
-      ..lineTo(w * 0.50, 0)
-      ..quadraticBezierTo(w * 0.28, h * 0.09, w * 0.14, h * 0.16)
-      ..quadraticBezierTo(w * 0.05, h * 0.21, 0, h * 0.25)
+      ..moveTo(0, topStartY)
+      ..lineTo(w * 0.44, topStartY)
+      ..quadraticBezierTo(w * 0.24, topStartY + h * 0.08, w * 0.12, topStartY + h * 0.14)
+      ..quadraticBezierTo(w * 0.04, topStartY + h * 0.19, 0, topStartY + h * 0.22)
       ..close();
     canvas.drawPath(
       topRibbon,
       Paint()
         ..color = (isDark ? const Color(0xFF0B3FA8) : const Color(0xFF93C5FD))
-            .withValues(alpha: (isDark ? 0.38 : 0.42) * intensity),
+            .withValues(alpha: (isDark ? 0.36 : 0.34) * intensity),
     );
 
     // Primary top-left sweeping royal-blue wave
     final topWave = Path()
-      ..moveTo(0, 0)
-      ..lineTo(w * 0.38, 0)
-      ..quadraticBezierTo(w * 0.20, h * 0.07, w * 0.09, h * 0.13)
-      ..quadraticBezierTo(w * 0.03, h * 0.17, 0, h * 0.20)
+      ..moveTo(0, topStartY)
+      ..lineTo(w * 0.32, topStartY)
+      ..quadraticBezierTo(w * 0.17, topStartY + h * 0.06, w * 0.08, topStartY + h * 0.11)
+      ..quadraticBezierTo(w * 0.03, topStartY + h * 0.15, 0, topStartY + h * 0.18)
       ..close();
     canvas.drawPath(
       topWave,
@@ -161,31 +170,32 @@ class EmberAuthWavePainter extends CustomPainter {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            const Color(0xFF021573).withValues(alpha: intensity),
-            const Color(0xFF0150CF).withValues(alpha: intensity),
-            const Color(0xFF1D7EF5).withValues(alpha: 0.92 * intensity),
+            const Color(0xFF021573).withValues(alpha: (isDark ? 0.95 : 0.82) * intensity),
+            const Color(0xFF0150CF).withValues(alpha: (isDark ? 0.92 : 0.78) * intensity),
+            const Color(0xFF60A5FA).withValues(alpha: (isDark ? 0.75 : 0.55) * intensity),
           ],
-        ).createShader(Rect.fromLTWH(0, 0, w * 0.45, h * 0.24)),
+        ).createShader(Rect.fromLTWH(0, topStartY, w * 0.40, h * 0.22)),
     );
 
-    // Subtle inner light-blue curve along the bottom-right corner
+    // Subtle inner warm glow along the bottom-right corner
     final bottomGlow = Path()
       ..moveTo(w, h)
-      ..lineTo(w * 0.46, h)
-      ..quadraticBezierTo(w * 0.72, h * 0.91, w, h * 0.76)
+      ..lineTo(w * 0.62, h)
+      ..quadraticBezierTo(w * 0.82, h * 0.94, w, h * 0.82)
       ..close();
     canvas.drawPath(
       bottomGlow,
       Paint()
-        ..color = (isDark ? const Color(0xFF9A3412) : const Color(0xFFFDBA74))
-            .withValues(alpha: (isDark ? 0.32 : 0.42) * intensity),
+        ..color = (isDark ? const Color(0xFF9A3412) : const Color(0xFFFED7AA))
+            .withValues(alpha: (isDark ? 0.28 : 0.42) * intensity),
     );
 
-    // Primary bottom-right sweeping ember-orange wave
+    // Primary bottom-right sweeping ember-orange wave (tucked cleanly into corner
+    // so bottom actions and demo pill never collide on 360dp viewports)
     final bottomWave = Path()
       ..moveTo(w, h)
-      ..lineTo(w * 0.58, h)
-      ..quadraticBezierTo(w * 0.80, h * 0.92, w, h * 0.80)
+      ..lineTo(w * 0.72, h)
+      ..quadraticBezierTo(w * 0.88, h * 0.95, w, h * 0.86)
       ..close();
     canvas.drawPath(
       bottomWave,
@@ -194,11 +204,11 @@ class EmberAuthWavePainter extends CustomPainter {
           begin: Alignment.bottomLeft,
           end: Alignment.topRight,
           colors: [
-            const Color(0xFFFF9A1A).withValues(alpha: intensity),
-            const Color(0xFFF05A00).withValues(alpha: intensity),
-            const Color(0xFFD9480F).withValues(alpha: intensity),
+            const Color(0xFFFF9A1A).withValues(alpha: (isDark ? 0.85 : 0.78) * intensity),
+            const Color(0xFFF05A00).withValues(alpha: (isDark ? 0.88 : 0.82) * intensity),
+            const Color(0xFFD9480F).withValues(alpha: (isDark ? 0.90 : 0.85) * intensity),
           ],
-        ).createShader(Rect.fromLTWH(w * 0.55, h * 0.78, w * 0.45, h * 0.22)),
+        ).createShader(Rect.fromLTWH(w * 0.68, h * 0.84, w * 0.32, h * 0.16)),
     );
   }
 

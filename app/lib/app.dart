@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ember_bank/core/routing/app_router.dart';
 import 'package:ember_bank/core/theme/ember_theme.dart';
+import 'package:ember_bank/core/widgets/connectivity_banner.dart';
 import 'package:ember_bank/core/widgets/ember_backdrop.dart';
 import 'package:ember_bank/features/auth/auth_controller.dart';
 
@@ -42,7 +43,9 @@ class EmberBankApp extends ConsumerWidget {
           child: EmberBackdrop(
             reduceTransparency: auth.reduceTransparency,
             reduceMotion: auth.reduceMotion,
-            child: child ?? const SizedBox.shrink(),
+            child: ConnectivityBannerHost(
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         );
       },

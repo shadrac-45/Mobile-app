@@ -1,3 +1,4 @@
+import 'dart:ui' show SemanticsAction;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -257,5 +258,31 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('UX-02/F2 & 360dp: Dock tabs expose SemanticsAction.tap and Home fits 360x802 without overflow', (tester) async {
+    final handle = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(360, 802);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(_wrapHome(reduceMotion: true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(tester.takeException(), isNull);
+
+    final transfersNode = tester.getSemantics(
+      find.bySemanticsLabel('Transfers, tab 2 of 4, not selected'),
+    );
+    expect(
+      transfersNode.getSemanticsData().hasAction(SemanticsAction.tap),
+      isTrue,
+      reason: 'Dock tab must expose SemanticsAction.tap for TalkBack / Switch Access',
+    );
+    handle.dispose();
   });
 }

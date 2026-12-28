@@ -101,6 +101,7 @@ class EmberGlassSurface extends StatelessWidget {
     );
 
     final contentStack = Stack(
+      fit: StackFit.passthrough,
       children: [
         // Layer 2: diagonal tint fill (+ level 3 corner glare)
         Positioned.fill(
@@ -161,14 +162,17 @@ class EmberGlassSurface extends StatelessWidget {
           ),
         ),
         // Layer 5: subtle monochrome noise texture
-        const Positioned.fill(
+        Positioned.fill(
           child: IgnorePointer(
             child: Opacity(
-              opacity: EmberGlassTokens.noiseOpacity,
-              child: Image(
+              opacity: isDark
+                  ? EmberGlassTokens.noiseOpacityDark
+                  : EmberGlassTokens.noiseOpacityLight,
+              child: const Image(
                 image: AssetImage(EmberGlassTokens.noiseAsset),
                 repeat: ImageRepeat.repeat,
                 fit: BoxFit.none,
+                filterQuality: FilterQuality.medium,
               ),
             ),
           ),
@@ -195,7 +199,7 @@ class EmberGlassSurface extends StatelessWidget {
             child: CustomPaint(
               painter: _GradientEdgePainter(
                 radius: borderRadius,
-                gradient: EmberGlassTokens.edgeGradient(level),
+                gradient: EmberGlassTokens.edgeGradient(level, isDark: isDark),
               ),
             ),
           ),

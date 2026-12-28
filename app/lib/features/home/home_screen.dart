@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:ember_bank/core/auth/biometric_service.dart';
 import 'package:ember_bank/core/formatters/money_formatter.dart';
 import 'package:ember_bank/core/network/api_client.dart';
@@ -148,15 +149,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     });
     try {
       final api = ref.read(apiClientProvider);
-      final accts = await api.get('/v1/accounts') as List<dynamic>;
-      final txs = await api.get(
-        '/v1/transactions',
-        queryParameters: {'limit': 4},
-      ) as Map<String, dynamic>;
-      final alertsRes = await api.get(
-        '/v1/alerts',
-        queryParameters: {'include_resolved': false, 'limit': 5},
-      ) as Map<String, dynamic>;
+      final responses = await Future.wait<dynamic>([
+        api.get('/v1/accounts'),
+        api.get(
+          '/v1/transactions',
+          queryParameters: {'limit': 4},
+        ),
+        api.get(
+          '/v1/alerts',
+          queryParameters: {'include_resolved': false, 'limit': 5},
+        ),
+      ]);
+      final accts = responses[0] as List<dynamic>;
+      final txs = responses[1] as Map<String, dynamic>;
+      final alertsRes = responses[2] as Map<String, dynamic>;
       if (!mounted) return;
       setState(() {
         _account = accts.isNotEmpty
@@ -242,13 +248,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           Semantics(
             label: unreadCount > 0 ? 'Alerts, $unreadCount unread' : 'Alerts',
             button: true,
+            excludeSemantics: true,
+            onTap: () => context.push('/alerts').then((_) => _load()),
             child: IconButton(
               onPressed: () => context.push('/alerts').then((_) => _load()),
               icon: Badge(
                 isLabelVisible: unreadCount > 0,
-                backgroundColor: EmberColors.brandInk,
+                backgroundColor: EmberColors.emberDeep,
                 textColor: Colors.white,
-                label: Text('$unreadCount'),
+                label: Text(
+                  '$unreadCount',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
                 child: const Icon(Icons.notifications_outlined),
               ),
             ),
@@ -302,34 +313,53 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Top section: masked account number & copy
+                        // Top section: official mark + Everyday Account + masked number & copy
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              acct?.accountNumberMasked ?? '••••',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 1.4,
+                            Image.asset(
+                              'assets/images/ember-mark-on-dark.png',
+                              width: 24,
+                              height: 24,
+                              fit: BoxFit.contain,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                '${acct?.accountName ?? 'Everyday Account'}  ·  ${acct?.accountNumberMasked ?? '••••'}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.3,
+                                ),
                               ),
                             ),
                             SizedBox(
+                              width: 44,
                               height: 44,
                               child: IconButton(
                                 tooltip: 'Copy masked account number',
+                                style: IconButton.styleFrom(
+                                  backgroundColor: Colors.white.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                ),
                                 onPressed: _copyMaskedAccount,
                                 icon: const Icon(
                                   Icons.copy_outlined,
                                   color: Colors.white,
-                                  size: 19,
+                                  size: 18,
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        const Divider(color: Colors.white24, height: 12),
+                        Divider(
+                          color: Colors.white.withValues(alpha: 0.16),
+                          height: 16,
+                        ),
                         // Bottom section: Available Balance & hide/show toggle
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -338,10 +368,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  Text(
                                     'Available Balance',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.88,
+                                      ),
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -357,6 +389,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                       color: Colors.white,
                                       fontSize: 28,
                                       fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.4,
                                     ),
                                   ),
                                 ],
@@ -367,15 +400,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                   ? 'Show balance'
                                   : 'Hide balance',
                               button: true,
-                              child: IconButton(
-                                onPressed: () => setState(
-                                  () => _hideBalance = !_hideBalance,
-                                ),
-                                icon: Icon(
-                                  _hideBalance
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                  color: Colors.white,
+                              excludeSemantics: true,
+                              onTap: () => setState(
+                                () => _hideBalance = !_hideBalance,
+                              ),
+                              child: SizedBox(
+                                width: 44,
+                                height: 44,
+                                child: IconButton(
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: Colors.white.withValues(
+                                      alpha: 0.12,
+                                    ),
+                                  ),
+                                  onPressed: () => setState(
+                                    () => _hideBalance = !_hideBalance,
+                                  ),
+                                  icon: Icon(
+                                    _hideBalance
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
                                 ),
                               ),
                             ),
@@ -385,53 +432,56 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
             ),
             const SizedBox(height: 16),
-            // Four independent quick-action tiles
-            Row(
-              children: [
-                Expanded(
-                  child: _QuickActionTile(
-                    icon: Icons.arrow_upward_rounded,
-                    label: 'Send\nMoney',
-                    solid: reduceTransparency,
-                    onTap: () => context
-                        .push('/transfer', extra: acct?.id)
-                        .then((_) => _load()),
+            // Four independent quick-action tiles (centered & equal-height)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _QuickActionTile(
+                      icon: Icons.north_east_rounded,
+                      label: 'Send\nMoney',
+                      solid: reduceTransparency,
+                      onTap: () => context
+                          .push('/transfer', extra: acct?.id)
+                          .then((_) => _load()),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _QuickActionTile(
-                    icon: Icons.arrow_downward_rounded,
-                    label: 'Receive\nMoney',
-                    solid: reduceTransparency,
-                    onTap: () => context
-                        .push('/receive', extra: acct?.id)
-                        .then((_) => _load()),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _QuickActionTile(
+                      icon: Icons.south_west_rounded,
+                      label: 'Receive\nMoney',
+                      solid: reduceTransparency,
+                      onTap: () => context
+                          .push('/receive', extra: acct?.id)
+                          .then((_) => _load()),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _QuickActionTile(
-                    icon: Icons.receipt_long_outlined,
-                    label: 'Pay\nBills',
-                    solid: reduceTransparency,
-                    onTap: () => context
-                        .push('/bills', extra: acct?.id)
-                        .then((_) => _load()),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _QuickActionTile(
+                      icon: Icons.receipt_long_outlined,
+                      label: 'Pay\nBills',
+                      solid: reduceTransparency,
+                      onTap: () => context
+                          .push('/bills', extra: acct?.id)
+                          .then((_) => _load()),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _QuickActionTile(
-                    icon: Icons.phone_android_rounded,
-                    label: 'Airtime\n',
-                    solid: reduceTransparency,
-                    onTap: () => context
-                        .push('/airtime', extra: acct?.id)
-                        .then((_) => _load()),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _QuickActionTile(
+                      icon: Icons.phone_android_rounded,
+                      label: 'Airtime',
+                      solid: reduceTransparency,
+                      onTap: () => context
+                          .push('/airtime', extra: acct?.id)
+                          .then((_) => _load()),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             // Alert panel — Glass Level 1 (live blur #2 on Home)
             if (firstAlert != null) ...[
@@ -441,40 +491,68 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   final isDark =
                       Theme.of(context).brightness == Brightness.dark;
                   final isUnfamiliar = firstAlert['kind'] == 'unfamiliar';
-                  final alertFg = isUnfamiliar
+                  final badgeBg = isUnfamiliar
+                      ? (isDark
+                          ? EmberColors.failedInk.withValues(alpha: 0.24)
+                          : EmberColors.failedBg)
+                      : (isDark
+                          ? EmberColors.emberBright.withValues(alpha: 0.18)
+                          : EmberColors.emberTint);
+                  final badgeFg = isUnfamiliar
                       ? (isDark
                           ? EmberColors.failedInkDark
                           : EmberColors.failedInk)
                       : (isDark
-                          ? EmberColors.pendingInkDark
-                          : EmberColors.pendingSlate);
+                          ? EmberColors.emberBright
+                          : EmberColors.emberDeep);
+                  final titleFg = isUnfamiliar
+                      ? badgeFg
+                      : (isDark ? EmberColors.darkInk : EmberColors.lightInk);
                   return InkWell(
                     borderRadius: BorderRadius.circular(16),
                     onTap: () => context.push('/alerts').then((_) => _load()),
                     child: EmberGlassSurface(
                       level: GlassLevel.level1,
                       borderRadius: 16,
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       reduceTransparency: reduceTransparency,
                       child: Row(
                         children: [
-                          Icon(
-                            isUnfamiliar
-                                ? Icons.warning_amber_rounded
-                                : Icons.schedule_rounded,
-                            color: alertFg,
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: badgeBg,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              isUnfamiliar
+                                  ? Icons.warning_amber_rounded
+                                  : Icons.shield_outlined,
+                              color: badgeFg,
+                              size: 19,
+                            ),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Text(
                               firstAlert['title'].toString(),
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                color: alertFg,
+                                fontSize: 13.5,
+                                color: titleFg,
                               ),
                             ),
                           ),
-                          const Icon(Icons.chevron_right),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: isDark
+                                ? EmberColors.darkInk2
+                                : EmberColors.lightInk2,
+                          ),
                         ],
                       ),
                     ),
@@ -523,7 +601,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 child: Column(
                   children: [
                     for (var i = 0; i < _recent.length; i++) ...[
-                      if (i > 0) const Divider(height: 1),
+                      if (i > 0)
+                        const Divider(height: 1, indent: 64, endIndent: 16),
                       _CompactTxRow(tx: _recent[i]),
                     ],
                   ],
@@ -553,6 +632,8 @@ class _QuickActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      excludeSemantics: true,
+      onTap: onTap,
       label: label.replaceAll('\n', ' ').trim(),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -560,14 +641,18 @@ class _QuickActionTile extends StatelessWidget {
         child: EmberGlassSurface(
           level: GlassLevel.level1,
           borderRadius: 16,
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
           reduceTransparency: solid,
           // Keep live BackdropFilter count <= 4 on Home (Balance + Alert + Dock = 3).
           enableBlur: false,
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.all(9),
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.primaryContainer,
                   shape: BoxShape.circle,
@@ -578,7 +663,7 @@ class _QuickActionTile extends StatelessWidget {
                   size: 19,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 7),
               Text(
                 label,
                 textAlign: TextAlign.center,
@@ -586,7 +671,7 @@ class _QuickActionTile extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  height: 1.15,
+                  height: 1.18,
                 ),
               ),
             ],
@@ -595,6 +680,47 @@ class _QuickActionTile extends StatelessWidget {
       ),
     );
   }
+}
+
+bool _isCreditTx(Map<String, dynamic> tx) {
+  final dir = (tx['direction'] ?? '').toString().toUpperCase();
+  if (dir == 'CREDIT' || dir == 'IN') return true;
+  final typeLabel = (tx['type_label'] ?? '').toString().toLowerCase();
+  final kind = (tx['kind'] ?? '').toString().toLowerCase();
+  return typeLabel.contains('received') ||
+      typeLabel.contains('credit') ||
+      kind == 'credit' ||
+      kind == 'received';
+}
+
+IconData _categoryIconForTx(Map<String, dynamic> tx, bool isCredit) {
+  if (isCredit) return Icons.south_west_rounded;
+  final kind = (tx['kind'] ?? '').toString().toLowerCase();
+  final typeLabel = (tx['type_label'] ?? '').toString().toLowerCase();
+  if (kind == 'purchase' || typeLabel.contains('airtime')) {
+    return Icons.phone_android_rounded;
+  }
+  if (typeLabel.contains('electricity') || typeLabel.contains('power')) {
+    return Icons.bolt_rounded;
+  }
+  if (typeLabel.contains('online')) {
+    return Icons.shopping_bag_outlined;
+  }
+  if (kind == 'payment' || typeLabel.contains('bill')) {
+    return Icons.receipt_long_outlined;
+  }
+  return Icons.swap_horiz_rounded;
+}
+
+String _shortDateForTx(Object? raw) {
+  if (raw == null) return '';
+  final dt = DateTime.tryParse(raw.toString())?.toLocal();
+  if (dt == null) return '';
+  final now = DateTime.now();
+  if (dt.year == now.year && dt.month == now.month && dt.day == now.day) {
+    return 'Today, ${DateFormat('h:mm a').format(dt)}';
+  }
+  return DateFormat('d MMM').format(dt);
 }
 
 class _CompactTxRow extends StatelessWidget {
@@ -607,18 +733,26 @@ class _CompactTxRow extends StatelessWidget {
     final amount = (tx['amount_pesewas'] as num?)?.toInt() ?? 0;
     final status = (tx['status'] ?? 'PENDING').toString().toUpperCase();
     final name = (tx['counterparty_name'] ?? 'Transaction').toString();
+    final typeLabel = (tx['type_label'] ?? '').toString();
     final id = tx['transaction_id'].toString();
+    final isCredit = _isCreditTx(tx);
+    final datePart = _shortDateForTx(tx['created_at']);
+    final subtitleText = [
+      if (typeLabel.isNotEmpty) typeLabel,
+      if (datePart.isNotEmpty) datePart,
+    ].join(' · ');
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final (Color color, IconData icon, String stateWord) = switch (status) {
+    final (Color statusColor, IconData statusIcon, String stateWord) =
+        switch (status) {
       'SUCCESSFUL' => (
         isDark ? EmberColors.successInkDark : EmberColors.successInk,
-        Icons.check_circle_outline_rounded,
+        Icons.check_circle_rounded,
         'Successful',
       ),
       'FAILED' => (
         isDark ? EmberColors.failedInkDark : EmberColors.failedInk,
-        Icons.cancel_outlined,
+        Icons.cancel_rounded,
         'Failed',
       ),
       _ => (
@@ -628,32 +762,110 @@ class _CompactTxRow extends StatelessWidget {
       ),
     };
 
+    final signPrefix = isCredit ? '+ ' : '- ';
+    final amountColor = status == 'FAILED'
+        ? statusColor
+        : isCredit
+            ? (isDark ? EmberColors.successInkDark : EmberColors.successInk)
+            : (isDark ? EmberColors.darkInk : EmberColors.lightInk);
+
+    final leadBg = isCredit
+        ? (isDark
+            ? EmberColors.successInk.withValues(alpha: 0.22)
+            : EmberColors.successBg)
+        : (isDark ? EmberColors.darkSurface2 : EmberColors.lightSurface2);
+    final leadFg = isCredit
+        ? (isDark ? EmberColors.successInkDark : EmberColors.successInk)
+        : (isDark ? EmberColors.brandInkDark : EmberColors.brandInk);
+
     return Semantics(
-      label: '$name, ${formatPesewas(amount)}, $stateWord',
+      label:
+          '$name, ${isCredit ? 'received' : 'paid'} ${formatPesewas(amount)}, $stateWord',
       button: true,
-      child: ListTile(
-        minTileHeight: 54,
+      excludeSemantics: true,
+      onTap: () => context.push('/receipt/$id'),
+      child: InkWell(
         onTap: () => context.push('/receipt/$id'),
-        title: Text(
-          name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              formatPesewas(amount),
-              style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.w700,
-                fontSize: 15,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: leadBg,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  _categoryIconForTx(tx, isCredit),
+                  color: leadFg,
+                  size: 19,
+                ),
               ),
-            ),
-            const SizedBox(width: 6),
-            Icon(icon, color: color, size: 18),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14.5,
+                      ),
+                    ),
+                    if (subtitleText.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitleText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$signPrefix${formatPesewas(amount)}',
+                    style: TextStyle(
+                      color: amountColor,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(statusIcon, color: statusColor, size: 13.5),
+                      const SizedBox(width: 4),
+                      Text(
+                        stateWord,
+                        style: TextStyle(
+                          color: statusColor,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

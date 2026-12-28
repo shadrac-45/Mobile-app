@@ -18,23 +18,36 @@ class HomeShell extends ConsumerStatefulWidget {
 
 class _HomeShellState extends ConsumerState<HomeShell> {
   late int _index;
+  late final Set<int> _visitedTabs;
 
   @override
   void initState() {
     super.initState();
     _index = widget.initialIndex;
+    _visitedTabs = {_index};
   }
 
-  void _goToTab(int index) => setState(() => _index = index);
+  void _goToTab(int index) => setState(() {
+        _index = index;
+        _visitedTabs.add(index);
+      });
 
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     final pages = [
-      HomeScreen(onSelectTab: _goToTab),
-      const TransfersTabScreen(),
-      const HistoryScreen(),
-      const SettingsScreen(),
+      _visitedTabs.contains(0)
+          ? HomeScreen(onSelectTab: _goToTab)
+          : const SizedBox.shrink(),
+      _visitedTabs.contains(1)
+          ? const TransfersTabScreen()
+          : const SizedBox.shrink(),
+      _visitedTabs.contains(2)
+          ? const HistoryScreen()
+          : const SizedBox.shrink(),
+      _visitedTabs.contains(3)
+          ? const SettingsScreen()
+          : const SizedBox.shrink(),
     ];
 
     return Scaffold(

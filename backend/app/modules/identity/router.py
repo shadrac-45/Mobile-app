@@ -2,7 +2,9 @@ import uuid
 
 from fastapi import APIRouter, Query, Request, Response, status
 
+from app.core.config import Settings
 from app.core.dependencies import AppSettings, DbSession
+from app.core.network import resolve_client_ip
 from app.modules.identity.dependencies import CurrentPrincipal
 from app.modules.identity.schemas import (
     AuthSuccessResponse,
@@ -29,8 +31,8 @@ from app.modules.identity.service import IdentityService
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-def _client_key(request: Request) -> str:
-    return request.client.host if request.client is not None else "unknown"
+def _client_key(request: Request, settings: Settings) -> str:
+    return resolve_client_ip(request, settings)
 
 
 @router.post(
@@ -45,7 +47,7 @@ def register(
     settings: AppSettings,
 ) -> RegisterChallengeResponse:
     return IdentityService(settings=settings).register(
-        db, payload, client_key=_client_key(request)
+        db, payload, client_key=_client_key(request, settings)
     )
 
 
@@ -62,7 +64,7 @@ def verify_registration(
     settings: AppSettings,
 ) -> AuthSuccessResponse:
     result, created = IdentityService(settings=settings).verify_registration(
-        db, payload, client_key=_client_key(request)
+        db, payload, client_key=_client_key(request, settings)
     )
     response.status_code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
     return result
@@ -80,7 +82,7 @@ def sign_in(
     settings: AppSettings,
 ) -> AuthSuccessResponse | OtpChallengeResponse:
     result = IdentityService(settings=settings).sign_in(
-        db, payload, client_key=_client_key(request)
+        db, payload, client_key=_client_key(request, settings)
     )
     if isinstance(result, OtpChallengeResponse):
         response.status_code = status.HTTP_202_ACCEPTED
@@ -98,7 +100,7 @@ def verify_code(
     settings: AppSettings,
 ) -> AuthSuccessResponse | PinResetTokenResponse:
     return IdentityService(settings=settings).verify_code(
-        db, payload, client_key=_client_key(request)
+        db, payload, client_key=_client_key(request, settings)
     )
 
 
@@ -136,7 +138,7 @@ def request_pin_reset(
     settings: AppSettings,
 ) -> StatusMessageResponse:
     return IdentityService(settings=settings).request_pin_reset(
-        db, payload, client_key=_client_key(request)
+        db, payload, client_key=_client_key(request, settings)
     )
 
 

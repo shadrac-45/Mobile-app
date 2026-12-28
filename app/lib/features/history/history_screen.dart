@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:ember_bank/core/formatters/money_formatter.dart';
 import 'package:ember_bank/core/network/api_client.dart';
 import 'package:ember_bank/core/providers.dart';
@@ -74,8 +75,46 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     }
   }
 
+  bool _isCredit(Map<String, dynamic> tx) {
+    final dir = (tx['direction'] ?? '').toString().toUpperCase();
+    if (dir == 'CREDIT' || dir == 'IN') return true;
+    final typeLabel = (tx['type_label'] ?? '').toString().toLowerCase();
+    final kind = (tx['kind'] ?? '').toString().toLowerCase();
+    return typeLabel.contains('received') ||
+        typeLabel.contains('credit') ||
+        kind == 'credit' ||
+        kind == 'received';
+  }
+
+  IconData _iconForTx(Map<String, dynamic> tx, bool isCredit) {
+    if (isCredit) return Icons.south_west_rounded;
+    final kind = (tx['kind'] ?? '').toString().toLowerCase();
+    final typeLabel = (tx['type_label'] ?? '').toString().toLowerCase();
+    if (kind == 'purchase' || typeLabel.contains('airtime')) {
+      return Icons.phone_android_rounded;
+    }
+    if (typeLabel.contains('electricity') || typeLabel.contains('power')) {
+      return Icons.bolt_rounded;
+    }
+    if (typeLabel.contains('online')) {
+      return Icons.shopping_bag_outlined;
+    }
+    if (kind == 'payment' || typeLabel.contains('bill')) {
+      return Icons.receipt_long_outlined;
+    }
+    return Icons.swap_horiz_rounded;
+  }
+
+  String _formatDate(Object? raw) {
+    if (raw == null) return '';
+    final dt = DateTime.tryParse(raw.toString())?.toLocal();
+    if (dt == null) return '';
+    return DateFormat('d MMM, h:mm a').format(dt);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(title: const Text('History')),
       body: Column(
@@ -85,14 +124,22 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             child: TextField(
               controller: _searchCtrl,
               textInputAction: TextInputAction.search,
+              onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _load(reset: true),
               decoration: InputDecoration(
                 hintText: 'Search reference or name...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.arrow_forward),
-                  onPressed: () => _load(reset: true),
-                ),
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _searchCtrl.text.isNotEmpty
+                    ? IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close_rounded, size: 20),
+                        onPressed: () {
+                          _searchCtrl.clear();
+                          setState(() {});
+                          _load(reset: true);
+                        },
+                      )
+                    : null,
               ),
             ),
           ),
@@ -156,26 +203,141 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   final amount = (tx['amount_pesewas'] as num?)?.toInt() ?? 0;
                   final status = (tx['status'] ?? 'PENDING').toString();
                   final id = tx['transaction_id'].toString();
+                  final isCredit = _isCredit(tx);
+                  final sign = isCredit ? '+ ' : '- ';
+                  final dateText = _formatDate(tx['created_at']);
+                  final typeLabel = (tx['type_label'] ?? '').toString();
+                  final subtitle = [
+                    if (typeLabel.isNotEmpty) typeLabel,
+                    if (dateText.isNotEmpty) dateText,
+                  ].join(' · ');
+                  final refText = (tx['reference'] ?? '').toString();
+                  final amountColor = isCredit
+                      ? (isDark
+                          ? EmberColors.successInkDark
+                          : EmberColors.successInk)
+                      : (isDark ? EmberColors.darkInk : EmberColors.lightInk);
+                  final leadBg = isCredit
+                      ? (isDark
+                          ? EmberColors.successInk.withValues(alpha: 0.22)
+                          : EmberColors.successBg)
+                      : (isDark
+                          ? EmberColors.darkSurface2
+                          : EmberColors.lightSurface2);
+                  final leadFg = isCredit
+                      ? (isDark
+                          ? EmberColors.successInkDark
+                          : EmberColors.successInk)
+                      : (isDark
+                          ? EmberColors.brandInkDark
+                          : EmberColors.brandInk);
+
                   return Card(
                     margin: const EdgeInsets.only(bottom: 10),
-                    child: ListTile(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18),
                       onTap: () => context.push('/receipt/$id'),
-                      title: Text(
-                        (tx['counterparty_name'] ?? 'Transaction').toString(),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      subtitle: Text('${tx['type_label']} · ${tx['reference']}'),
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            formatPesewas(amount),
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 2),
-                          StatusBadge(status: status),
-                        ],
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: leadBg,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                _iconForTx(tx, isCredit),
+                                color: leadFg,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    (tx['counterparty_name'] ?? 'Transaction')
+                                        .toString(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                  if (subtitle.isNotEmpty) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      subtitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                  if (refText.isNotEmpty) ...[
+                                    const SizedBox(height: 5),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isDark
+                                            ? EmberColors.darkSurface2
+                                            : EmberColors.lightSurface2,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        refText,
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.2,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  '$sign${formatPesewas(amount)}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                    color: amountColor,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                StatusBadge(status: status),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );

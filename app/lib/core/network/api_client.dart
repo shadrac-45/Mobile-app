@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:ember_bank/core/config/app_config.dart';
 import 'package:ember_bank/core/storage/token_storage.dart';
 
@@ -19,17 +20,33 @@ class ApiException implements Exception {
   final String detail;
 
   bool get isNetworkUnreachable =>
-      statusCode == 0 && (code == 'NETWORK_ERROR' || code == 'TIMEOUT');
+      statusCode == 0 &&
+      (code == 'NETWORK_ERROR' ||
+          code == 'TIMEOUT' ||
+          code == 'DNS_RESOLUTION_ERROR' ||
+          code == 'OFFLINE');
+
+  bool get isTransientServerOrNetworkFailure =>
+      isNetworkUnreachable ||
+      statusCode == 502 ||
+      statusCode == 503 ||
+      statusCode == 504 ||
+      statusCode == 530;
+
+  bool get isAuthRejected => statusCode == 401 || statusCode == 403;
 
   @override
   String toString() => detail;
 }
 
 class ApiClient {
-  ApiClient({required this.storage}) {
+  ApiClient({
+    required this.storage,
+    this.maxIdempotentGetRetries = 2,
+  }) {
     _dio = Dio(
       BaseOptions(
-        connectTimeout: const Duration(seconds: 6),
+        connectTimeout: const Duration(milliseconds: 3500),
         receiveTimeout: const Duration(seconds: 15),
         sendTimeout: const Duration(seconds: 10),
         headers: {'Content-Type': 'application/json'},
@@ -37,22 +54,52 @@ class ApiClient {
     );
     _probeDio = Dio(
       BaseOptions(
-        connectTimeout: const Duration(milliseconds: 2500),
-        receiveTimeout: const Duration(milliseconds: 2500),
-        sendTimeout: const Duration(milliseconds: 2500),
+        connectTimeout: const Duration(milliseconds: 2000),
+        receiveTimeout: const Duration(milliseconds: 2000),
+        sendTimeout: const Duration(milliseconds: 2000),
       ),
     );
   }
 
   final TokenStorage storage;
+  final int maxIdempotentGetRetries;
   late final Dio _dio;
   late final Dio _probeDio;
   bool _refreshing = false;
   String? _resolvedBaseUrl;
+  Future<String?>? _activeDiscovery;
+
+  String? get resolvedBaseUrl => _resolvedBaseUrl;
 
   /// Clears any cached discovered URL (call after updating or resetting Server URL).
   void resetBaseUrlCache() {
     _resolvedBaseUrl = null;
+    _activeDiscovery = null;
+  }
+
+  /// Invoked when the OS reports a network interface change (e.g. Wi-Fi <-> 4G).
+  /// Drops cached private-LAN URLs that cannot route over mobile data or new Wi-Fi.
+  void handleNetworkInterfaceChanged({required bool isMobileData}) {
+    final current = _resolvedBaseUrl;
+    if (current == null) return;
+    if (isMobileData &&
+        AppConfig.isPrivateOrLoopbackHost(current) &&
+        !current.contains('127.0.0.1')) {
+      resetBaseUrlCache();
+      return;
+    }
+    if (!AppConfig.isHttpsUrl(current) &&
+        AppConfig.apiTunnelUrl.trim().isNotEmpty) {
+      resetBaseUrlCache();
+    }
+  }
+
+  Future<String?> _safeReadCustomBaseUrl() async {
+    try {
+      return await storage.readCustomApiBaseUrl();
+    } on MissingPluginException {
+      return null;
+    }
   }
 
   /// Returns ordered, unique candidate server URLs to try.
@@ -68,9 +115,8 @@ class ApiClient {
     }
 
     add(_resolvedBaseUrl);
-    add(await storage.readCustomApiBaseUrl());
-    add(AppConfig.apiBaseUrl);
-    for (final url in AppConfig.fallbackApiBaseUrls) {
+    add(await _safeReadCustomBaseUrl());
+    for (final url in AppConfig.configuredBaseUrls) {
       add(url);
     }
     return result;
@@ -80,6 +126,46 @@ class ApiClient {
     final candidates = await candidateBaseUrls();
     if (candidates.isNotEmpty) return candidates.first;
     return AppConfig.normalizeBaseUrl(AppConfig.apiBaseUrl);
+  }
+
+  /// Pre-discovers the fastest reachable Ember Bank API endpoint when no custom
+  /// override URL is stored, avoiding multi-second TCP timeouts on stale LAN IPs.
+  Future<String?> warmUp() async {
+    if (_resolvedBaseUrl != null) return _resolvedBaseUrl;
+    final String? custom;
+    try {
+      custom = await storage.readCustomApiBaseUrl();
+    } on MissingPluginException {
+      // Unmocked secure-storage channel in pure unit tests: skip background network probes.
+      return null;
+    }
+    if (custom != null) {
+      final normalized = AppConfig.normalizeBaseUrl(custom);
+      if (normalized.isNotEmpty) return normalized;
+    }
+    final existing = _activeDiscovery;
+    if (existing != null) return existing;
+    final future = discoverReachableBaseUrl();
+    _activeDiscovery = future;
+    try {
+      return await future;
+    } finally {
+      if (identical(_activeDiscovery, future)) {
+        _activeDiscovery = null;
+      }
+    }
+  }
+
+  Future<String> _resolveRequestBaseUrl() async {
+    if (_resolvedBaseUrl != null) return _resolvedBaseUrl!;
+    final custom = await _safeReadCustomBaseUrl();
+    if (custom != null) {
+      final normalized = AppConfig.normalizeBaseUrl(custom);
+      if (normalized.isNotEmpty) return normalized;
+    }
+    final discovered = await warmUp();
+    if (discovered != null && discovered.isNotEmpty) return discovered;
+    return getBaseUrl();
   }
 
   /// Probes `$baseUrl/health` and returns true only when Ember Bank's API replies.
@@ -99,7 +185,8 @@ class ApiClient {
     }
   }
 
-  /// Probes candidate URLs in parallel and caches the highest-priority reachable one.
+  /// Races candidate URLs in parallel, preferring HTTPS endpoints when tied,
+  /// and resolves immediately on the first healthy Ember Bank server.
   Future<String?> discoverReachableBaseUrl({
     String? excludeUrl,
     List<String>? candidates,
@@ -109,22 +196,43 @@ class ApiClient {
         .toList();
     if (list.isEmpty) return null;
 
-    final results = await Future.wait(
-      list.map((url) async => (url: url, ok: await probeHealth(url))),
-    );
-    for (final entry in results) {
-      if (entry.ok) {
-        _resolvedBaseUrl = entry.url;
-        return entry.url;
-      }
+    final completer = Completer<String?>();
+    var remaining = list.length;
+
+    for (final url in list) {
+      probeHealth(url).then((ok) {
+        if (ok && !completer.isCompleted) {
+          _resolvedBaseUrl = url;
+          completer.complete(url);
+          return;
+        }
+        remaining--;
+        if (remaining == 0 && !completer.isCompleted) {
+          completer.complete(null);
+        }
+      }).catchError((Object _) {
+        remaining--;
+        if (remaining == 0 && !completer.isCompleted) {
+          completer.complete(null);
+        }
+      });
     }
-    return null;
+
+    return completer.future;
   }
 
   bool _isUnconnectedError(DioException e) {
     return e.response == null &&
         (e.type == DioExceptionType.connectionError ||
             e.type == DioExceptionType.connectionTimeout);
+  }
+
+  bool _isTransientRetryableGetError(DioException e) {
+    if (_isUnconnectedError(e) || e.type == DioExceptionType.receiveTimeout) {
+      return true;
+    }
+    final code = e.response?.statusCode;
+    return code == 502 || code == 503 || code == 504 || code == 530;
   }
 
   Future<dynamic> get(
@@ -187,13 +295,16 @@ class ApiClient {
         auth: auth,
       );
 
+  /// Sends an authentication/status request WITHOUT automatic retry loops
+  /// (preventing duplicate auth submissions or 3-try PIN lockout amplification).
+  /// Only fails over to a healthy alternate endpoint when 0 TCP bytes connected.
   Future<Response<dynamic>> postWithStatus(
     String path, {
     Object? data,
     bool auth = false,
     bool allowEndpointFallback = true,
   }) async {
-    final baseUrl = await getBaseUrl();
+    final baseUrl = await _resolveRequestBaseUrl();
     final headers = <String, dynamic>{};
     if (auth) {
       final token = await storage.readAccessToken();
@@ -233,8 +344,9 @@ class ApiClient {
     String? idempotencyKey,
     bool allowRetryAfterRefresh = true,
     bool allowEndpointFallback = true,
+    int getRetryAttempt = 0,
   }) async {
-    final baseUrl = await getBaseUrl();
+    final baseUrl = await _resolveRequestBaseUrl();
     final headers = <String, dynamic>{};
     if (auth) {
       final token = await storage.readAccessToken();
@@ -268,10 +380,31 @@ class ApiClient {
             idempotencyKey: idempotencyKey,
             allowRetryAfterRefresh: allowRetryAfterRefresh,
             allowEndpointFallback: false,
+            getRetryAttempt: getRetryAttempt,
           );
         }
-        throw _mapError(e, triedUrls: await candidateBaseUrls());
       }
+
+      final isIdempotentRead = method == 'GET' || method == 'HEAD';
+      if (isIdempotentRead &&
+          getRetryAttempt < maxIdempotentGetRetries &&
+          _isTransientRetryableGetError(e)) {
+        await Future<void>.delayed(
+          Duration(milliseconds: 250 * (getRetryAttempt + 1)),
+        );
+        return _send(
+          method: method,
+          path: path,
+          data: data,
+          queryParameters: queryParameters,
+          auth: auth,
+          idempotencyKey: idempotencyKey,
+          allowRetryAfterRefresh: allowRetryAfterRefresh,
+          allowEndpointFallback: true,
+          getRetryAttempt: getRetryAttempt + 1,
+        );
+      }
+
       if (auth &&
           allowRetryAfterRefresh &&
           e.response?.statusCode == 401 &&
@@ -285,23 +418,49 @@ class ApiClient {
           idempotencyKey: idempotencyKey,
           allowRetryAfterRefresh: false,
           allowEndpointFallback: allowEndpointFallback,
+          getRetryAttempt: getRetryAttempt,
         );
       }
-      throw _mapError(e, triedUrls: [baseUrl]);
+
+      final tried = _isUnconnectedError(e) && allowEndpointFallback
+          ? await candidateBaseUrls()
+          : [baseUrl];
+      throw _mapError(e, triedUrls: tried);
     }
   }
 
+  /// Refreshes tokens on 401. Never destroys stored tokens on transient network,
+  /// DNS, timeout, or 5xx gateway errors during network handovers.
   Future<bool> _tryRefreshTokens() async {
     if (_refreshing) return false;
     final refreshToken = await storage.readRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) return false;
     _refreshing = true;
     try {
-      final baseUrl = await getBaseUrl();
-      final res = await _dio.post<dynamic>(
-        '$baseUrl/v1/auth/refresh',
-        data: {'refresh_token': refreshToken},
-      );
+      var baseUrl = await _resolveRequestBaseUrl();
+      Response<dynamic> res;
+      try {
+        res = await _dio.post<dynamic>(
+          '$baseUrl/v1/auth/refresh',
+          data: {'refresh_token': refreshToken},
+        );
+      } on DioException catch (firstErr) {
+        if (_isUnconnectedError(firstErr)) {
+          final fallback = await discoverReachableBaseUrl(excludeUrl: baseUrl);
+          if (fallback != null) {
+            baseUrl = fallback;
+            res = await _dio.post<dynamic>(
+              '$baseUrl/v1/auth/refresh',
+              data: {'refresh_token': refreshToken},
+            );
+          } else {
+            rethrow;
+          }
+        } else {
+          rethrow;
+        }
+      }
+
       final body = _tryExtractJsonMap(res.data);
       if (body == null ||
           body['access_token'] is! String ||
@@ -314,9 +473,18 @@ class ApiClient {
         refreshToken: body['refresh_token'] as String,
       );
       return true;
-    } on DioException {
-      await storage.clearTokens();
-      return false;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (status == 401 || status == 403) {
+        await storage.clearTokens();
+        return false;
+      }
+      // Transient network drop, DNS handover, or 502/503 server restart:
+      // preserve tokens in secure storage and surface a mapped ApiException.
+      final tried = _isUnconnectedError(e)
+          ? await candidateBaseUrls()
+          : [await getBaseUrl()];
+      throw _mapError(e, triedUrls: tried);
     } finally {
       _refreshing = false;
     }
@@ -341,6 +509,16 @@ class ApiClient {
       }
     }
     return null;
+  }
+
+  static bool _looksLikeDnsFailure(DioException e) {
+    final text = '${e.error ?? ''} ${e.message ?? ''}'.toLowerCase();
+    return text.contains('failed host lookup') ||
+        text.contains('no address associated with hostname') ||
+        text.contains('nodename nor servname provided') ||
+        text.contains('getaddrinfo') ||
+        text.contains('errno = 11001') ||
+        text.contains('name or service not known');
   }
 
   static ({String code, String title, String detail}) _httpFallbackForStatus(
@@ -393,11 +571,11 @@ class ApiClient {
           title: 'Too many attempts',
           detail: 'Too many attempts. Please wait a moment and try again.',
         ),
-      503 => (
+      502 || 503 || 504 || 530 => (
           code: 'SERVICE_UNAVAILABLE',
           title: 'Service temporarily unavailable',
           detail:
-              'A backend dependency (such as the database) is temporarily unavailable. Please try again shortly.',
+              'The Ember Bank server is temporarily restarting or unavailable. Your session is safe — please try again shortly.',
         ),
       >= 500 => (
           code: 'SERVER_ERROR',
@@ -415,8 +593,7 @@ class ApiClient {
 
   ApiException _mapError(DioException e, {List<String> triedUrls = const []}) {
     final res = e.response;
-    // If `res != null`, the server WAS reached and returned an HTTP status code.
-    // Never misreport an HTTP response as "server unreachable / down".
+    // If `res != null`, the server/gateway WAS reached and returned an HTTP status code.
     if (res != null) {
       final status = res.statusCode ?? 500;
       final fallback = _httpFallbackForStatus(status);
@@ -457,6 +634,15 @@ class ApiClient {
         detail: 'Could not verify the server TLS certificate.',
       );
     }
+    if (_looksLikeDnsFailure(e)) {
+      return const ApiException(
+        statusCode: 0,
+        code: 'DNS_RESOLUTION_ERROR',
+        title: 'Server address lookup failed',
+        detail:
+            'Could not resolve the Ember Bank server address. Check your internet connection or DNS and try again.',
+      );
+    }
 
     final triedSuffix =
         triedUrls.isEmpty ? '' : ' (tried ${triedUrls.join(', ')})';
@@ -468,7 +654,7 @@ class ApiClient {
         code: 'TIMEOUT',
         title: 'Connection timed out',
         detail:
-            'Could not reach the Ember Bank server in time$triedSuffix. Check that your server is running and tap Server URL if needed.',
+            'Could not reach the Ember Bank server in time$triedSuffix. Check your internet connection or tap Server if needed.',
       );
     }
     return ApiException(
@@ -476,7 +662,7 @@ class ApiClient {
       code: 'NETWORK_ERROR',
       title: 'Network error',
       detail:
-          'Unable to connect to the Ember Bank server$triedSuffix. Make sure you are on the same Wi-Fi (or connected via USB) and tap Server URL if your IP changed.',
+          'Unable to connect to the Ember Bank server$triedSuffix. Check your internet connection or tap Server if needed.',
     );
   }
 }

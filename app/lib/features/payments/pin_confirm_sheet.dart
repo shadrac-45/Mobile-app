@@ -90,9 +90,92 @@ class _PinConfirmSheet extends ConsumerStatefulWidget {
   ConsumerState<_PinConfirmSheet> createState() => _PinConfirmSheetState();
 }
 
+/// Executes payment confirmation with strict idempotency reconciliation on
+/// ambiguous network drops (Rule 3.6: Void-on-missing idempotency lookup),
+/// guaranteeing zero duplicate debits when mobile connections drop mid-flight.
+Future<({
+  Map<String, dynamic>? transaction,
+  bool rotateIdempotencyKey,
+  ApiException? error,
+})> confirmPaymentSafely({
+  required ApiClient api,
+  required String quoteId,
+  required String pin,
+  required String idempotencyKey,
+}) async {
+  try {
+    final result = await api.post(
+      '/v1/payments/confirm',
+      idempotencyKey: idempotencyKey,
+      data: {
+        'quote_id': quoteId,
+        'pin': pin,
+      },
+    ) as Map<String, dynamic>;
+    return (
+      transaction: result,
+      rotateIdempotencyKey: false,
+      error: null,
+    );
+  } on ApiException catch (e) {
+    if (!e.isTransientServerOrNetworkFailure) {
+      return (
+        transaction: null,
+        rotateIdempotencyKey: false,
+        error: e,
+      );
+    }
+
+    // Ambiguous transport drop: query backend's atomic idempotency ledger
+    // to check whether the debit succeeded or was safely voided.
+    try {
+      final lookup = await api.get(
+        '/v1/transactions/by-idempotency/${Uri.encodeComponent(idempotencyKey)}',
+      ) as Map<String, dynamic>;
+      if (lookup['found'] == true && lookup['transaction'] is Map) {
+        final tx = (lookup['transaction'] as Map)
+            .map((k, v) => MapEntry(k.toString(), v));
+        return (
+          transaction: tx,
+          rotateIdempotencyKey: false,
+          error: null,
+        );
+      }
+      if (lookup['voided'] == true) {
+        return (
+          transaction: null,
+          rotateIdempotencyKey: true,
+          error: const ApiException(
+            statusCode: 0,
+            code: 'CONFIRM_NOT_RECEIVED_VOIDED',
+            title: 'No money deducted',
+            detail:
+                'Connection interrupted before confirmation reached Ember Bank. No money was deducted — you may safely try again.',
+          ),
+        );
+      }
+    } on ApiException {
+      // Still offline during lookup: keep the SAME idempotency key so a subsequent
+      // retry returns the original result if processed or executes at most once.
+    }
+
+    return (
+      transaction: null,
+      rotateIdempotencyKey: false,
+      error: const ApiException(
+        statusCode: 0,
+        code: 'CONFIRM_STATUS_UNCERTAIN',
+        title: 'Connection interrupted',
+        detail:
+            'Connection dropped while confirming. Reconnect and tap Confirm again to safely verify status without duplicating this transaction.',
+      ),
+    );
+  }
+}
+
 class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
   final _pinCtrl = TextEditingController();
-  final _idempotencyKey = 'mob-${const Uuid().v4()}';
+  String _idempotencyKey = 'mob-${const Uuid().v4()}';
   bool _submitting = false;
   String? _error;
 
@@ -116,17 +199,21 @@ class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
       _error = null;
     });
     try {
-      final result = await ref.read(apiClientProvider).post(
-        '/v1/payments/confirm',
+      final outcome = await confirmPaymentSafely(
+        api: ref.read(apiClientProvider),
+        quoteId: widget.quote['quote_id'].toString(),
+        pin: pin,
         idempotencyKey: _idempotencyKey,
-        data: {
-          'quote_id': widget.quote['quote_id'],
-          'pin': pin,
-        },
-      ) as Map<String, dynamic>;
-      if (mounted) Navigator.pop(context, result);
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.detail);
+      );
+      if (outcome.rotateIdempotencyKey) {
+        _idempotencyKey = 'mob-${const Uuid().v4()}';
+      }
+      if (!mounted) return;
+      if (outcome.transaction != null) {
+        Navigator.pop(context, outcome.transaction);
+      } else if (outcome.error != null) {
+        setState(() => _error = outcome.error!.detail);
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -151,7 +238,7 @@ class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         24,
-        20,
+        14,
         24,
         MediaQuery.of(context).viewInsets.bottom + 24,
       ),
@@ -159,6 +246,20 @@ class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 14),
+              decoration: BoxDecoration(
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurfaceVariant
+                    .withValues(alpha: 0.32),
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ),
           Text(
             'Confirm $_term with PIN',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -242,18 +343,10 @@ class _PinConfirmSheetState extends ConsumerState<_PinConfirmSheet> {
             Text(_error!, style: const TextStyle(color: EmberColors.failedInk)),
           ],
           const SizedBox(height: 16),
-          FilledButton(
+          EmberGradientButton(
             onPressed: (_submitting || !pinValid) ? null : _confirm,
-            child: _submitting
-                ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text('Confirm $_term'),
+            loading: _submitting,
+            child: Text('Confirm $_term'),
           ),
           const SizedBox(height: 8),
           TextButton(

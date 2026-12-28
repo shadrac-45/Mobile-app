@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ember_bank/core/network/api_client.dart';
+import 'package:ember_bank/core/providers.dart';
 import 'package:ember_bank/core/theme/ember_theme.dart';
 import 'package:ember_bank/core/widgets/ember_brand_widgets.dart';
 import 'package:ember_bank/core/widgets/server_url_dialog.dart';
@@ -28,9 +31,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(
-      () => ref.read(authControllerProvider.notifier).refreshBiometricCapabilities(),
-    );
+    Future.microtask(() {
+      unawaited(ref.read(apiClientProvider).warmUp().catchError((Object _) => null));
+      if (ref.read(authControllerProvider).biometricCapabilities == null) {
+        ref.read(authControllerProvider.notifier).refreshBiometricCapabilities();
+      }
+    });
   }
 
   @override
@@ -133,39 +139,60 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return EmberWaveAuthScaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
+        toolbarHeight: 48,
         actions: [
-          IconButton(
-            tooltip: 'Server URL',
-            icon: Icon(Icons.dns_outlined, color: headingColor),
-            onPressed: _editServerUrl,
+          Padding(
+            padding: const EdgeInsets.only(right: 14),
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(88, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                backgroundColor: isDark
+                    ? EmberColors.darkSurface.withValues(alpha: 0.78)
+                    : Colors.white.withValues(alpha: 0.86),
+                side: BorderSide(color: borderColor),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              onPressed: _editServerUrl,
+              icon: Icon(Icons.dns_outlined, size: 15, color: headingColor),
+              label: Text(
+                'Server',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: headingColor,
+                ),
+              ),
+            ),
           ),
         ],
       ),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
+        padding: const EdgeInsets.fromLTRB(24, 2, 24, 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 12),
-            const EmberBrandHeader(markHeight: 72, wordmarkSize: 32),
-            const SizedBox(height: 22),
+            const EmberBrandHeader(markHeight: 58, wordmarkSize: 28),
+            const SizedBox(height: 14),
             Text(
               'Welcome Back',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 28,
+                fontSize: 26,
                 fontWeight: FontWeight.w800,
                 color: headingColor,
                 letterSpacing: -0.4,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
               'Sign in to continue',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, color: subColor),
+              style: TextStyle(fontSize: 14.5, color: subColor),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             TextField(
               controller: _mobileCtrl,
               keyboardType: TextInputType.phone,
@@ -361,7 +388,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
               ),
             ],
-            const SizedBox(height: 18),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(child: Divider(color: borderColor)),
@@ -370,7 +397,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   child: Text(
                     'OR',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                       color: subColor,
                       letterSpacing: 1.0,
@@ -380,45 +407,62 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 Expanded(child: Divider(color: borderColor)),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 2),
             TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(44),
+              ),
               onPressed: () => context.push('/register'),
               child: const Text(
                 'Create an Account',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
               ),
             ),
-            const SizedBox(height: 14),
-            Card(
-              color: isDark
-                  ? EmberColors.darkSurface.withValues(alpha: 0.90)
-                  : Colors.white.withValues(alpha: 0.92),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      color: isDark
-                          ? EmberColors.brandInkDark
-                          : EmberColors.brand,
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'Demo account: 0245550101 · PIN 1234',
-                        style: TextStyle(fontSize: 13),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? EmberColors.darkSurface.withValues(alpha: 0.92)
+                    : Colors.white.withValues(alpha: 0.94),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: borderColor),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.verified_user_outlined,
+                    size: 16,
+                    color: isDark ? EmberColors.brandInkDark : EmberColors.brand,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Demo: 0245550101 · PIN 1234',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: headingColor,
                       ),
                     ),
-                    TextButton(
-                      onPressed: () {
-                        _mobileCtrl.text = '0245550101';
-                        _pinCtrl.text = '1234';
-                      },
-                      child: const Text('Fill'),
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(52, 34),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                  ],
-                ),
+                    onPressed: () {
+                      _mobileCtrl.text = '0245550101';
+                      _pinCtrl.text = '1234';
+                    },
+                    child: const Text(
+                      'Fill',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

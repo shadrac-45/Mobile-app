@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ember_bank/core/auth/biometric_service.dart';
@@ -33,6 +35,7 @@ class AuthState {
     this.biometricUserName,
     this.biometricMobileMasked,
     this.shouldPromptEnableBiometrics = false,
+    this.sessionPendingOnlineVerification = false,
   });
 
   final bool initialized;
@@ -49,6 +52,7 @@ class AuthState {
   final String? biometricUserName;
   final String? biometricMobileMasked;
   final bool shouldPromptEnableBiometrics;
+  final bool sessionPendingOnlineVerification;
 
   bool get biometricAvailable => biometricCapabilities?.isAvailable ?? false;
 
@@ -75,6 +79,7 @@ class AuthState {
     String? biometricMobileMasked,
     bool clearBiometricBinding = false,
     bool? shouldPromptEnableBiometrics,
+    bool? sessionPendingOnlineVerification,
   }) {
     return AuthState(
       initialized: initialized ?? this.initialized,
@@ -99,6 +104,8 @@ class AuthState {
           : (biometricMobileMasked ?? this.biometricMobileMasked),
       shouldPromptEnableBiometrics:
           shouldPromptEnableBiometrics ?? this.shouldPromptEnableBiometrics,
+      sessionPendingOnlineVerification: sessionPendingOnlineVerification ??
+          this.sessionPendingOnlineVerification,
     );
   }
 }
@@ -136,20 +143,30 @@ class AuthController extends Notifier<AuthState> {
 
   Future<void> restoreSession() async {
     final storage = ref.read(tokenStorageProvider);
-    final caps = await _biometrics.checkCapabilities();
-    final bioConfig = await storage.readBiometricConfig();
+    // Warm up server URL discovery and device fingerprint cache while splash runs.
+    unawaited(_api.warmUp().catchError((Object _) => null));
+    unawaited(
+      storage.getOrCreateDeviceFingerprint().catchError((Object _) => ''),
+    );
+
+    final startup = await Future.wait<Object?>([
+      _biometrics.checkCapabilities(),
+      storage.readBiometricConfig(),
+    ]);
+    final caps = startup[0] as BiometricCapabilities;
+    final bioConfig = startup[1] as dynamic;
 
     // When biometric login is enabled for a saved account, do not silently
     // bypass the lock screen — require Biometrics or PIN on Sign In.
-    if (bioConfig != null && bioConfig.enabled) {
+    if (bioConfig != null && bioConfig.enabled == true) {
       state = state.copyWith(
         initialized: true,
         isAuthenticated: false,
         biometricCapabilities: caps,
         biometricEnabled: true,
-        biometricUserId: bioConfig.userId,
-        biometricUserName: bioConfig.fullName,
-        biometricMobileMasked: bioConfig.maskedMobile,
+        biometricUserId: bioConfig.userId as String?,
+        biometricUserName: bioConfig.fullName as String?,
+        biometricMobileMasked: bioConfig.maskedMobile as String?,
       );
       return;
     }
@@ -171,15 +188,52 @@ class AuthController extends Notifier<AuthState> {
         initialized: true,
         isAuthenticated: true,
       );
-      state = state.copyWith(biometricCapabilities: caps);
-    } on ApiException {
-      await storage.clearTokens();
       state = state.copyWith(
-        initialized: true,
-        isAuthenticated: false,
-        clearProfile: true,
         biometricCapabilities: caps,
+        sessionPendingOnlineVerification: false,
       );
+    } on ApiException catch (e) {
+      if (e.isAuthRejected) {
+        await storage.clearTokens();
+        state = state.copyWith(
+          initialized: true,
+          isAuthenticated: false,
+          clearProfile: true,
+          biometricCapabilities: caps,
+          sessionPendingOnlineVerification: false,
+        );
+      } else {
+        // Offline, DNS drop, or temporary 5xx restart: keep stored tokens intact
+        // and re-verify automatically when connectivity returns.
+        state = state.copyWith(
+          initialized: true,
+          isAuthenticated: false,
+          biometricCapabilities: caps,
+          sessionPendingOnlineVerification: true,
+        );
+      }
+    }
+  }
+
+  /// Re-validates the stored session automatically when network connectivity returns.
+  Future<void> onNetworkRestored() async {
+    if (state.isAuthenticated) {
+      try {
+        await refreshProfile();
+      } on ApiException catch (e) {
+        if (e.isAuthRejected) {
+          await ref.read(tokenStorageProvider).clearTokens();
+          state = state.copyWith(
+            isAuthenticated: false,
+            clearProfile: true,
+            sessionPendingOnlineVerification: false,
+          );
+        }
+      }
+      return;
+    }
+    if (state.sessionPendingOnlineVerification) {
+      await restoreSession();
     }
   }
 
@@ -605,12 +659,14 @@ class AuthController extends Notifier<AuthState> {
     final refreshToken = body['refresh_token'].toString();
     final profile = CustomerProfile.fromJson(body['user'] as Map<String, dynamic>);
 
-    await storage.saveTokens(
-      accessToken: accessToken,
-      refreshToken: refreshToken,
-    );
-
-    final existingBio = await storage.readBiometricConfig();
+    final persisted = await Future.wait<Object?>([
+      storage.saveTokens(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+      ),
+      storage.readBiometricConfig(),
+    ]);
+    final existingBio = persisted[1] as dynamic;
     if (existingBio != null && existingBio.userId != profile.id) {
       // Never leave another account's biometric binding active.
       await storage.clearBiometricConfig();
@@ -630,7 +686,8 @@ class AuthController extends Notifier<AuthState> {
       );
     }
 
-    final caps = await _biometrics.checkCapabilities();
+    final caps =
+        state.biometricCapabilities ?? await _biometrics.checkCapabilities();
     var prompt = false;
     if (evaluateBiometricPrompt && caps.isAvailable) {
       final boundForThisUser =

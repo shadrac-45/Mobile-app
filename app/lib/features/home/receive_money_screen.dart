@@ -134,11 +134,21 @@ class _ReceiveMoneyScreenState extends ConsumerState<ReceiveMoneyScreen> {
     }
   }
 
+  String _formatSpacedAccount(String raw) {
+    final digits = raw.replaceAll(RegExp(r'\s+'), '');
+    if (digits.length != 10) return raw;
+    return '${digits.substring(0, 4)} ${digits.substring(4, 8)} ${digits.substring(8)}';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final profile = ref.watch(authControllerProvider).profile;
+    final auth = ref.watch(authControllerProvider);
+    final profile = auth.profile;
     final acct = _account;
     final isRevealed = _revealedNumber != null;
+    final displayNum = isRevealed
+        ? _formatSpacedAccount(_revealedNumber!)
+        : (acct?.accountNumberMasked ?? '••••');
 
     return Scaffold(
       appBar: AppBar(title: const Text('Receive Money')),
@@ -146,115 +156,133 @@ class _ReceiveMoneyScreenState extends ConsumerState<ReceiveMoneyScreen> {
           ? const Center(child: CircularProgressIndicator())
           : _error != null
               ? Center(child: Text(_error!))
-              : Padding(
+              : ListView(
                   padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    EmberGlassSurface(
+                      level: GlassLevel.level3,
+                      borderRadius: 22,
+                      padding: const EdgeInsets.all(20),
+                      reduceTransparency: auth.reduceTransparency,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              Text(
-                                'Account holder',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
+                              Image.asset(
+                                'assets/images/ember-mark-on-dark.png',
+                                width: 24,
+                                height: 24,
+                                fit: BoxFit.contain,
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(width: 8),
                               Text(
-                                profile?.fullName ?? 'Ember Bank Customer',
+                                acct?.accountName ?? 'Everyday Account',
                                 style: const TextStyle(
-                                  fontSize: 18,
+                                  color: Colors.white,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(height: 16),
-                              Text(
-                                acct?.accountName ?? 'Everyday Account',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                _revealedNumber ??
-                                    acct?.accountNumberMasked ??
-                                    '••••',
-                                style: const TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.6,
-                                ),
-                              ),
-                              if (isRevealed) ...[
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Auto-hiding in ${_secondsLeft}s for privacy.',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: EmberColors.brandInk,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
                             ],
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: FilledButton.icon(
-                              onPressed: isRevealed ? _hide : _reveal,
-                              icon: Icon(
-                                isRevealed
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
-                              ),
-                              label: Text(isRevealed ? 'Hide' : 'Reveal'),
+                          Divider(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            height: 22,
+                          ),
+                          Text(
+                            'Account holder: ${profile?.fullName ?? 'Ember Bank Customer'}',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.white.withValues(alpha: 0.86),
                             ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            displayNum,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.8,
+                            ),
+                          ),
+                          if (isRevealed) ...[
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: EmberColors.warnBg,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                'Visible · Re-masks in ${_secondsLeft}s',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: EmberColors.warnInk,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: isRevealed ? _hide : _reveal,
+                      icon: Icon(
+                        isRevealed
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                      ),
+                      label: Text(
+                        isRevealed ? 'Hide Number' : 'Reveal Account Number',
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: _copyNumber,
+                      icon: const Icon(Icons.copy_outlined),
+                      label: const Text('Copy Account Number'),
+                    ),
+                    const SizedBox(height: 10),
+                    FilledButton.icon(
+                      onPressed: _shareDetails,
+                      icon: const Icon(Icons.share_outlined),
+                      label: const Text('Share Account Details'),
+                    ),
+                    const SizedBox(height: 16),
+                    EmberGlassSurface(
+                      level: GlassLevel.level1,
+                      borderRadius: 14,
+                      padding: const EdgeInsets.all(14),
+                      reduceTransparency: auth.reduceTransparency,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.verified_user_outlined,
+                            size: 19,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: _copyNumber,
-                              icon: const Icon(Icons.copy_outlined),
-                              label: const Text('Copy'),
+                            child: Text(
+                              'Revealing your full account number is recorded in your security log and re-masks automatically after 8 seconds.',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      OutlinedButton.icon(
-                        onPressed: _shareDetails,
-                        icon: const Icon(Icons.share_outlined),
-                        label: const Text('Share Details'),
-                      ),
-                      const SizedBox(height: 16),
-                      EmberGlassSurface(
-                        level: GlassLevel.level1,
-                        borderRadius: 14,
-                        padding: const EdgeInsets.all(14),
-                        child: Text(
-                          'Your account number stays masked by default and re-masks after 8 seconds for privacy.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
     );
   }

@@ -176,6 +176,7 @@ class _DockTabSlot extends StatelessWidget {
       label: semanticsLabel,
       selected: selected,
       button: true,
+      onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
         key: ValueKey('dock-tab-${item.label.toLowerCase()}'),
